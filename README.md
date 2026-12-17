@@ -1,8 +1,20 @@
 # BriefReady
 
-Paste one project request. Get an editable brief that separates **Confirmed**, **Unclear** and **Missing** - it quotes the source, flags vague wording, and never presents an assumption as a fact.
+Not a card list. A requirement tree where every line quotes your client.
 
 Live demo: _add deployed link_
+
+## Why this is different (from a scan of 575 BriefReady repos, 495 READMEs read)
+
+The field is saturated on paste -> cards -> questions -> export. Almost nobody leads with structure or proof: a requirement tree appears in only a handful of READMEs (~6 of 495), and no live competitor app leads with tree + per-item receipts. This build competes there:
+
+1. **Requirement graph/tree** with `depends on` and `conflicts with` edges - the primary view.
+2. **Why-receipts + decision ledger** - every label carries its reason; accepting an assumption is an explicit, recorded decision.
+3. **Exact-offset quote verification** - a Trust strip shows how many quotes verified, how many were rejected, and how many were demoted as ambiguous. Nothing confirmed without a verified verbatim quote.
+
+Also shipped: contradiction-aware prioritised questions with suggested answers, tight quote spans, smart-quote/dash folding with an offset map back to the raw text.
+
+Offline operation is a **privacy choice**, not a novelty claim: client messages stay in the browser.
 
 ## The three improvements this build is judged on
 

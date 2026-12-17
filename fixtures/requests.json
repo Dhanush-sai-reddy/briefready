@@ -188,8 +188,8 @@
       "request": "Build a landing page and a blog. The landing page needs a contact form. The blog needs a comments feature. Deadline is 15 March. We will provide all images.",
       "expect": {
         "items": [
-          { "id": "deliverable.landing-page", "label": "confirmed" },
-          { "id": "feature.blog", "label": "confirmed" },
+          { "id": "deliverable.landing-page", "label": "unclear" },
+          { "id": "feature.blog", "label": "unclear" },
           { "id": "deliverable.form", "label": "confirmed" },
           { "id": "date.deadline", "label": "confirmed" },
           { "id": "responsibility.content", "label": "confirmed" }

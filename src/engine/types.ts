@@ -21,6 +21,7 @@ export interface BriefItem {
   title: string;
   detail: string;
   quote?: Evidence;
+  quoteSpans?: Evidence[];
   reason: string;
   vagueTerms: string[];
   dependsOn: string[];
@@ -33,6 +34,8 @@ export type QuestionSource = "missing" | "contradiction" | "vague-term";
 export interface Question {
   id: string;
   text: string;
+  why: string;
+  options: string[];
   priority: number;
   unblocks: string[];
   source: QuestionSource;
@@ -43,6 +46,9 @@ export interface BriefStats {
   unclear: number;
   missing: number;
   coverage: number;
+  quotesVerified: number;
+  quotesRejected: number;
+  multipleMatchDemotions: number;
 }
 
 export interface Brief {

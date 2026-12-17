@@ -46,11 +46,13 @@ function tightPhrase(
 
 /** Pure, deterministic: same request in, same Brief out. No DOM, no network. */
 export function analyze(request: string): Brief {
-  const { text, toOriginal } = normalize(request);
+  const normalized = normalize(request);
+  const { text, toOriginal } = normalized;
   const { candidates, segments } = extract(text);
   const vagueHits = findVagueTerms(text, segments);
   const hasDeliverable = candidates.some((c) => c.kind === "deliverable" || c.kind === "feature");
   const hasVague = vagueHits.length > 0;
+  const commerce = /\b(shop|store|payment|pay|sell|sale|cart|checkout|booking|donation|e-?commerce|stripe|razorpay|paypal|upi)\b/i.test(text);
   const items: BriefItem[] = [];
 
   for (const c of candidates) {
@@ -151,6 +153,8 @@ export function analyze(request: string): Brief {
       if (covered.has(cat.id)) continue;
       // A matched deliverable already answers "what is this project?".
       if (cat.id === "decision.project-goal" && hasDeliverable) continue;
+      // Payment is only a decision when money could change hands.
+      if (cat.id === "decision.payment" && !commerce) continue;
 
       const categoryKey = cat.id.replace("decision.", "");
       const relatedVague = vagueHits
@@ -225,8 +229,8 @@ export function analyze(request: string): Brief {
   }
   linkGraph(items, pairs);
 
-  const verified = demoteUnverified(items, request);
-  const questions = buildQuestions(verified);
+  const verified = demoteUnverified(items, request, normalized);
+  const questions = buildQuestions(verified, request);
   const stats = computeStats(verified);
 
   const trimmed = request.trim();

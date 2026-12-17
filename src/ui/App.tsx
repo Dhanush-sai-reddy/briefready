@@ -10,9 +10,15 @@ import { ExportBar } from "./components/ExportBar";
 import { briefToMarkdown, questionsToText } from "./exportBrief";
 
 const SAMPLES = [
-  { label: "Vague request", text: "Build a modern website quickly." },
-  { label: "Concrete request", text: "Landing page with 3 sections, deadline 2026-01-10, we provide copy." },
-  { label: "Contradiction", text: "We need a blog. Actually no blog for now." },
+  {
+    label: "Bakery website (real client request)",
+    text: "We need a new e-commerce website for our bakery. It should have a product catalogue, a contact form and maybe online ordering. Our budget is around $2,000 and we'd like it live before Christmas. We'll send photos and text. Payment via Stripe. Also we already have a logo.",
+  },
+  { label: "Blog: yes then no", text: "We need a blog. Actually no blog for now." },
+  {
+    label: "Concrete request",
+    text: "Landing page with 3 sections, deadline 2026-01-10, we provide copy.",
+  },
 ];
 
 export default function App() {
@@ -41,13 +47,13 @@ export default function App() {
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
       <header className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900">BriefReady</h1>
-        <p className="text-sm text-slate-500">
-          Paste one project request. Get an editable brief that separates what is confirmed from what is not.
+        <p className="text-base font-medium text-slate-700">
+          Not a card list. A requirement tree where every line quotes your client.
         </p>
         <ul className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
-          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Requirement graph</li>
-          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Why-receipts + decision ledger</li>
-          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Contradiction-aware questions</li>
+          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Tree with conflict edges</li>
+          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Why-receipt + decision ledger</li>
+          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Exact-offset quote verification</li>
         </ul>
         <p className="mt-2 text-xs text-slate-400">
           Runs entirely in your browser - a privacy choice: your client messages never leave this machine.
@@ -102,6 +108,11 @@ export default function App() {
 
       {brief && items.length > 0 && (
         <>
+          <div className="mb-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+            {items.length} items · {brief.stats.quotesVerified} quotes verified at exact offsets ·{" "}
+            {brief.stats.quotesRejected} rejected · {brief.stats.multipleMatchDemotions} ambiguous demoted ·{" "}
+            {state.accepted.length} assumption{state.accepted.length === 1 ? "" : "s"} logged
+          </div>
           <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">Confirmed {brief.stats.confirmed}</span>
             <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-800">Unclear {brief.stats.unclear}</span>

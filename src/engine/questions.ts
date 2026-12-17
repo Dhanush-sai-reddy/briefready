@@ -24,7 +24,7 @@ function tightQuote(text: string, term: string, radius = 30): string {
 }
 
 /** Build questions, sort them, and attach the best question to each item. */
-export function buildQuestions(items: BriefItem[]): Question[] {
+export function buildQuestions(items: BriefItem[], request: string): Question[] {
   const questions: Question[] = [];
   const byId = new Map(items.map((i) => [i.id, i]));
 
@@ -42,13 +42,19 @@ export function buildQuestions(items: BriefItem[]): Question[] {
     const def = LEXICON.vagueTerms.find((v) => v.terms.some((t) => t.toLowerCase() === key));
     const first = list[0];
     const shown = first.vagueTerms.find((t) => t.toLowerCase() === key) ?? key;
+    // The quote must be the source phrase, never a generated item title.
+    const sourceQuote = request.toLowerCase().includes(key)
+      ? tightQuote(request, shown)
+      : tightQuote(first.quote?.text ?? "", shown);
     const text = LEXICON.questionTemplates.vague
-      .replace("{quote}", tightQuote(first.quote?.text ?? first.title, shown))
+      .replace("{quote}", sourceQuote)
       .replace("{term}", shown)
       .replace("{replacement}", def?.replacement ?? "make it specific");
     questions.push({
       id: `q.vague.${slug(key)}`,
       text,
+      why: def?.reason ?? "This word cannot be checked at delivery.",
+      options: def ? [def.replacement] : [],
       priority: list.length,
       unblocks: list.map((i) => i.id),
       source: "vague-term",
@@ -70,6 +76,8 @@ export function buildQuestions(items: BriefItem[]): Question[] {
       questions.push({
         id: `q.conflict.${slug(key)}`,
         text,
+        why: "The two statements cannot both be true, so one of them is wrong.",
+        options: ["Keep the first statement", "Keep the second statement", "Neither - decide together"],
         priority: 2,
         unblocks: [item.id, otherId],
         source: "contradiction",
@@ -89,6 +97,8 @@ export function buildQuestions(items: BriefItem[]): Question[] {
     questions.push({
       id: category.question.id,
       text,
+      why: category.why,
+      options: category.options,
       priority: unblocks.length,
       unblocks,
       source: "missing",

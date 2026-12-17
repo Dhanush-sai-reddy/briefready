@@ -326,7 +326,14 @@
         "id": "q.project-goal",
         "text": "What is the project type, and what is the one goal it must achieve?"
       },
-      "valuePatterns": []
+      "valuePatterns": [],
+      "why": "Everything else depends on what is being built and for whom.",
+      "options": [
+        "Marketing website",
+        "Web app / dashboard",
+        "E-commerce store",
+        "Something else"
+      ]
     },
     {
       "id": "decision.pages",
@@ -343,6 +350,13 @@
       },
       "valuePatterns": [
         "\\b\\d+\\s+(pages?|screens?|sections?)\\b"
+      ],
+      "why": "Page count is the main driver of price and time.",
+      "options": [
+        "One page",
+        "2-5 pages",
+        "6-10 pages",
+        "More than 10"
       ]
     },
     {
@@ -361,6 +375,13 @@
       },
       "valuePatterns": [
         "\\b(login|charts?|booking|ordering|chat|seo|catalogue|roles?|contact form|blog)\\b"
+      ],
+      "why": "A feature list is what turns a page count into real work.",
+      "options": [
+        "Contact form",
+        "Login / accounts",
+        "Search",
+        "Payments"
       ]
     },
     {
@@ -379,6 +400,12 @@
       "valuePatterns": [
         "\\b(we|i)(?:'ll| will)?\\s+(provide|supply|send|write)\\b",
         "\\bcontent\\s+(?:will be|is)\\s+(ready|provided)\\b"
+      ],
+      "why": "Missing content is the most common cause of late delivery.",
+      "options": [
+        "Client provides all content",
+        "I write the copy",
+        "Mixed - client sends photos, I write text"
       ]
     },
     {
@@ -398,6 +425,13 @@
         "\\b\\d{4}-\\d{2}-\\d{2}\\b",
         "\\b\\d{1,2}\\s+(days?|weeks?|months?)\\b",
         "\\b(?:before|by|until)\\s+\\w+"
+      ],
+      "why": "A date decides the team size and the price.",
+      "options": [
+        "Within 1-2 weeks",
+        "3-4 weeks",
+        "Fixed date",
+        "Flexible"
       ]
     },
     {
@@ -417,6 +451,12 @@
         "(?:\\$|₹|€|£)\\s?\\d[\\d,.]*(?:\\s?(?:k|m|lakh|million))?",
         "\\b\\d[\\d,.]*\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
         "\\b(?:hourly|fixed price|fixed)\\b"
+      ],
+      "why": "Without a range, every quote is a guess.",
+      "options": [
+        "Fixed budget",
+        "Hourly",
+        "Open / to discuss"
       ]
     },
     {
@@ -434,6 +474,13 @@
       },
       "valuePatterns": [
         "\\b(reference|mockups?|style guide|brand guide|minimal|bold|dark theme|light theme)\\b"
+      ],
+      "why": "Style words are subjective until there is a reference.",
+      "options": [
+        "Minimal",
+        "Bold",
+        "Reference site provided",
+        "Use existing brand"
       ]
     },
     {
@@ -451,6 +498,13 @@
       },
       "valuePatterns": [
         "\\b(wordpress|react|next\\.?js|django|fastapi|shopify|wix|squarespace|rest api|api)\\b"
+      ],
+      "why": "Existing hosting or platform can cut or double the work.",
+      "options": [
+        "No requirements",
+        "WordPress",
+        "React / custom",
+        "Existing hosting"
       ]
     },
     {
@@ -468,6 +522,13 @@
       },
       "valuePatterns": [
         "\\b(stripe|razorpay|paypal|upi|card|checkout|payment)\\b"
+      ],
+      "why": "If money moves on the site, it is a separate build.",
+      "options": [
+        "No payments on site",
+        "Stripe",
+        "Razorpay / UPI",
+        "PayPal"
       ]
     },
     {
@@ -486,6 +547,12 @@
       },
       "valuePatterns": [
         "\\b(accessible|responsive|tests?|sign.?off|approve|acceptance criteria|definition of done)\\b"
+      ],
+      "why": "Without a definition of done, the project ends in an argument.",
+      "options": [
+        "Client signs off",
+        "Checklist of pages/features",
+        "Staged review"
       ]
     }
   ],

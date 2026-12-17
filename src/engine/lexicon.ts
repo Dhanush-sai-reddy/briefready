@@ -19,6 +19,8 @@ export interface DecisionCategory {
   patterns: string[];
   valuePatterns: string[];
   dependsOn: string[];
+  why: string;
+  options: string[];
   question: { id: string; text: string };
 }
 

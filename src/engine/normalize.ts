@@ -6,38 +6,77 @@ export interface Normalized {
   toOriginal: (start: number, end: number) => Evidence;
 }
 
+const CHAR_MAP: Record<string, string> = {
+  "\u201c": '"',
+  "\u201d": '"',
+  "\u201e": '"',
+  "\u201f": '"',
+  "\u2018": "'",
+  "\u2019": "'",
+  "\u201a": "'",
+  "\u201b": "'",
+  "\u2013": "-",
+  "\u2014": "-",
+  "\u2212": "-",
+};
+
+const ZERO_WIDTH = /[\u200B-\u200D\uFEFF]/;
+
+/** Fold one original character to its comparable form ("" = drop). */
+function foldChar(c: string): string {
+  if (ZERO_WIDTH.test(c)) return "";
+  const mapped = CHAR_MAP[c] ?? c;
+  return mapped.normalize("NFC");
+}
+
+/** Fold a whole string the same way, for quote comparison. */
+export function foldText(s: string): string {
+  let out = "";
+  for (const c of s) out += foldChar(c);
+  return out;
+}
+
 /**
- * Collapse whitespace runs to a single space so offsets are predictable,
- * while keeping a map back to the untouched original string.
+ * Fold typographic variants (NFC, curly quotes, dashes, zero-width) and
+ * collapse whitespace, keeping a map back to the untouched original string.
+ * Known limit: NFC is applied per character, so a combining mark that would
+ * compose with the previous base character stays decomposed.
  */
 export function normalize(request: string): Normalized {
   const out: string[] = [];
-  const map: number[] = [];
+  const map: { start: number; end: number }[] = [];
   let prevSpace = false;
+
   for (let i = 0; i < request.length; i++) {
-    const c = request[i];
-    if (/\s/.test(c)) {
-      if (out.length > 0 && !prevSpace) {
+    let piece = foldChar(request[i]);
+    if (piece === "") continue;
+    if (/^\s+$/.test(piece)) piece = " ";
+    for (const ch of piece) {
+      if (ch === " ") {
+        if (out.length === 0 || prevSpace) continue;
         out.push(" ");
-        map.push(i);
+        map.push({ start: i, end: i + 1 });
         prevSpace = true;
+      } else {
+        out.push(ch);
+        map.push({ start: i, end: i + 1 });
+        prevSpace = false;
       }
-    } else {
-      out.push(c);
-      map.push(i);
-      prevSpace = false;
     }
   }
+
   while (out.length > 0 && out[out.length - 1] === " ") {
     out.pop();
     map.pop();
   }
+
   const text = out.join("");
   return {
     text,
     toOriginal(start: number, end: number): Evidence {
-      const s = map[start];
-      const e = map[end - 1] + 1;
+      if (end <= start || map.length === 0) return { text: "", start: 0, end: 0 };
+      const s = map[start].start;
+      const e = map[end - 1].end;
       return { text: request.slice(s, e), start: s, end: e };
     },
   };
