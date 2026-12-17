@@ -21,12 +21,12 @@ Takeaway: the single most-cited collaboration failure among freelancers is *uncl
 - **Freelancer-Kompass 2026** is a self-selected survey of freelancers (german-speaking market), first wave 17 Nov – 3 Dec 2025, n > 1,300. The 55% is a self-report of a challenge, not a measured failure rate.
 - **GoodFirms 2026** surveys software development firms (the sellers), 100+ firms, Sep–Oct 2025; it is their side of the story, not the client's.
 - **BCG 2024** covers large company tech programmes, not freelance work — cite it as context for "scope/timeline misses are the norm", not as a freelancer stat.
-- The 575-repo corpus is **competitor activity**, not user evidence. It supports "the problem is widely recognised", not "users have this pain" — the survey numbers do that.
+- The 776-repo corpus is **competitor activity**, not user evidence. It supports "the problem is widely recognised", not "users have this pain" — the survey numbers do that.
 - Public demo videos show the workflow works on the example input, not that it works on real requests — that is what our user test is for.
 
 ## 2. Corpus evidence (competitor scan)
 
-- **575** public GitHub repos named `BriefReady` indexed (GitHub search `BriefReady in:name`, 2026-12-17).
+- **776** public GitHub repos named `BriefReady` indexed (GitHub search `BriefReady in:name`, 2026-12-17).
 - **495** READMEs downloaded and keyword-scanned (`/tmp/opencode/br/readmes`).
 - **6** top repos cloned and read in depth: `ggoswami777` (★11), `hridaydedhia` (★8), `shubham392007-sketch` (★4), `Aman-2311` (★3), `Utkarshbyte` (★3), `vaishnavi-codes07` (★3).
 

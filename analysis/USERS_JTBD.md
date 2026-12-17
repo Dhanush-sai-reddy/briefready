@@ -60,7 +60,34 @@ Coordinator, 2026-12-17. Companion to `ROUND1_PLAN.md` §2 and §5.
 
 No account, no link-based form in v1 (deliberately out of scope — see `ROUND1_PLAN.md` §6).
 
-## 5. What this means for the build
+## 5. Job map and current alternatives (subq-savant review, 2026-12-17)
+
+The job, decomposed - each step is a place the tool can help or get in the way:
+
+| Job step | What Priya/Arjun actually does | Current alternative | BriefReady's part |
+|---|---|---|---|
+| Prepare | Reads the message, opens old quotes for "similar" projects | Memory, old WhatsApp threads | Paste once, see the request untouched |
+| Define | Decides what the client actually committed to | Mental model, often wrong | Label each item Confirmed / Unclear / Missing with a quote |
+| Locate | Finds the gaps that change the price | Ad hoc, depends on mood | Open decisions list + why-receipts |
+| Confirm | Asks the client the fewest questions that matter | Random questions in chat | Question pack ordered by items unblocked |
+| Execute | Builds, with scope drifting | No shared artifact | Tree with depends-on / conflicts-with edges |
+| Verify | Argues at delivery about what was agreed | "I never said that" | Editable brief; quotes stay attached; ledger marks assumptions |
+
+**Hiring triggers:** an inbound request that sounds clear but is not; a price that must be sent today; a handoff to a second person.
+
+**Firing triggers (why users abandon these tools):** an account wall, a chat UI that answers instead of auditing, invented requirements, and output that cannot be pasted into the client thread. BriefReady's design answers all four: no account, no chat, quote-or-demote, Markdown out.
+
+## 6. Client-side journey friction (Sarah)
+
+| Friction | Today | BriefReady target |
+|---|---|---|
+| Effort | 60-message back and forth | 5-8 numbered questions |
+| Trust | "Are these your words or mine?" | Her own phrases quoted back |
+| Commitment | Feels like signing a contract | Answers are inputs; the brief is the builder's draft |
+| No account | Most tools force a login | Copy/paste text; no login in v1 |
+
+
+## 7. What this means for the build
 
 - **Primary view must be the brief/tree, not a dashboard** — both personas want one artifact to send, not a workspace.
 - **Copy/paste beats accounts** — the client never logs in; the artifact must work as Markdown text.

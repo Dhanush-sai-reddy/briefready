@@ -29,12 +29,91 @@ Legend: ✅ holds today · ⚠️ wrong/missed today (fix in PROBE) · 📋 spec
 
 ## Regression set to add to `fixtures/requests.json`
 
-`r1-bakery`, `r2-wordpress`, `r4-logged-dashboard`, `r5-two-deliverables`, `r7-scope-creep`, `r9-login-no-login`, `r12-quotes-currency`, `r15-crlf-offsets`, `r17-xss-text`, `r19-budget-formats`.
+The six probe cases the coordinator named, with the exact assertions each should carry. (Documented here; fixtures are only edited once the analysis phase closes.)
 
-Each asserts only: must-have ids+labels, `noItems` (project-goal, logo, false exclusions), `vagueTerms`, `conflicts`, tight-quote checks (`quote.text.length <= quote span of clause`), offset invariant, and `r13/r14/r11` graceful paths.
+| Fixture | Probe source | Must assert |
+|---|---|---|
+| `r1-bakery` | p1-bakery-real | budget quote is the tight amount (`$2,000`), deadline from "before Christmas", payment confirmed from "Payment via Stripe", `noItems: ["deliverable.logo", "decision.project-goal"]`, "maybe online ordering" flagged vague |
+| `r2-wordpress` | p2-wordpress-redesign | `feature.pages` confirmed (`12 pages`), tech confirmed (`WordPress`), budget unclear (hourly vs fixed), "modern"/"fast" flagged |
+| `r3-scope-creep` | p7-scope-creep | booking + chat feature items, `ASAP` vague with original case, "next Friday" deadline, existing site not re-listed |
+| `r4-login-no-login` | p9-login-negation | login + login-exclusion conflict pair, both unclear, `feature.form` NOT excluded, contradiction question first |
+| `r5-numbers-everywhere` | p8-numbers | only `6 pages` as a count; `3 branches`, `12 staff`, `2 product lines` produce no items; date `2027-02-01`; budget `$5000` |
+| `r6-two-deliverables` | p5-two-deliverables | landing page + blog + form + comments, `15 March` deadline, content responsibility confirmed |
+
+Each also asserts the global invariants: offset-verified quotes, symmetric conflicts, deterministic output.
 
 ## Acceptance for the edge-case pass
 
 - At least 18 of 20 cases behave as expected (r13–r20 automated as tests where the expected behaviour is precise).
 - Every ⚠️ item in `ENGINE_PROBE.md` P1–P9 fixed or explicitly documented as a known limitation in README.
 - No case returns a Confirmed item without an offset-verified quote.
+
+## 6. Test-ready assertions for r13–r20 (subq-savant, 2026-12-17)
+
+These are written as executable expectations so the next engine pass can drop them into `fixtures` / unit tests directly.
+
+```ts
+// r13
+expect(analyze("").message).toBe("Paste a project request first.");
+expect(analyze("").items).toHaveLength(0);
+// r14 - do NOT compare full Briefs: request echoes raw input
+const b14 = analyze("   \n\n  ");
+expect(b14.items).toHaveLength(0);
+expect(b14.questions).toHaveLength(0);
+expect(b14.message).toBe(analyze("").message);
+// r15 - offsets must index the ORIGINAL string, CRLF included
+const req15 = "Build a website.\r\n\r\n  3 pages\twith login.";
+for (const i of analyze(req15).items.filter((i) => i.quote))
+  expect(req15.slice(i.quote!.start, i.quote!.end)).toBe(i.quote!.text);
+expect(analyze(req15).items.some((i) => i.id === "feature.pages")).toBe(true);
+// r16 - demotion, never a wrong confirmed quote
+const tampered = { ...confirmedItem, quote: { ...confirmedItem.quote!, text: confirmedItem.quote!.text.replace(/^./, "X") } };
+expect(demoteUnverified([tampered], request)[0].label).toBe("unclear");
+expect(demoteUnverified([tampered], request)[0].reason).toBe("quote-not-verified");
+// r17 - inert markup
+const brief17 = analyze("<script>alert(1)</script> Build a website with 3 pages");
+expect(brief17.items.some((i) => i.id.includes("script"))).toBe(false);
+expect(brief17.items.some((i) => i.id === "feature.pages")).toBe(true);
+// UI: no dangerouslySetInnerHTML anywhere (grep the src)
+// r18 - long PROJECT request so the item cap is actually exercised
+const long = [
+  "We need a website for our shop.",
+  ...Array.from({ length: 60 }, (_, i) => `Page ${i + 1} with a contact form. Deadline 2026-0${(i % 9) + 1}-15.`),
+].join(" ");
+const t0 = performance.now(); const brief18 = analyze(long); const ms = performance.now() - t0;
+expect(brief18.items.length).toBeLessThanOrEqual(40);
+expect(ms).toBeLessThan(200);
+expect(analyze(long)).toEqual(brief18);
+// r19 - budget formats, never a feature count
+// 'under ₹50,000' and '1.5 lakh' have no budget word today: expected-to-fix under P4.
+// Only add those lines to the suite AFTER the extract fix, or the suite goes red.
+for (const s of ["budget is 2k", "max $5k"])
+  expect(analyze(s).items.some((i) => i.id === "constraint.budget")).toBe(true);
+// r20 - nothing invented for a language the lexicon does not know
+const spanish = "Necesito una página web con 5 páginas y un formulario de contacto. Presupuesto: 800 euros.";
+for (const i of analyze(spanish).items.filter((i) => i.label === "confirmed"))
+  expect(spanish).toContain(i.quote!.text);
+```
+
+Note on r18: the 200 ms bound should be measured locally, not asserted in CI (shared runners are noisy); assert the item cap and determinism in CI, record the timing in the PR.
+
+**Automatable now (no engine change):** r11, r13, r14, r15, r16 (unit test of `demoteUnverified`), r17, r18 (cap + determinism), r19 (only phrases containing a budget word or currency), r20 (no-invention invariant).
+**Automatable after P fixes:** r1, r2, r4, r5, r7, r9, r12, plus the r1-r6 regression fixtures.
+**Manual demo only:** r3 (Hinglish quality), r6 (email preamble judgement), r8, r10 (labels are judgement calls, not exact strings).
+
+## 7. Probe issue status after commit 336fee3
+
+| Issue | Status | Note |
+|---|---|---|
+| P1 decision patterns unused / missed nouns | **Open** | biggest remaining gap |
+| P2 project-goal on every request | **Fixed** | suppressed when a deliverable matched |
+| P3 sentence-wide negation | Open | needs clause-scoped negation + `login` noun |
+| P4 budget/deadline conflation, relative dates | Open | tight amount span, duration patterns |
+| P5 vague question quotes whole segment | Open | quote term ±30 chars |
+| P6 existing assets counted as deliverables | Open | skip "we already have" clauses |
+| P7 hardcoded FEATURE_NOUNS | Open | move to lexicon |
+| P8 vague term attached to neighbour item | Open | clause-scoped attribution |
+| P9 compound noun spans | Open | "booking form", not "form" |
+
+Design-spec §7 issues 1–8 from `TREE_VIEW_SPEC.md` were re-checked against the shipped engine: 7 were already handled (date/count overlap, `feature.<noun>`, blog ids, case-preserving quotes, lorem cap, original-string offsets, symmetric conflicts + filtered deps) and #4 (project-goal) is now fixed.
+

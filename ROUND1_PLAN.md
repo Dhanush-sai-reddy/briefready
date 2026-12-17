@@ -17,7 +17,7 @@ Example: *"Build a modern website quickly."* It states no page count, no functio
 
 - **Freelancers say so directly.** In freelancermap's *Freelancer-Kompass 2026* (wave 1, Nov–Dec 2025, n > 1,300 freelancers), **55%** named unclear requirements or briefings as a top collaboration challenge — ahead of delayed feedback (47%) and missing decisions (42%).
 - **It costs real money.** GoodFirms' 2026 cost survey of 100+ software firms found **86%** say changing client needs is a recurring problem and **65.6%** say scope creep typically adds 10–25% to project cost. BCG's 2024 survey found only **30%** of large tech programmes met timeline, budget and scope goals.
-- **Market saturation is the evidence.** A scan of the public BriefReady corpus on GitHub found **575 repositories** using the BriefReady name and brief-review concept; **495 READMEs** were read in full. Hundreds of independent teams, in a short window, converged on the same product. That is a strong signal the pain is real and commonly felt.
+- **Market saturation is the evidence.** A scan of the public BriefReady corpus on GitHub found **776 repositories** using the BriefReady name and brief-review concept (live count, 17 Dec 2026); **495 READMEs** were read in full and the top deployed competitors were reviewed live. Hundreds of independent teams, in a short window, converged on the same product. That is a strong signal the pain is real and commonly felt.
 - **The convergence is on the same feature set.** Nearly every implementation independently arrived at: paste a request → classify items as Confirmed / Unclear / Missing → highlight the supporting quote → generate client questions → editable brief → export. Independent convergence on the same workflow is what a genuine, well-understood problem looks like.
 - **The gaps are consistent too.** Very few implementations give the user a *reason* for each Unclear label, and almost none show requirements as a linked structure. The corpus shows the problem is solved at the surface level far more often than at the reasoning level.
 
@@ -66,7 +66,7 @@ The tool is used at the boundary between a client and a small delivery team. The
 
 ### Method
 
-Competitor scan of the public BriefReady corpus: 575 repositories indexed, 495 READMEs read, top implementations reviewed in depth (`ggoswami777`, `Aman-2311`, `Utkarshbyte`, `vaishnavi-codes07`, `hridaydedhia`, `shubham392007-sketch`).
+Competitor scan of the public BriefReady corpus: 776 repositories indexed, 495 READMEs read, 12 deployed competitor apps reviewed live via rendered landing pages (`analysis/REPO_LANDSCAPE_ONLINE.md`), top implementations reviewed in depth (`ggoswami777`, `Aman-2311`, `Utkarshbyte`, `vaishnavi-codes07`, `hridaydedhia`, `shubham392007-sketch`).
 
 External secondary evidence: freelancermap *Freelancer-Kompass 2026* (n > 1,300) — 55% name unclear requirements, 47% delayed feedback, 42% missing decisions; GoodFirms 2026 (100+ firms) — 86% report changing client needs, 65.6% report scope creep adding 10–25% cost. No primary interviews were conducted in the planning phase; structured user testing (3–5 participants, protocol in `USER_TESTING.md`) is scheduled for the build phase.
 

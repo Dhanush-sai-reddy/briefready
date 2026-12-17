@@ -48,8 +48,8 @@ Two real overlaps:
 |---|---|---|
 | R1 | `decision.project-goal` is auto-covered (confirmed or suppressed) whenever a deliverable noun matched; question only if no deliverable found | `analyze.ts` covered set |
 | R2 | Rename `decision.pages` label → "Page and screen count"; change question text accordingly | `lexicon.json` |
-| R3 | Apply `decisionCategories[].patterns` before emitting missing: if a pattern matches the request, mark the decision **confirmed** with a tight quote (e.g. "Payment via Stripe") instead of missing | `analyze.ts` / `extract.ts` |
-| R4 | `decision.deadline` should also match relative dates ("before Christmas", "next Friday", "3 weeks") | `lexicon.json` date/duration patterns |
+| R3 | Apply `decisionCategories[].patterns` before emitting missing, **three-state** (amended after SUBQ cross-review, adopts invariant 1): pattern + concrete value (amount, date, count, provider) → **confirmed** with tight quote (e.g. "Payment via Stripe"); pattern but no concrete value ("deadline is TBD") → **unclear**; no pattern → **missing** | `analyze.ts` / `extract.ts` |
+| R4 | `decision.deadline` should also match relative dates/durations. **Caveat:** a relative date with no year ("before Christmas", "next Friday") → **unclear** (concrete value missing), not confirmed; explicit calendar dates (`2027-02-01`) or durations (`3 weeks`) → confirmed | `lexicon.json` date/duration patterns |
 | R5 | `decision.content-owner` covered when responsibility patterns match; fix pattern to catch "We'll send photos and text" (contraction `we'll`) | `lexicon.json` resp patterns |
 | R6 | `decision.payment` only emitted when site sells or a payment word appears; when "Payment via Stripe" appears → confirmed (via R3) | `lexicon.json` |
 | R7 | `decision.tech` keep last; optional. | — |
@@ -58,3 +58,18 @@ Two real overlaps:
 ## 5. Why the model is a differentiator (not just a checklist)
 
 The categories are exposed as **nodes in the requirement tree**, each with: what the request said (quote), why the label (receipt), what it blocks (depends-on), and which question unblocks it (priority = number of items it unblocks). That links decision model → graph → question pack: the top question is the one that unblocks the most open decisions, not the first in a static list.
+
+## 6. Implementation status (verified against the engine, 2026-12-17)
+
+| Rec | Status | Evidence |
+|---|---|---|
+| R1 project-goal auto-covered | **Done** | `analyze.ts` skips it when a deliverable matched; f1 asserts `noItems`; commit 336fee3 |
+| R2 rename `decision.pages` | Open | `lexicon.json` still says "Deliverables and page count" |
+| R3 use category patterns as confirmed | Open | `ENGINE_PROBE.md` P1: "Payment via Stripe" still yields missing |
+| R4 relative dates | Open | P4: "before Christmas", "3 weeks" missed |
+| R5 contracted responsibility ("we'll send") | Open | P4/P5 |
+| R6 payment conditional | Open | P1 |
+| R7 tech stays last | Done as specified | `priorityOrder` index 9 |
+| R8 no new categories in v1 | Accepted | documented as roadmap in ROUND1_PLAN |
+
+The model itself is sound; the open items are extraction coverage (P1, P4), not category design. Non-overlap is enforced at runtime by the `covered` set in `analyze.ts` (a concrete item suppresses the matching decision), which is why f2 does not emit `decision.deadline` next to `date.deadline`.
