@@ -1,6 +1,5 @@
 import { LEXICON } from "./lexicon";
-import { segment, segmentAt } from "./segment";
-import type { ItemKind, Segment } from "./types";
+import { clauseAround, segment, segmentAt } from "./segment";import type { ItemKind, Segment } from "./types";
 
 export interface Span {
   start: number;
@@ -15,8 +14,15 @@ export interface Candidate {
   evidence: string;
   negative?: boolean;
   approx?: boolean;
+  labelHint?: "unclear";
   meta?: Record<string, string>;
 }
+
+const STOPWORDS = new Set([
+  "a", "an", "the", "no", "not", "our", "your", "my", "this", "that", "with", "and", "or",
+  "for", "of", "to", "in", "on", "we", "i", "need", "needs", "want", "wants", "have", "has",
+  "is", "are", "it", "its", "should", "must", "will", "can", "also", "just", "new",
+]);
 
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -40,22 +46,37 @@ function overlaps(a: Span, b: Span): boolean {
   return a.start < b.end && b.start < a.end;
 }
 
-const FEATURE_NOUNS = ["sections", "pages", "screens", "forms", "products", "posts", "images", "users"];
+/** P9: include a directly preceding noun/adjective: "booking form" not "form". */
+function expandStart(text: string, start: number): number {
+  const before = text.slice(Math.max(0, start - 24), start);
+  const m = before.match(/([A-Za-z][A-Za-z-]*)\s+$/);
+  if (!m) return start;
+  if (STOPWORDS.has(m[1].toLowerCase())) return start;
+  return start - m[0].length;
+}
 
 export function extract(text: string): { candidates: Candidate[]; segments: Segment[] } {
   const segments = segment(text);
   const candidates: Candidate[] = [];
   const seen = new Set<string>();
+  const accepted: Span[] = [];
 
   const push = (c: Candidate) => {
     if (seen.has(c.id)) return;
+    if (accepted.some((s) => overlaps(s, c.span))) return;
     seen.add(c.id);
+    accepted.push(c.span);
     candidates.push(c);
   };
 
-  const isNegative = (seg: Segment | undefined): boolean => {
-    if (!seg) return false;
-    return LEXICON.negativePatterns.some((p) => new RegExp(p.regex, "i").test(seg.text));
+  const isNegative = (span: Span): boolean => {
+    const clause = clauseAround(text, span.start, span.end);
+    return LEXICON.negativePatterns.some((p) => new RegExp(p.regex, "i").test(clause.text));
+  };
+
+  const isPreexisting = (span: Span): boolean => {
+    const clause = clauseAround(text, span.start, span.end);
+    return /\b(?:we|i)\s+(?:already\s+)?have\b/i.test(clause.text);
   };
 
   // Dates first: counts must not read the digits of a date.
@@ -71,26 +92,72 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     });
   }
 
-  // Deliverables and named features.
-  for (const d of LEXICON.deliverableNouns) {
-    const source = `\\b(?:${d.match.map(escapeRegExp).join("|")})\\b`;
-    for (const m of matches(text, source)) {
-      const seg = segmentAt(segments, m.start);
-      const negative = isNegative(seg);
-      const id = negative ? `${d.id}-exclusion` : d.id;
-      const kind: ItemKind = d.id.startsWith("feature.") ? "feature" : "deliverable";
+  // Durations ("3 weeks") are usable deadlines; relative dates keep their year uncertainty.
+  for (const p of LEXICON.durationPatterns) {
+    for (const m of matches(text, p.regex)) {
+      if (accepted.some((s) => overlaps(s, m))) continue;
       push({
-        id,
-        kind,
-        title: negative ? `${m.text} (excluded)` : m.text,
+        id: "date.deadline",
+        kind: "date",
+        title: `Deadline: ${m.text}`,
         span: { start: m.start, end: m.end },
         evidence: m.text,
-        negative,
+        meta: { date: m.text },
+      });
+    }
+  }
+  for (const p of LEXICON.relativeDatePatterns) {
+    for (const m of matches(text, p.regex)) {
+      if (accepted.some((s) => overlaps(s, m))) continue;
+      push({
+        id: "date.deadline",
+        kind: "date",
+        title: `Deadline: ${m.text}`,
+        span: { start: m.start, end: m.end },
+        evidence: m.text,
+        labelHint: "unclear",
+        meta: { date: m.text },
       });
     }
   }
 
-  // Counts attached to a noun: "3 sections".
+  // Named deliverables / features. Longest phrase wins on overlap.
+  const nounMatches: { id: string; text: string; start: number; end: number }[] = [];
+  for (const d of LEXICON.deliverableNouns) {
+    const source = `\\b(?:${d.match.map(escapeRegExp).join("|")})\\b`;
+    for (const m of matches(text, source)) {
+      nounMatches.push({ id: d.id, text: m.text, start: expandStart(text, m.start), end: m.end });
+    }
+  }
+  nounMatches.sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start));
+  for (const m of nounMatches) {
+    if (isPreexisting(m)) continue;
+    const negative = isNegative(m);
+    const id = negative ? `${m.id}-exclusion` : m.id;
+    const kind: ItemKind = m.id.startsWith("feature.") ? "feature" : "deliverable";
+    let span = { start: m.start, end: m.end };
+    if (negative) {
+      // Quote the negating clause, not just the noun: "No login needed".
+      const clause = clauseAround(text, m.start, m.end);
+      const trimmed = clause.text.trim();
+      if (trimmed.length > 0 && trimmed.length <= 60) {
+        span = {
+          start: clause.start + (clause.text.length - clause.text.trimStart().length),
+          end: clause.start + clause.text.trimEnd().length,
+        };
+      }
+    }
+    push({
+      id,
+      kind,
+      title: negative ? `${text.slice(span.start, span.end)} (excluded)` : text.slice(m.start, m.end),
+      span,
+      evidence: text.slice(span.start, span.end),
+      negative,
+    });
+  }
+
+  // Counts attached to a known noun: "3 sections".
   for (const p of LEXICON.countPatterns) {
     for (const m of matches(text, p.regex)) {
       if (dateMatches.some((d) => overlaps(d, m))) continue;
@@ -99,7 +166,7 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
       const next = rest.match(/^\s+([a-zA-Z]+)/);
       if (!next) continue;
       const noun = next[1].toLowerCase();
-      if (!FEATURE_NOUNS.includes(noun)) continue;
+      if (!LEXICON.countNouns.includes(noun)) continue;
       const end = m.end + next[0].length;
       push({
         id: `feature.${noun}`,
@@ -112,7 +179,7 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     }
   }
 
-  // Responsibilities.
+  // Responsibilities ("we provide copy", "we'll send photos").
   for (const p of LEXICON.responsibilityPatterns) {
     for (const m of matches(text, p.regex)) {
       push({
@@ -125,16 +192,43 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     }
   }
 
-  // Budget constraint.
-  for (const m of matches(text, "\\b(?:budget|price|cost)\\b")) {
+  // Budget: keep the amount phrase tight, not the whole sentence.
+  for (const m of matches(text, "\\b(?:budget|price|cost|pay|fee)\\b")) {
+    const clause = clauseAround(text, m.start, m.end);
     const seg = segmentAt(segments, m.start);
+    const window = seg ?? clause;
+    const amount = LEXICON.amountPatterns
+      .flatMap((p) => matches(window.text, p))
+      .sort((a, b) => b.text.length - a.text.length)[0];
+    const span = amount
+      ? { start: window.start + amount.start, end: window.start + amount.end }
+      : clause.text.trim().length <= 40
+        ? { start: clause.start + (clause.text.length - clause.text.trimStart().length), end: clause.start + clause.text.trimEnd().length }
+        : { start: m.start, end: m.end };
     push({
       id: "constraint.budget",
       kind: "constraint",
       title: "Budget",
-      span: { start: seg?.start ?? m.start, end: seg?.end ?? m.end },
-      evidence: seg?.text ?? m.text,
+      span,
+      evidence: text.slice(span.start, span.end),
     });
+    break;
+  }
+
+  // A bare amount with no budget word is still a budget ("max $5k").
+  if (!candidates.some((c) => c.id === "constraint.budget")) {
+    const amount = LEXICON.amountPatterns
+      .flatMap((p) => matches(text, p))
+      .sort((a, b) => b.text.length - a.text.length)[0];
+    if (amount) {
+      push({
+        id: "constraint.budget",
+        kind: "constraint",
+        title: "Budget",
+        span: { start: amount.start, end: amount.end },
+        evidence: amount.text,
+      });
+    }
   }
 
   return { candidates, segments };

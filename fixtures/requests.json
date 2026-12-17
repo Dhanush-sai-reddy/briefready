@@ -109,6 +109,94 @@
       }
     },
     {
+      "id": "r1-bakery",
+      "request": "We need a new e-commerce website for our bakery. It should have a product catalogue, a contact form and maybe online ordering. Our budget is around $2,000 and we'd like it live before Christmas. We'll send photos and text. Payment via Stripe. Also we already have a logo.",
+      "expect": {
+        "vagueTerms": ["maybe"],
+        "items": [
+          { "id": "deliverable.website", "label": "confirmed" },
+          { "id": "feature.catalogue", "label": "confirmed" },
+          { "id": "deliverable.form", "label": "confirmed" },
+          { "id": "feature.ordering", "label": "unclear" },
+          { "id": "constraint.budget", "label": "confirmed" },
+          { "id": "responsibility.content", "label": "confirmed" },
+          { "id": "decision.payment", "label": "confirmed" },
+          { "id": "date.deadline", "label": "unclear" }
+        ],
+        "noItems": ["deliverable.logo", "decision.project-goal"],
+        "quotesRequired": ["constraint.budget", "decision.payment"]
+      }
+    },
+    {
+      "id": "r2-wordpress",
+      "request": "Hi, we want to redesign our existing WordPress site. It has 12 pages. It should look modern and load fast. Can you share a quote? We can pay hourly or fixed price.",
+      "expect": {
+        "vagueTerms": ["modern", "fast"],
+        "items": [
+          { "id": "deliverable.website", "label": "confirmed" },
+          { "id": "feature.pages", "label": "confirmed" },
+          { "id": "constraint.budget", "label": "unclear" },
+          { "id": "decision.tech", "label": "confirmed" },
+          { "id": "decision.look-and-feel", "label": "unclear" }
+        ],
+        "noItems": ["decision.project-goal"]
+      }
+    },
+    {
+      "id": "r3-scope-creep",
+      "request": "You built our site last year. Now we also want a booking system, and can you also add a chat widget? By the way the old designer said it might be quick. We need it ASAP, maybe by next Friday.",
+      "expect": {
+        "vagueTerms": ["ASAP", "maybe"],
+        "items": [
+          { "id": "feature.booking", "label": "confirmed" },
+          { "id": "feature.chat", "label": "confirmed" },
+          { "id": "date.deadline", "label": "unclear" }
+        ],
+        "noItems": ["decision.project-goal"]
+      }
+    },
+    {
+      "id": "r4-login-no-login",
+      "request": "We need a login for customers. No login needed, just a simple contact form instead. The site must be done in 2 weeks.",
+      "expect": {
+        "items": [
+          { "id": "feature.login", "label": "unclear" },
+          { "id": "feature.login-exclusion", "label": "unclear" },
+          { "id": "deliverable.form", "label": "confirmed" },
+          { "id": "date.deadline", "label": "confirmed" }
+        ],
+        "noItems": ["deliverable.form-exclusion"],
+        "conflicts": [["feature.login", "feature.login-exclusion"]],
+        "questions": [{ "source": "contradiction", "unblocksAtLeast": 2 }]
+      }
+    },
+    {
+      "id": "r5-numbers-everywhere",
+      "request": "We have 3 branches, 12 staff and 2 product lines. We need a website with 6 pages. Launch before 2027-02-01. Budget around $5000.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.website", "label": "confirmed" },
+          { "id": "feature.pages", "label": "confirmed" },
+          { "id": "date.deadline", "label": "confirmed" },
+          { "id": "constraint.budget", "label": "confirmed" }
+        ],
+        "maxItems": 9
+      }
+    },
+    {
+      "id": "r6-two-deliverables",
+      "request": "Build a landing page and a blog. The landing page needs a contact form. The blog needs a comments feature. Deadline is 15 March. We will provide all images.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.landing-page", "label": "confirmed" },
+          { "id": "feature.blog", "label": "confirmed" },
+          { "id": "deliverable.form", "label": "confirmed" },
+          { "id": "date.deadline", "label": "confirmed" },
+          { "id": "responsibility.content", "label": "confirmed" }
+        ]
+      }
+    },
+    {
       "id": "f7-determinism",
       "request": "Build a modern website quickly.",
       "expect": {

@@ -1,172 +1,499 @@
 {
   "version": "0.1.0",
   "notes": "Data only - the engine loads this file, no rules live in code. 'patterns' are case-insensitive regular expressions. ids are stable: they appear in the Brief output and in fixtures.",
-
   "vagueTerms": [
     {
       "id": "vague.modern",
-      "terms": ["modern", "sleek", "trendy", "contemporary"],
+      "terms": [
+        "modern",
+        "sleek",
+        "trendy",
+        "contemporary"
+      ],
       "category": "look-and-feel",
       "replacement": "Name the style (e.g. minimal, bold) or a reference site",
       "reason": "Style words are subjective and cannot be checked at delivery."
     },
     {
       "id": "vague.simple",
-      "terms": ["simple", "clean", "minimal", "basic"],
+      "terms": [
+        "simple",
+        "clean",
+        "minimal",
+        "basic"
+      ],
       "category": "look-and-feel",
       "replacement": "List the pages and features that count as 'simple'",
       "reason": "Without a list, 'simple' can mean one page or twenty."
     },
     {
       "id": "vague.fast",
-      "terms": ["fast", "quick", "quickly", "asap", "soon", "urgent"],
-      "category": "deadline",
-      "replacement": "Give a calendar date for delivery",
-      "reason": "A speed word is not a deadline; it hides the real date."
+      "terms": [
+        "fast",
+        "quick",
+        "quickly"
+      ],
+      "category": "acceptance",
+      "replacement": "Name the tasks a user must complete, or a response time",
+      "reason": "Speed is not a testable target until you name the task or the time."
     },
     {
       "id": "vague.flexible",
-      "terms": ["flexible", "negotiable", "open budget"],
+      "terms": [
+        "flexible",
+        "negotiable",
+        "open budget"
+      ],
       "category": "budget",
       "replacement": "Give a budget range or the ceiling",
       "reason": "Flexible budget is still a decision someone must make."
     },
     {
       "id": "vague.userfriendly",
-      "terms": ["user-friendly", "easy to use", "intuitive"],
+      "terms": [
+        "user-friendly",
+        "easy to use",
+        "intuitive"
+      ],
       "category": "acceptance",
       "replacement": "Name the tasks a first-time user must complete",
       "reason": "Friendliness is only testable as a list of tasks."
     },
     {
       "id": "vague.scalable",
-      "terms": ["scalable", "high traffic", "performant"],
+      "terms": [
+        "scalable",
+        "high traffic",
+        "performant"
+      ],
       "category": "tech",
       "replacement": "State expected users, records or response time",
       "reason": "Scale claims need numbers to be designed against."
     },
     {
       "id": "vague.hedge",
-      "terms": ["maybe", "probably", "possibly", "or something", "not sure", "tbd", "for now"],
+      "terms": [
+        "maybe",
+        "probably",
+        "possibly",
+        "or something",
+        "not sure",
+        "tbd",
+        "for now"
+      ],
       "category": "scope",
       "replacement": "Decide in or out, and write which",
       "reason": "A hedge is an undecided requirement."
+    },
+    {
+      "id": "vague.asap",
+      "terms": [
+        "asap",
+        "urgent",
+        "soon"
+      ],
+      "category": "deadline",
+      "replacement": "Give a calendar date for delivery",
+      "reason": "A speed word is not a deadline; it hides the real date."
     }
   ],
-
   "deliverableNouns": [
-    { "id": "deliverable.website", "match": ["website", "web site", "site"] },
-    { "id": "deliverable.landing-page", "match": ["landing page", "homepage", "home page"] },
-    { "id": "feature.blog", "match": ["blog"] },
-    { "id": "deliverable.dashboard", "match": ["dashboard", "admin panel"] },
-    { "id": "deliverable.form", "match": ["contact form", "signup form", "form"] },
-    { "id": "deliverable.checkout", "match": ["checkout", "payment page", "cart"] },
-    { "id": "deliverable.app", "match": ["app", "application"] },
-    { "id": "deliverable.menu", "match": ["menu page", "menu"] },
-    { "id": "deliverable.logo", "match": ["logo", "branding"] }
+    {
+      "id": "deliverable.website",
+      "match": [
+        "website",
+        "web site",
+        "site"
+      ]
+    },
+    {
+      "id": "deliverable.landing-page",
+      "match": [
+        "landing page",
+        "homepage",
+        "home page"
+      ]
+    },
+    {
+      "id": "feature.blog",
+      "match": [
+        "blog"
+      ]
+    },
+    {
+      "id": "deliverable.dashboard",
+      "match": [
+        "dashboard",
+        "admin panel"
+      ]
+    },
+    {
+      "id": "deliverable.form",
+      "match": [
+        "contact form",
+        "signup form",
+        "form"
+      ]
+    },
+    {
+      "id": "deliverable.checkout",
+      "match": [
+        "checkout",
+        "payment page",
+        "cart"
+      ]
+    },
+    {
+      "id": "deliverable.app",
+      "match": [
+        "app",
+        "application"
+      ]
+    },
+    {
+      "id": "deliverable.menu",
+      "match": [
+        "menu page",
+        "menu"
+      ]
+    },
+    {
+      "id": "deliverable.logo",
+      "match": [
+        "logo",
+        "branding"
+      ]
+    },
+    {
+      "id": "feature.login",
+      "match": [
+        "login",
+        "log in",
+        "sign in"
+      ]
+    },
+    {
+      "id": "feature.charts",
+      "match": [
+        "charts",
+        "chart"
+      ]
+    },
+    {
+      "id": "feature.booking",
+      "match": [
+        "booking system",
+        "booking form",
+        "booking"
+      ]
+    },
+    {
+      "id": "feature.ordering",
+      "match": [
+        "online ordering",
+        "ordering"
+      ]
+    },
+    {
+      "id": "feature.chat",
+      "match": [
+        "chat widget",
+        "chat"
+      ]
+    },
+    {
+      "id": "feature.seo",
+      "match": [
+        "seo",
+        "search engine optimisation",
+        "search engine optimization"
+      ]
+    },
+    {
+      "id": "feature.catalogue",
+      "match": [
+        "product catalogue",
+        "catalogue",
+        "catalog"
+      ]
+    },
+    {
+      "id": "feature.roles",
+      "match": [
+        "user roles",
+        "roles"
+      ]
+    }
   ],
-
+  "countNouns": [
+    "sections",
+    "pages",
+    "screens",
+    "forms",
+    "products",
+    "posts",
+    "images",
+    "users",
+    "charts"
+  ],
+  "durationPatterns": [
+    {
+      "id": "duration.weeks",
+      "regex": "\\b(\\d{1,2})\\s+(day|days|week|weeks|month|months)\\b"
+    },
+    {
+      "id": "duration.in",
+      "regex": "\\b(?:in|within)\\s+(\\d{1,2})\\s+(days?|weeks?|months?)\\b"
+    }
+  ],
+  "relativeDatePatterns": [
+    {
+      "id": "date.relative",
+      "regex": "\\b(?:before|by|until)\\s+(?:christmas|new year|eid|diwali|hanukkah|thanksgiving)\\b"
+    },
+    {
+      "id": "date.nextday",
+      "regex": "\\bnext\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month)\\b"
+    },
+    {
+      "id": "date.byday",
+      "regex": "\\b(?:by|before)\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b"
+    }
+  ],
+  "amountPatterns": [
+    "(?:\\$|₹|€|£)\\s?\\d[\\d,.]*(?:\\s?(?:k|m|lakh|million))?",
+    "\\b\\d[\\d,.]*\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
+    "\\b\\d[\\d,.]*\\s?(?:\\$|₹|€|£)"
+  ],
   "countPatterns": [
-    { "id": "count.digits", "regex": "\\b(\\d{1,4})\\b" },
-    { "id": "count.word", "regex": "\\b(one|two|three|four|five|six|seven|eight|nine|ten)\\b" },
-    { "id": "count.approx", "regex": "\\b(a couple|a few|some|several)\\b", "approx": true }
+    {
+      "id": "count.digits",
+      "regex": "\\b(\\d{1,4})\\b"
+    },
+    {
+      "id": "count.word",
+      "regex": "\\b(one|two|three|four|five|six|seven|eight|nine|ten)\\b"
+    },
+    {
+      "id": "count.approx",
+      "regex": "\\b(a couple|a few|some|several)\\b",
+      "approx": true
+    }
   ],
-
   "datePatterns": [
-    { "id": "date.iso", "regex": "\\b(20\\d{2}-\\d{2}-\\d{2})\\b" },
-    { "id": "date.slash", "regex": "\\b(\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?)\\b" },
-    { "id": "date.month", "regex": "\\b(\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s*\\d{0,4})\\b" }
+    {
+      "id": "date.iso",
+      "regex": "\\b(20\\d{2}-\\d{2}-\\d{2})\\b"
+    },
+    {
+      "id": "date.slash",
+      "regex": "\\b(\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?)\\b"
+    },
+    {
+      "id": "date.month",
+      "regex": "\\b(\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s*\\d{0,4})\\b"
+    }
   ],
-
   "responsibilityPatterns": [
-    { "id": "responsibility.content", "regex": "\\b(we|i)\\s+(?:will\\s+)?(?:provide|supply|send|write)\\b[^.;]*\\b(content|copy|text|images|photos|logo)\\b" },
-    { "id": "responsibility.content", "regex": "\\bcontent\\s+(?:will\\s+be|is)\\s+(?:ready|provided)\\b" },
-    { "id": "responsibility.hosting", "regex": "\\b(hosting|domain|server)\\s+(?:is|will be)\\s+(?:provided|handled)\\b" }
+    {
+      "id": "responsibility.content",
+      "regex": "\\b(we|i)(?:'ll|\\s+will)?\\s+(?:provide|supply|send|write)\\b[^.;]*\\b(content|copy|text|images|photos|logo|mockups|docs|documentation)\\b"
+    },
+    {
+      "id": "responsibility.content",
+      "regex": "\\b(we|i)(?:'ll|\\s+will)?\\s+(?:provide|supply|send|write)\\b[^.;]*\\b(content|copy|text|images|photos|logo|mockups|docs|documentation)\\b"
+    },
+    {
+      "id": "responsibility.hosting",
+      "regex": "\\b(hosting|domain|server)\\s+(?:is|will be)\\s+(?:provided|handled)\\b"
+    }
   ],
-
   "negativePatterns": [
-    { "id": "neg.no", "regex": "\\b(?:no|not|without|exclude|excluded|out of scope)\\b" }
+    {
+      "id": "neg.no",
+      "regex": "\\b(?:no|not|without|exclude|excluded|out of scope)\\b"
+    }
   ],
-
   "decisionCategories": [
     {
       "id": "decision.project-goal",
       "label": "Project type and goal",
-      "patterns": ["\\b(build|create|make|need)\\b"],
+      "patterns": [
+        "\\b(build|create|make|need)\\b"
+      ],
       "dependsOn": [],
-      "question": { "id": "q.project-goal", "text": "What is the project type, and what is the one goal it must achieve?" }
+      "question": {
+        "id": "q.project-goal",
+        "text": "What is the project type, and what is the one goal it must achieve?"
+      },
+      "valuePatterns": []
     },
     {
       "id": "decision.pages",
-      "label": "Deliverables and page count",
-      "patterns": ["\\b(page|pages|screen|screens|section|sections)\\b"],
-      "dependsOn": ["decision.project-goal"],
-      "question": { "id": "q.pages", "text": "Which pages or screens are in scope, exactly, and how many?" }
+      "label": "Page and screen count",
+      "patterns": [
+        "\\b(page|pages|screen|screens|section|sections)\\b"
+      ],
+      "dependsOn": [
+        "decision.project-goal"
+      ],
+      "question": {
+        "id": "q.pages",
+        "text": "Which pages or screens are in scope, and how many?"
+      },
+      "valuePatterns": [
+        "\\b\\d+\\s+(pages?|screens?|sections?)\\b"
+      ]
     },
     {
       "id": "decision.features",
       "label": "Key features",
-      "patterns": ["\\b(feature|features|login|search|chat|payment|blog)\\b"],
-      "dependsOn": ["decision.project-goal", "decision.pages"],
-      "question": { "id": "q.features", "text": "Which features must the first version have, and which are later?" }
+      "patterns": [
+        "\\b(feature|features|login|search|chat|payment|blog)\\b"
+      ],
+      "dependsOn": [
+        "decision.project-goal",
+        "decision.pages"
+      ],
+      "question": {
+        "id": "q.features",
+        "text": "Which features must the first version have, and which are later?"
+      },
+      "valuePatterns": [
+        "\\b(login|charts?|booking|ordering|chat|seo|catalogue|roles?|contact form|blog)\\b"
+      ]
     },
     {
       "id": "decision.content-owner",
       "label": "Content and assets ownership",
-      "patterns": ["\\b(content|copy|text|images|photos|logo)\\b"],
-      "dependsOn": ["decision.pages"],
-      "question": { "id": "q.content-owner", "text": "Who provides the content and images, and by when?" }
+      "patterns": [
+        "\\b(content|copy|text|images|photos|logo)\\b"
+      ],
+      "dependsOn": [
+        "decision.pages"
+      ],
+      "question": {
+        "id": "q.content-owner",
+        "text": "Who provides the content and images, and by when?"
+      },
+      "valuePatterns": [
+        "\\b(we|i)(?:'ll| will)?\\s+(provide|supply|send|write)\\b",
+        "\\bcontent\\s+(?:will be|is)\\s+(ready|provided)\\b"
+      ]
     },
     {
       "id": "decision.deadline",
       "label": "Timeline",
-      "patterns": ["\\b(deadline|by|before|launch|deliver|due)\\b"],
-      "dependsOn": ["decision.project-goal"],
-      "question": { "id": "q.deadline", "text": "What is the delivery date, and is it fixed or a target?" }
+      "patterns": [
+        "\\b(deadline|by|before|launch|deliver|due)\\b"
+      ],
+      "dependsOn": [
+        "decision.project-goal"
+      ],
+      "question": {
+        "id": "q.deadline",
+        "text": "What is the delivery date, and is it fixed or a target?"
+      },
+      "valuePatterns": [
+        "\\b\\d{4}-\\d{2}-\\d{2}\\b",
+        "\\b\\d{1,2}\\s+(days?|weeks?|months?)\\b",
+        "\\b(?:before|by|until)\\s+\\w+"
+      ]
     },
     {
       "id": "decision.budget",
       "label": "Budget",
-      "patterns": ["\\b(budget|price|cost|pay|\\$|₹|usd|inr)\\b"],
-      "dependsOn": ["decision.project-goal"],
-      "question": { "id": "q.budget", "text": "What is the budget range or ceiling, and is it fixed-price or hourly?" }
+      "patterns": [
+        "\\b(budget|price|cost|pay|\\$|₹|usd|inr)\\b"
+      ],
+      "dependsOn": [
+        "decision.project-goal"
+      ],
+      "question": {
+        "id": "q.budget",
+        "text": "What is the budget range or ceiling, and is it fixed-price or hourly?"
+      },
+      "valuePatterns": [
+        "(?:\\$|₹|€|£)\\s?\\d[\\d,.]*(?:\\s?(?:k|m|lakh|million))?",
+        "\\b\\d[\\d,.]*\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
+        "\\b(?:hourly|fixed price|fixed)\\b"
+      ]
     },
     {
       "id": "decision.look-and-feel",
       "label": "Look and feel",
-      "patterns": ["\\b(design|style|modern|clean|look|feel|brand)\\b"],
-      "dependsOn": ["decision.pages"],
-      "question": { "id": "q.look-and-feel", "text": "What style should it have? A reference site or two settles this fastest." }
+      "patterns": [
+        "\\b(design|style|modern|clean|look|feel|brand)\\b"
+      ],
+      "dependsOn": [
+        "decision.pages"
+      ],
+      "question": {
+        "id": "q.look-and-feel",
+        "text": "What style should it have? A reference site or two settles this fastest."
+      },
+      "valuePatterns": [
+        "\\b(reference|mockups?|style guide|brand guide|minimal|bold|dark theme|light theme)\\b"
+      ]
     },
     {
       "id": "decision.tech",
       "label": "Domain, hosting and tech",
-      "patterns": ["\\b(hosting|domain|server|tech|stack|wordpress|react)\\b"],
-      "dependsOn": ["decision.project-goal"],
-      "question": { "id": "q.tech", "text": "Do you have a domain and hosting already, and any required tech?" }
+      "patterns": [
+        "\\b(hosting|domain|server|tech|stack|wordpress|react)\\b"
+      ],
+      "dependsOn": [
+        "decision.project-goal"
+      ],
+      "question": {
+        "id": "q.tech",
+        "text": "Do you have a domain and hosting already, and any required tech?"
+      },
+      "valuePatterns": [
+        "\\b(wordpress|react|next\\.?js|django|fastapi|shopify|wix|squarespace|rest api|api)\\b"
+      ]
     },
     {
       "id": "decision.payment",
       "label": "Payment setup",
-      "patterns": ["\\b(payment|checkout|stripe|razorpay|paypal)\\b"],
-      "dependsOn": ["decision.features"],
-      "question": { "id": "q.payment", "text": "Does money change hands on the site, and through which provider?" }
+      "patterns": [
+        "\\b(payment|checkout|stripe|razorpay|paypal)\\b"
+      ],
+      "dependsOn": [
+        "decision.features"
+      ],
+      "question": {
+        "id": "q.payment",
+        "text": "Does money change hands on the site, and through which provider?"
+      },
+      "valuePatterns": [
+        "\\b(stripe|razorpay|paypal|upi|card|checkout|payment)\\b"
+      ]
     },
     {
       "id": "decision.acceptance",
       "label": "Definition of done",
-      "patterns": ["\\b(done|accept|approve|sign.?off|test)\\b"],
-      "dependsOn": ["decision.pages", "decision.features"],
-      "question": { "id": "q.acceptance", "text": "How will you decide the work is done? Name the checks you will run." }
+      "patterns": [
+        "\\b(done|accept|approve|sign.?off|test)\\b"
+      ],
+      "dependsOn": [
+        "decision.pages",
+        "decision.features"
+      ],
+      "question": {
+        "id": "q.acceptance",
+        "text": "How will you decide the work is done? Name the checks you will run."
+      },
+      "valuePatterns": [
+        "\\b(accessible|responsive|tests?|sign.?off|approve|acceptance criteria|definition of done)\\b"
+      ]
     }
   ],
-
   "questionTemplates": {
     "missing": "You did not mention {label}. {question}",
     "vague": "You said \"{quote}\". What does \"{term}\" mean here - {replacement}?",
     "contradiction": "You said \"{quoteA}\", but also \"{quoteB}\". Which one is correct?"
   },
-
   "priorityOrder": [
     "decision.deadline",
     "decision.acceptance",

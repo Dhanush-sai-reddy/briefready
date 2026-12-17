@@ -1,6 +1,6 @@
 import { LEXICON } from "./lexicon";
 import { normalize } from "./normalize";
-import { segmentAt } from "./segment";
+import { clauseAround } from "./segment";
 import { extract } from "./extract";
 import { findVagueTerms, vagueTermsInSegment } from "./vague";
 import { findConflicts } from "./contradictions";
@@ -16,6 +16,34 @@ function vagueDefOf(term: string) {
   return LEXICON.vagueTerms.find((v) => v.terms.some((t) => t.toLowerCase() === term.toLowerCase()));
 }
 
+function firstMatch(text: string, patterns: string[]): { start: number; end: number; text: string } | null {
+  for (const p of patterns) {
+    const m = new RegExp(p, "i").exec(text);
+    if (m) return { start: m.index, end: m.index + m[0].length, text: m[0] };
+  }
+  return null;
+}
+
+/** Widen a value span to at most 4 words inside its clause: "Payment via Stripe". */
+function tightPhrase(
+  text: string,
+  clause: { start: number; end: number },
+  span: { start: number; end: number },
+): { start: number; end: number } {
+  const clauseText = text.slice(clause.start, clause.end);
+  const words: { start: number; end: number }[] = [];
+  const re = /\S+/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(clauseText)) !== null) {
+    words.push({ start: clause.start + m.index, end: clause.start + m.index + m[0].length });
+  }
+  const idx = words.findIndex((w) => w.start <= span.start && w.end >= span.end);
+  if (idx === -1) return span;
+  const from = Math.max(0, idx - 2);
+  const to = Math.min(words.length, from + 4);
+  return { start: words[from].start, end: words[to - 1].end };
+}
+
 /** Pure, deterministic: same request in, same Brief out. No DOM, no network. */
 export function analyze(request: string): Brief {
   const { text, toOriginal } = normalize(request);
@@ -26,8 +54,10 @@ export function analyze(request: string): Brief {
   const items: BriefItem[] = [];
 
   for (const c of candidates) {
-    const seg = segmentAt(segments, c.span.start);
-    const vague = vagueTermsInSegment(vagueHits, seg).map((v) => v.term);
+    const clause = clauseAround(text, c.span.start, c.span.end);
+    const vague = vagueHits
+      .filter((v) => v.span.start >= clause.start && v.span.end <= clause.end)
+      .map((v) => v.term);
     const quote = toOriginal(c.span.start, c.span.end);
     const base = {
       id: c.id,
@@ -72,7 +102,7 @@ export function analyze(request: string): Brief {
               : "Stated explicitly.",
       });
     } else if (c.kind === "constraint") {
-      const hasAmount = /\d/.test(seg?.text ?? "");
+      const hasAmount = /\d/.test(c.evidence);
       const label = vague.length > 0 || !hasAmount ? "unclear" : "confirmed";
       items.push({
         ...base,
@@ -84,6 +114,17 @@ export function analyze(request: string): Brief {
             : !hasAmount
               ? "No amount is given."
               : "Amount stated.",
+      });
+    } else if (c.kind === "date") {
+      const label = c.labelHint ?? "confirmed";
+      items.push({
+        ...base,
+        label,
+        detail: label === "confirmed" ? c.title : `${c.title} - exact date to be confirmed`,
+        reason:
+          label === "confirmed"
+            ? "Stated in the request."
+            : "Relative date with no year - the exact date is a decision.",
       });
     } else {
       items.push({
@@ -110,20 +151,64 @@ export function analyze(request: string): Brief {
       if (covered.has(cat.id)) continue;
       // A matched deliverable already answers "what is this project?".
       if (cat.id === "decision.project-goal" && hasDeliverable) continue;
+
       const categoryKey = cat.id.replace("decision.", "");
-      const relatedVague = vagueHits.filter((h) => h.def.category === categoryKey).map((h) => h.term);
-      items.push({
-        id: cat.id,
-        kind: "decision",
-        label: "missing",
-        title: cat.label,
-        detail: "To be confirmed",
-        reason: `The request does not settle ${cat.label.toLowerCase()}.`,
-        vagueTerms: relatedVague,
-        dependsOn: [],
-        conflictsWith: [],
-      });
+      const relatedVague = vagueHits
+        .filter((h) => h.def.category === categoryKey)
+        .filter((h) => !/\b(call|chat|meeting)\b/i.test(clauseAround(text, h.span.start, h.span.end).text))
+        .map((h) => h.term);
+      const value = firstMatch(text, cat.valuePatterns);
+      const mention = value ?? firstMatch(text, cat.patterns);
+
+      if (mention) {
+        const clause = clauseAround(text, mention.start, mention.end);
+        const span = tightPhrase(text, clause, mention);
+        const quote = toOriginal(span.start, span.end);
+        const confirmed = Boolean(value);
+        items.push({
+          id: cat.id,
+          kind: "decision",
+          label: confirmed ? "confirmed" : "unclear",
+          title: cat.label,
+          detail: confirmed ? `${cat.label}: ${quote.text}` : `${cat.label} - to be confirmed`,
+          quote,
+          reason: confirmed
+            ? "The request states a concrete value for this."
+            : "Mentioned, but no concrete value is given.",
+          vagueTerms: relatedVague,
+          dependsOn: [],
+          conflictsWith: [],
+        });
+      } else {
+        items.push({
+          id: cat.id,
+          kind: "decision",
+          label: "missing",
+          title: cat.label,
+          detail: "To be confirmed",
+          reason: `The request does not settle ${cat.label.toLowerCase()}.`,
+          vagueTerms: relatedVague,
+          dependsOn: [],
+          conflictsWith: [],
+        });
+      }
     }
+  }
+
+  // A vague word whose category is already answered by a specific item
+  // (e.g. "ASAP" next to a date) still belongs to that item.
+  const CATEGORY_ITEM: Record<string, string> = {
+    deadline: "date.deadline",
+    budget: "constraint.budget",
+    "look-and-feel": "decision.look-and-feel",
+    acceptance: "decision.acceptance",
+  };
+  for (const h of vagueHits) {
+    const target = CATEGORY_ITEM[h.def.category];
+    if (!target) continue;
+    const item =
+      items.find((i) => i.id === target) ?? items.find((i) => i.id === `decision.${h.def.category}`);
+    if (item && !item.vagueTerms.includes(h.term)) item.vagueTerms.push(h.term);
   }
 
   // Contradictions demote both sides.

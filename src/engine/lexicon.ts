@@ -17,6 +17,7 @@ export interface DecisionCategory {
   id: string;
   label: string;
   patterns: string[];
+  valuePatterns: string[];
   dependsOn: string[];
   question: { id: string; text: string };
 }
@@ -25,8 +26,12 @@ export interface Lexicon {
   version: string;
   vagueTerms: VagueTermDef[];
   deliverableNouns: DeliverableDef[];
+  countNouns: string[];
   countPatterns: { id: string; regex: string; approx?: boolean }[];
   datePatterns: { id: string; regex: string }[];
+  durationPatterns: { id: string; regex: string }[];
+  relativeDatePatterns: { id: string; regex: string }[];
+  amountPatterns: string[];
   responsibilityPatterns: { id: string; regex: string }[];
   negativePatterns: { id: string; regex: string }[];
   decisionCategories: DecisionCategory[];
@@ -48,9 +53,12 @@ if (new Set(allIds).size !== allIds.length) {
 const regexSources = [
   ...LEXICON.countPatterns.map((p) => p.regex),
   ...LEXICON.datePatterns.map((p) => p.regex),
+  ...LEXICON.durationPatterns.map((p) => p.regex),
+  ...LEXICON.relativeDatePatterns.map((p) => p.regex),
+  ...LEXICON.amountPatterns,
   ...LEXICON.responsibilityPatterns.map((p) => p.regex),
   ...LEXICON.negativePatterns.map((p) => p.regex),
-  ...LEXICON.decisionCategories.flatMap((d) => d.patterns),
+  ...LEXICON.decisionCategories.flatMap((d) => [...d.patterns, ...d.valuePatterns]),
 ];
 for (const source of regexSources) {
   try {

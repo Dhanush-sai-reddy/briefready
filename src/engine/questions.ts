@@ -14,6 +14,15 @@ function slug(s: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** P5: quote the term with a little context, never the whole paragraph. */
+function tightQuote(text: string, term: string, radius = 30): string {
+  const i = text.toLowerCase().indexOf(term.toLowerCase());
+  if (i === -1) return text;
+  const s = Math.max(0, i - radius);
+  const e = Math.min(text.length, i + term.length + radius);
+  return `${s > 0 ? "…" : ""}${text.slice(s, e).trim()}${e < text.length ? "…" : ""}`;
+}
+
 /** Build questions, sort them, and attach the best question to each item. */
 export function buildQuestions(items: BriefItem[]): Question[] {
   const questions: Question[] = [];
@@ -34,7 +43,7 @@ export function buildQuestions(items: BriefItem[]): Question[] {
     const first = list[0];
     const shown = first.vagueTerms.find((t) => t.toLowerCase() === key) ?? key;
     const text = LEXICON.questionTemplates.vague
-      .replace("{quote}", first.quote?.text ?? first.title)
+      .replace("{quote}", tightQuote(first.quote?.text ?? first.title, shown))
       .replace("{term}", shown)
       .replace("{replacement}", def?.replacement ?? "make it specific");
     questions.push({

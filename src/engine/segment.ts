@@ -22,3 +22,19 @@ export function segment(text: string): Segment[] {
 export function segmentAt(segments: Segment[], offset: number): Segment | undefined {
   return segments.find((s) => offset >= s.start && offset < s.end);
 }
+
+/** The clause around a span: bounded by , . ; ! ? newline and and/but/instead. */
+export function clauseAround(text: string, start: number, end: number): { start: number; end: number; text: string } {
+  const boundary = /[,.;!?\n]|\band\b|\bbut\b|\binstead\b/gi;
+
+  const before = text.slice(0, start);
+  let s = 0;
+  let m: RegExpExecArray | null;
+  while ((m = boundary.exec(before)) !== null) s = m.index + m[0].length;
+
+  boundary.lastIndex = end;
+  const after = boundary.exec(text);
+  const e = after ? after.index : text.length;
+
+  return { start: s, end: e, text: text.slice(s, e) };
+}
