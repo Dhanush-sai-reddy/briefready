@@ -1,0 +1,120 @@
+{
+  "version": "0.1.0",
+  "notes": "Each fixture asserts only the items it cares about. 'items' = must exist with that label. 'noItems' = must not exist. 'vagueTerms' = must all be flagged. 'conflicts' = pairs that must be mutually linked. A 'questions' entry asserts a question exists whose 'unblocks' covers at least N of the listed items. Strings are compared after trimming and casefolding.",
+  "fixtures": [
+    {
+      "id": "f1-vague-website",
+      "request": "Build a modern website quickly.",
+      "expect": {
+        "vagueTerms": ["modern", "quickly"],
+        "items": [
+          { "id": "deliverable.website", "label": "unclear" },
+          { "id": "decision.pages", "label": "missing" },
+          { "id": "decision.deadline", "label": "missing" },
+          { "id": "decision.content-owner", "label": "missing" },
+          { "id": "decision.acceptance", "label": "missing" },
+          { "id": "decision.budget", "label": "missing" }
+        ],
+        "noItems": ["feature.blog"],
+        "conflicts": [],
+        "questions": [
+          { "source": "vague-term", "unblocksAtLeast": 1 },
+          { "source": "missing", "unblocksAtLeast": 1 }
+        ]
+      }
+    },
+    {
+      "id": "f2-concrete-request",
+      "request": "Landing page with 3 sections, deadline 2026-01-10, we provide copy.",
+      "expect": {
+        "vagueTerms": [],
+        "items": [
+          { "id": "deliverable.landing-page", "label": "confirmed" },
+          { "id": "feature.sections", "label": "confirmed" },
+          { "id": "date.deadline", "label": "confirmed" },
+          { "id": "responsibility.content", "label": "confirmed" },
+          { "id": "decision.acceptance", "label": "missing" },
+          { "id": "decision.budget", "label": "missing" }
+        ],
+        "noItems": ["feature.blog"],
+        "conflicts": [],
+        "quotesRequired": ["deliverable.landing-page", "feature.sections", "date.deadline", "responsibility.content"]
+      }
+    },
+    {
+      "id": "f3-contradiction",
+      "request": "We need a blog. Actually no blog for now.",
+      "expect": {
+        "vagueTerms": [],
+        "items": [
+          { "id": "feature.blog", "label": "unclear" },
+          { "id": "feature.blog-exclusion", "label": "unclear" }
+        ],
+        "conflicts": [["feature.blog", "feature.blog-exclusion"]],
+        "questions": [
+          { "source": "contradiction", "unblocksAtLeast": 2 }
+        ]
+      }
+    },
+    {
+      "id": "f4-flexible-budget",
+      "request": "Budget is flexible.",
+      "expect": {
+        "vagueTerms": ["flexible"],
+        "items": [
+          { "id": "constraint.budget", "label": "unclear" }
+        ],
+        "questions": [
+          { "source": "vague-term", "unblocksAtLeast": 1 }
+        ]
+      }
+    },
+    {
+      "id": "f5a-empty",
+      "request": "",
+      "expect": {
+        "graceful": true,
+        "message": "Paste a project request first.",
+        "items": [],
+        "noItems": ["deliverable.website"]
+      }
+    },
+    {
+      "id": "f5b-greeting",
+      "request": "hello",
+      "expect": {
+        "graceful": true,
+        "message": "This does not look like a project request yet - paste the client's message.",
+        "items": [],
+        "noItems": ["deliverable.website"]
+      }
+    },
+    {
+      "id": "f5c-lorem",
+      "request": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+      "expect": {
+        "graceful": true,
+        "maxItems": 3,
+        "noItems": ["deliverable.website", "feature.blog"]
+      }
+    },
+    {
+      "id": "f6-asap",
+      "request": "ASAP",
+      "expect": {
+        "vagueTerms": ["ASAP"],
+        "items": [
+          { "id": "decision.deadline", "label": "missing" }
+        ]
+      }
+    },
+    {
+      "id": "f7-determinism",
+      "request": "Build a modern website quickly.",
+      "expect": {
+        "identicalTo": "f1-vague-website",
+        "runs": 2
+      }
+    }
+  ]
+}

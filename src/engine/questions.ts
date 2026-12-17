@@ -1,0 +1,101 @@
+import { LEXICON } from "./lexicon";
+import type { BriefItem, Question, QuestionSource } from "./types";
+
+const SOURCE_RANK: Record<QuestionSource, number> = {
+  contradiction: 0,
+  "vague-term": 1,
+  missing: 2,
+};
+
+function slug(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Build questions, sort them, and attach the best question to each item. */
+export function buildQuestions(items: BriefItem[]): Question[] {
+  const questions: Question[] = [];
+  const byId = new Map(items.map((i) => [i.id, i]));
+
+  // 1. One question per vague term, unblocking every item that carries it.
+  const byTerm = new Map<string, BriefItem[]>();
+  for (const item of items) {
+    for (const term of item.vagueTerms) {
+      const key = term.toLowerCase();
+      const list = byTerm.get(key) ?? [];
+      list.push(item);
+      byTerm.set(key, list);
+    }
+  }
+  for (const [key, list] of byTerm) {
+    const def = LEXICON.vagueTerms.find((v) => v.terms.some((t) => t.toLowerCase() === key));
+    const first = list[0];
+    const shown = first.vagueTerms.find((t) => t.toLowerCase() === key) ?? key;
+    const text = LEXICON.questionTemplates.vague
+      .replace("{quote}", first.quote?.text ?? first.title)
+      .replace("{term}", shown)
+      .replace("{replacement}", def?.replacement ?? "make it specific");
+    questions.push({
+      id: `q.vague.${slug(key)}`,
+      text,
+      priority: list.length,
+      unblocks: list.map((i) => i.id),
+      source: "vague-term",
+    });
+  }
+
+  // 2. One question per conflict pair.
+  const seenPairs = new Set<string>();
+  for (const item of items) {
+    for (const otherId of item.conflictsWith) {
+      const key = [item.id, otherId].sort().join("--");
+      if (seenPairs.has(key)) continue;
+      seenPairs.add(key);
+      const other = byId.get(otherId);
+      if (!other) continue;
+      const text = LEXICON.questionTemplates.contradiction
+        .replace("{quoteA}", item.quote?.text ?? item.title)
+        .replace("{quoteB}", other.quote?.text ?? other.title);
+      questions.push({
+        id: `q.conflict.${slug(key)}`,
+        text,
+        priority: 2,
+        unblocks: [item.id, otherId],
+        source: "contradiction",
+      });
+    }
+  }
+
+  // 3. One question per missing decision.
+  for (const item of items) {
+    if (item.kind !== "decision" || item.label !== "missing") continue;
+    const category = LEXICON.decisionCategories.find((c) => c.id === item.id);
+    if (!category) continue;
+    const unblocks = items.filter((i) => i.dependsOn.includes(item.id)).map((i) => i.id);
+    const text = LEXICON.questionTemplates.missing
+      .replace("{label}", category.label.toLowerCase())
+      .replace("{question}", category.question.text);
+    questions.push({
+      id: category.question.id,
+      text,
+      priority: unblocks.length,
+      unblocks,
+      source: "missing",
+    });
+  }
+
+  questions.sort(
+    (a, b) =>
+      b.priority - a.priority ||
+      SOURCE_RANK[a.source] - SOURCE_RANK[b.source] ||
+      a.id.localeCompare(b.id),
+  );
+
+  for (const item of items) {
+    const best = questions.find((q) => q.unblocks.includes(item.id));
+    if (best) item.questionId = best.id;
+  }
+  return questions;
+}

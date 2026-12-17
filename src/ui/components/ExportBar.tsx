@@ -1,0 +1,42 @@
+import { useState } from "react";
+
+function copy(text: string): Promise<void> {
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+  return Promise.reject(new Error("clipboard unavailable"));
+}
+
+export function ExportBar({ markdown, questions }: { markdown: string; questions: string }) {
+  const [msg, setMsg] = useState("");
+
+  const doCopy = (text: string, what: string) =>
+    copy(text).then(
+      () => setMsg(`${what} copied`),
+      () => setMsg("Clipboard unavailable - select the text manually"),
+    );
+
+  const download = () => {
+    const blob = new Blob([markdown], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "briefready-brief.md";
+    a.click();
+    URL.revokeObjectURL(url);
+    setMsg("Downloaded briefready-brief.md");
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={() => doCopy(markdown, "Brief")} className="rounded bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-700">
+        Copy brief
+      </button>
+      <button type="button" onClick={() => doCopy(questions, "Questions")} className="rounded bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-700">
+        Copy questions
+      </button>
+      <button type="button" onClick={download} className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
+        Download .md
+      </button>
+      {msg && <span className="text-xs text-slate-500">{msg}</span>}
+    </div>
+  );
+}
