@@ -4,6 +4,8 @@ Coordinator, 2026-12-17. Companion to `ROUND1_PLAN.md` §2 and §5.
 
 ## 1. Personas
 
+**Organisational setting:** the tool is used inside a 1-3 person service business (solo freelancer or small studio) that prices fixed-scope work from client messages, with a non-technical small-business client on the other side who never logs in.
+
 ### Persona A — Priya, solo freelance web developer (primary)
 
 - **Who:** 29, freelance web developer, 3 years solo, takes 2–4 client projects a month from WhatsApp, email and Upwork.

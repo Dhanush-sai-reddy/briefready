@@ -2,7 +2,7 @@ import { LEXICON } from "./lexicon";
 import { normalize } from "./normalize";
 import { clauseAround } from "./segment";
 import { extract } from "./extract";
-import { findVagueTerms, vagueTermsInSegment } from "./vague";
+import { findVagueTerms } from "./vague";
 import { findConflicts } from "./contradictions";
 import { linkGraph } from "./graph";
 import { buildQuestions } from "./questions";
