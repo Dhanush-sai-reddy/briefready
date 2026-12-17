@@ -197,6 +197,68 @@
       }
     },
     {
+      "id": "s1-hyphenated-count",
+      "request": "We need a 5-page website for the bakery. Budget $1,000.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.website", "label": "confirmed" },
+          { "id": "feature.pages", "label": "confirmed" },
+          { "id": "constraint.budget", "label": "confirmed" }
+        ],
+        "quotesRequired": ["feature.pages", "constraint.budget"]
+      }
+    },
+    {
+      "id": "s2-client-content",
+      "request": "Build a website. The client provides all content and images.",
+      "expect": {
+        "items": [
+          { "id": "responsibility.content", "label": "confirmed" }
+        ],
+        "noItems": ["decision.content-owner"]
+      }
+    },
+    {
+      "id": "s3-amount-no-trailing-comma",
+      "request": "We need a website. Budget is ₹20,000, paid on delivery.",
+      "expect": {
+        "items": [
+          { "id": "constraint.budget", "label": "confirmed" }
+        ],
+        "quotesRequired": ["constraint.budget"]
+      }
+    },
+    {
+      "id": "s4-noise-gating",
+      "request": "Hi, hope you are doing well. Just following up on my last email.",
+      "expect": {
+        "graceful": true,
+        "items": [],
+        "message": "This does not look like a project request yet - paste the client's message."
+      }
+    },
+    {
+      "id": "s5-style-reference",
+      "request": "We want a website like Apple.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.website", "label": "unclear" },
+          { "id": "decision.look-and-feel", "label": "unclear" }
+        ]
+      }
+    },
+    {
+      "id": "s6-brand-guide-is-deliverable",
+      "request": "We need a logo and a brand guide for our new website.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.brand-guide", "label": "unclear" },
+          { "id": "decision.look-and-feel", "label": "unclear" }
+        ],
+        "noItems": ["decision.project-goal"]
+      }
+    },
+    {
       "id": "f7-determinism",
       "request": "Build a modern website quickly.",
       "expect": {

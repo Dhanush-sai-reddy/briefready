@@ -1,12 +1,20 @@
 import { useMemo, useState } from "react";
 import { analyze } from "../engine";
-import type { BriefItem } from "../engine/types";
+import type { BriefItem, Question } from "../engine/types";
+import {
+  deriveInstance,
+  detectType,
+  validateSpec,
+  type AcceptedEntry,
+  type ProjectType,
+} from "../engine/spec";
 import { useBriefStore } from "./state/briefStore";
 import { BriefTree } from "./components/BriefTree";
 import { FlatList } from "./components/FlatList";
 import { QuestionPack } from "./components/QuestionPack";
 import { EditableBrief } from "./components/EditableBrief";
 import { ExportBar } from "./components/ExportBar";
+import { SpecPanel } from "./components/SpecPanel";
 import { briefToMarkdown, questionsToText } from "./exportBrief";
 
 const SAMPLES = [
@@ -24,6 +32,8 @@ const SAMPLES = [
 export default function App() {
   const { state, dispatch } = useBriefStore();
   const [highlighted, setHighlighted] = useState<string[]>([]);
+  const [specOverride, setSpecOverride] = useState<ProjectType | "auto">("auto");
+  const [extraQuestions, setExtraQuestions] = useState<Question[]>([]);
   const brief = state.brief;
 
   const items = useMemo<BriefItem[]>(() => {
@@ -41,8 +51,47 @@ export default function App() {
     });
   }, [brief, state.accepted, state.edits]);
 
+  const spec = useMemo(() => {
+    if (!brief) return null;
+    const detection = detectType(brief.request, brief.items);
+    const acceptedEntries: AcceptedEntry[] = [
+      ...state.accepted.map((id) => ({
+        itemId: id,
+        value: brief.items.find((i) => i.id === id)?.title ?? id,
+      })),
+      ...(state.specAssumptions ?? []).map((a) => ({ path: a.path, value: a.value, at: a.at })),
+    ];
+    const instance = deriveInstance(
+      brief,
+      acceptedEntries,
+      state.edits,
+      specOverride === "auto" ? undefined : specOverride,
+    );
+    const result = validateSpec(instance, brief.request);
+    return { detection, instance, result };
+  }, [brief, state.accepted, state.specAssumptions, state.edits, specOverride]);
+
   const markdown = brief ? briefToMarkdown(brief, items, state.accepted) : "";
   const questionText = brief ? questionsToText(brief) : "";
+
+  const review = (request: string) => {
+    setExtraQuestions([]);
+    dispatch({ type: "request", request });
+    dispatch({ type: "analyzed", brief: analyze(request) });
+  };
+
+  const askSpec = (path: string, message: string, suggestion: string) => {
+    const q: Question = {
+      id: `spec.${path}`,
+      text: `The brief spec needs ${path}${message ? ` (${message})` : ""}. Can you confirm: ${suggestion}?`,
+      why: "Required by the brief spec.",
+      options: [suggestion],
+      priority: 0,
+      unblocks: [],
+      source: "missing",
+    };
+    setExtraQuestions((prev) => (prev.some((x) => x.id === q.id) ? prev : [...prev, q]));
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
@@ -72,14 +121,17 @@ export default function App() {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => dispatch({ type: "analyzed", brief: analyze(state.request) })}
+            onClick={() => review(state.request)}
             className="rounded bg-slate-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
           >
             Review request
           </button>
           <button
             type="button"
-            onClick={() => dispatch({ type: "clear" })}
+            onClick={() => {
+              setExtraQuestions([]);
+              dispatch({ type: "clear" });
+            }}
             className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
           >
             Clear
@@ -89,10 +141,7 @@ export default function App() {
             <button
               key={s.label}
               type="button"
-              onClick={() => {
-                dispatch({ type: "request", request: s.text });
-                dispatch({ type: "analyzed", brief: analyze(s.text) });
-              }}
+              onClick={() => review(s.text)}
               className="rounded-full border border-slate-300 px-2.5 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
             >
               {s.label}
@@ -119,42 +168,60 @@ export default function App() {
             <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-800">Unclear {brief.stats.unclear}</span>
             <span className="rounded bg-rose-100 px-2 py-0.5 text-rose-800">Missing {brief.stats.missing}</span>
             <span>Brief completeness: {brief.stats.coverage}%</span>
+            {spec && (
+              <span
+                className={`rounded px-2 py-0.5 font-medium ${
+                  spec.result.ok ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
+                }`}
+              >
+                {spec.result.ok ? "Spec valid" : `Spec: INVALID (${spec.result.errors.length} undefined)`}
+              </span>
+            )}
             <div className="ml-auto flex gap-1">
-              <button
-                type="button"
-                onClick={() => dispatch({ type: "tab", tab: "tree" })}
-                className={`rounded px-2 py-1 ${state.tab === "tree" ? "bg-slate-800 text-white" : "border border-slate-300"}`}
-              >
-                Tree
-              </button>
-              <button
-                type="button"
-                onClick={() => dispatch({ type: "tab", tab: "list" })}
-                className={`rounded px-2 py-1 ${state.tab === "list" ? "bg-slate-800 text-white" : "border border-slate-300"}`}
-              >
-                List
-              </button>
+              {(["tree", "list", "spec"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => dispatch({ type: "tab", tab: t })}
+                  className={`rounded px-2 py-1 capitalize ${state.tab === t ? "bg-slate-800 text-white" : "border border-slate-300"}`}
+                >
+                  {t}
+                </button>
+              ))}
             </div>
           </div>
 
           <div className="mb-6">
-            {state.tab === "tree" ? (
+            {state.tab === "tree" && (
               <BriefTree
                 items={items}
                 onAccept={(id) => dispatch({ type: "accept", id })}
                 highlighted={new Set(highlighted)}
               />
-            ) : (
-              <FlatList items={items} />
+            )}
+            {state.tab === "list" && <FlatList items={items} />}
+            {state.tab === "spec" && spec && (
+              <SpecPanel
+                request={brief.request}
+                detection={spec.detection}
+                instance={spec.instance}
+                result={spec.result}
+                override={specOverride}
+                onOverride={setSpecOverride}
+                assumptions={state.specAssumptions ?? []}
+                onAssume={(path, value) => dispatch({ type: "assume", path, value })}
+                onAsk={askSpec}
+                onEdit={() => document.getElementById("editable-brief")?.scrollIntoView({ behavior: "smooth" })}
+              />
             )}
           </div>
 
           <section className="mb-6">
             <h2 className="mb-2 text-lg font-semibold text-slate-800">Questions for the client</h2>
-            <QuestionPack questions={brief.questions} onHover={setHighlighted} />
+            <QuestionPack questions={[...brief.questions, ...extraQuestions]} onHover={setHighlighted} />
           </section>
 
-          <section className="mb-6">
+          <section className="mb-6" id="editable-brief">
             <h2 className="mb-2 text-lg font-semibold text-slate-800">Editable brief</h2>
             <EditableBrief
               items={items}

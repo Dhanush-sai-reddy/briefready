@@ -14,6 +14,18 @@ export interface Evidence {
   end: number;
 }
 
+export type ItemProvenanceSource = "request" | "reply" | "assumption" | "edit";
+
+/** Where an item's current label rests. `quote` stays the request span;
+ *  a reply-derived label carries its own byte-verified span into the reply
+ *  text (invariant 1b) and must never borrow the request quote. */
+export interface ItemProvenance {
+  source: ItemProvenanceSource;
+  evidence?: Evidence;
+  replyId?: string;
+  at?: string;
+}
+
 export interface BriefItem {
   id: string;
   kind: ItemKind;
@@ -27,6 +39,7 @@ export interface BriefItem {
   dependsOn: string[];
   conflictsWith: string[];
   questionId?: string;
+  provenance?: ItemProvenance;
 }
 
 export type QuestionSource = "missing" | "contradiction" | "vague-term";

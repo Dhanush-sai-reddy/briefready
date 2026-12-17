@@ -149,8 +149,13 @@ export function analyze(request: string): Brief {
     if (c.kind === "feature" && /^feature\.(sections|pages|screens)$/.test(c.id)) covered.add("decision.pages");
   }
   if (hasDeliverable || hasVague) {
+    const vagueCategories = new Set(vagueHits.map((h) => h.def.category));
     for (const cat of LEXICON.decisionCategories) {
       if (covered.has(cat.id)) continue;
+      // Without a matched deliverable, only surface decisions that a vague
+      // term actually points at ("ASAP" -> deadline). Keeps chit-chat and
+      // budget-only messages from rendering a full decision sheet.
+      if (!hasDeliverable && !vagueCategories.has(cat.id.replace("decision.", ""))) continue;
       // A matched deliverable already answers "what is this project?".
       if (cat.id === "decision.project-goal" && hasDeliverable) continue;
       // Payment is only a decision when money could change hands.
@@ -178,7 +183,9 @@ export function analyze(request: string): Brief {
           quote,
           reason: confirmed
             ? "The request states a concrete value for this."
-            : "Mentioned, but no concrete value is given.",
+            : /^like\s/i.test(mention.text)
+              ? "Reference given, specifics not stated."
+              : "Mentioned, but no concrete value is given.",
           vagueTerms: relatedVague,
           dependsOn: [],
           conflictsWith: [],

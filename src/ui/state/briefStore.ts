@@ -1,13 +1,20 @@
 import { useEffect, useReducer } from "react";
 import type { Brief } from "../../engine/types";
 
-export type Tab = "tree" | "list";
+export type Tab = "tree" | "list" | "spec";
+
+export interface SpecAssumption {
+  path: string;
+  value: string;
+  at: string;
+}
 
 export interface BriefState {
   request: string;
   brief: Brief | null;
   edits: Record<string, string>;
   accepted: string[];
+  specAssumptions: SpecAssumption[];
   tab: Tab;
 }
 
@@ -16,6 +23,7 @@ export type BriefAction =
   | { type: "analyzed"; brief: Brief }
   | { type: "edit"; id: string; detail: string }
   | { type: "accept"; id: string }
+  | { type: "assume"; path: string; value: string }
   | { type: "tab"; tab: Tab }
   | { type: "clear" };
 
@@ -24,6 +32,7 @@ const initialState: BriefState = {
   brief: null,
   edits: {},
   accepted: [],
+  specAssumptions: [],
   tab: "tree",
 };
 
@@ -34,13 +43,24 @@ export function briefReducer(state: BriefState, action: BriefAction): BriefState
     case "request":
       return { ...state, request: action.request };
     case "analyzed":
-      return { ...state, brief: action.brief, edits: {}, accepted: [] };
+      return { ...state, brief: action.brief, edits: {}, accepted: [], specAssumptions: [] };
     case "edit":
       return { ...state, edits: { ...state.edits, [action.id]: action.detail } };
     case "accept":
       return state.accepted.includes(action.id)
         ? state
         : { ...state, accepted: [...state.accepted, action.id] };
+    case "assume": {
+      const existing = (state.specAssumptions ?? []).find((a) => a.path === action.path);
+      if (existing) return state;
+      return {
+        ...state,
+        specAssumptions: [
+          ...(state.specAssumptions ?? []),
+          { path: action.path, value: action.value, at: new Date().toISOString() },
+        ],
+      };
+    }
     case "tab":
       return { ...state, tab: action.tab };
     case "clear":
@@ -52,7 +72,9 @@ export function useBriefStore() {
   const [state, dispatch] = useReducer(briefReducer, initialState, (init) => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? { ...init, ...(JSON.parse(raw) as Partial<BriefState>) } : init;
+      if (!raw) return init;
+      const parsed = JSON.parse(raw) as Partial<BriefState>;
+      return { ...init, ...parsed, specAssumptions: parsed.specAssumptions ?? [] };
     } catch {
       return init;
     }

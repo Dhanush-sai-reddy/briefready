@@ -90,7 +90,8 @@
       "terms": [
         "asap",
         "urgent",
-        "soon"
+        "soon",
+        "jaldi"
       ],
       "category": "deadline",
       "replacement": "Give a calendar date for delivery",
@@ -162,6 +163,14 @@
       "match": [
         "logo",
         "branding"
+      ]
+    },
+    {
+      "id": "deliverable.brand-guide",
+      "match": [
+        "brand guide",
+        "brand identity",
+        "style guide"
       ]
     },
     {
@@ -261,11 +270,15 @@
     }
   ],
   "amountPatterns": [
-    "(?:\\$|₹|€|£)\\s?\\d[\\d,.]*(?:\\s?(?:k|m|lakh|million))?",
-    "\\b\\d[\\d,.]*\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
-    "\\b\\d[\\d,.]*\\s?(?:\\$|₹|€|£)"
+    "(?:\\$|₹|€|£)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|m|lakh|million))?",
+    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
+    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:\\$|₹|€|£)"
   ],
   "countPatterns": [
+    {
+      "id": "count.hyphen",
+      "regex": "\\b(\\d{1,4})-(page|screen|section)s?\\b"
+    },
     {
       "id": "count.digits",
       "regex": "\\b(\\d{1,4})\\b"
@@ -302,6 +315,10 @@
     {
       "id": "responsibility.content",
       "regex": "\\b(we|i)(?:'ll|\\s+will)?\\s+(?:provide|supply|send|write)\\b[^.;]*\\b(content|copy|text|images|photos|logo|mockups|docs|documentation)\\b"
+    },
+    {
+      "id": "responsibility.content",
+      "regex": "\\b(client|customer|you)\\s+(?:will\\s+)?(?:provide[s]?|supply|send[s]?|share[s]?)\\b[^.;]{0,60}?\\b(content|copy|text|images|photos|logo|mockups|docs|documentation|assets)\\b"
     },
     {
       "id": "responsibility.hosting",
@@ -349,7 +366,7 @@
         "text": "Which pages or screens are in scope, and how many?"
       },
       "valuePatterns": [
-        "\\b\\d+\\s+(pages?|screens?|sections?)\\b"
+        "\\b\\d+[-\\s]+(pages?|screens?|sections?)\\b"
       ],
       "why": "Page count is the main driver of price and time.",
       "options": [
@@ -448,8 +465,8 @@
         "text": "What is the budget range or ceiling, and is it fixed-price or hourly?"
       },
       "valuePatterns": [
-        "(?:\\$|₹|€|£)\\s?\\d[\\d,.]*(?:\\s?(?:k|m|lakh|million))?",
-        "\\b\\d[\\d,.]*\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
+        "(?:\\$|₹|€|£)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|m|lakh|million))?",
+        "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
         "\\b(?:hourly|fixed price|fixed)\\b"
       ],
       "why": "Without a range, every quote is a guess.",
@@ -463,6 +480,7 @@
       "id": "decision.look-and-feel",
       "label": "Look and feel",
       "patterns": [
+        "\\blike\\s+(?!(?:to|a|an|the|it|its|you|we|i|my|our|something|anything|more|better)\\b)[A-Za-z]+",
         "\\b(design|style|modern|clean|look|feel|brand)\\b"
       ],
       "dependsOn": [
@@ -473,7 +491,7 @@
         "text": "What style should it have? A reference site or two settles this fastest."
       },
       "valuePatterns": [
-        "\\b(reference|mockups?|style guide|brand guide|minimal|bold|dark theme|light theme)\\b"
+        "\\b(reference|mockups?|style guide|minimal|bold|dark theme|light theme)\\b"
       ],
       "why": "Style words are subjective until there is a reference.",
       "options": [

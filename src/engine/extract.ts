@@ -52,6 +52,10 @@ function expandStart(text: string, start: number): number {
   const m = before.match(/([A-Za-z][A-Za-z-]*)\s+$/);
   if (!m) return start;
   if (STOPWORDS.has(m[1].toLowerCase())) return start;
+  // Do not steal a fragment of a hyphenated compound: "5-page website" must
+  // not expand to "page website" (that would overlap and swallow "5-page").
+  const matchStart = before.length - m[0].length;
+  if (matchStart > 0 && /[A-Za-z0-9-]/.test(before[matchStart - 1])) return start;
   return start - m[0].length;
 }
 
@@ -157,21 +161,31 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     });
   }
 
-  // Counts attached to a known noun: "3 sections".
+  // Counts attached to a known noun: "3 sections", or hyphenated "5-page".
   for (const p of LEXICON.countPatterns) {
     for (const m of matches(text, p.regex)) {
       if (dateMatches.some((d) => overlaps(d, m))) continue;
       if (/^(19|20)\d{2}$/.test(m.text)) continue;
-      const rest = text.slice(m.end);
-      const next = rest.match(/^\s+([a-zA-Z]+)/);
-      if (!next) continue;
-      const noun = next[1].toLowerCase();
+      let noun: string;
+      let end = m.end;
+      if (p.id === "count.hyphen") {
+        const hm = m.text.match(/-(page|screen|section)s?\b/i);
+        if (!hm) continue;
+        noun = `${hm[1].toLowerCase()}s`;
+      } else {
+        const rest = text.slice(m.end);
+        const next = rest.match(/^\s+([a-zA-Z]+)/);
+        if (!next) continue;
+        noun = next[1].toLowerCase();
+        if (!LEXICON.countNouns.includes(noun)) continue;
+        end = m.end + next[0].length;
+      }
       if (!LEXICON.countNouns.includes(noun)) continue;
-      const end = m.end + next[0].length;
+      const digits = m.text.match(/^\d+/);
       push({
         id: `feature.${noun}`,
         kind: "feature",
-        title: `${m.text} ${noun}`,
+        title: `${digits ? digits[0] : m.text} ${noun}`,
         span: { start: m.start, end },
         evidence: text.slice(m.start, end),
         approx: Boolean(p.approx),

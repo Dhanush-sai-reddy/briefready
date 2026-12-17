@@ -1,0 +1,202 @@
+{
+  "version": "0.1.0",
+  "notes": "Labelled golden set from analysis/GOLDEN_SET.md (subq-savant, 17 Dec 2026). Scores extraction quality: recall, precision, label accuracy, quote rate. Hard asserts are invariants only (labels of listed items, noItems, quote rate 100%, graceful limits); scores are reported, not asserted, so engine improvements never break the harness. Requests are reused verbatim from fixtures/requests.json where they overlap.",
+  "cases": [
+    {
+      "id": "g1",
+      "request": "Build a modern website quickly.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.website", "label": "unclear" },
+          { "id": "decision.deadline", "label": "missing" },
+          { "id": "decision.acceptance", "label": "missing" },
+          { "id": "decision.budget", "label": "missing" },
+          { "id": "decision.pages", "label": "missing" },
+          { "id": "decision.content-owner", "label": "missing" }
+        ],
+        "vagueTerms": ["modern", "quickly"],
+        "noItems": ["feature.blog"]
+      }
+    },
+    {
+      "id": "g2",
+      "request": "Landing page with 3 sections, deadline 2026-01-10, we provide copy.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.landing-page", "label": "confirmed" },
+          { "id": "feature.sections", "label": "confirmed" },
+          { "id": "date.deadline", "label": "confirmed" },
+          { "id": "responsibility.content", "label": "confirmed" }
+        ],
+        "noItems": ["feature.blog"],
+        "quoteEquals": [{ "id": "feature.sections", "text": "3 sections" }]
+      }
+    },
+    {
+      "id": "g3",
+      "request": "We need a blog. Actually no blog for now.",
+      "expect": {
+        "items": [
+          { "id": "feature.blog", "label": "unclear" },
+          { "id": "feature.blog-exclusion", "label": "unclear" }
+        ],
+        "conflicts": [["feature.blog", "feature.blog-exclusion"]],
+        "noItems": ["deliverable.blog"]
+      }
+    },
+    {
+      "id": "g4",
+      "request": "Budget is flexible.",
+      "expect": {
+        "items": [{ "id": "constraint.budget", "label": "unclear" }],
+        "vagueTerms": ["flexible"],
+        "noItems": ["decision.budget"]
+      }
+    },
+    {
+      "id": "g5",
+      "request": "ASAP",
+      "expect": {
+        "items": [{ "id": "decision.deadline", "label": "missing" }],
+        "vagueTerms": ["ASAP"],
+        "noItems": ["deliverable.website"]
+      }
+    },
+    {
+      "id": "g6",
+      "request": "We need a login for customers. No login needed, just a simple contact form instead. The site must be done in 2 weeks.",
+      "expect": {
+        "items": [
+          { "id": "feature.login", "label": "unclear" },
+          { "id": "feature.login-exclusion", "label": "unclear" },
+          { "id": "deliverable.form", "label": "confirmed" },
+          { "id": "date.deadline", "label": "confirmed" }
+        ],
+        "conflicts": [["feature.login", "feature.login-exclusion"]],
+        "noItems": ["deliverable.form-exclusion"]
+      }
+    },
+    {
+      "id": "g7",
+      "request": "We need a new e-commerce website for our bakery. It should have a product catalogue, a contact form and maybe online ordering. Our budget is around $2,000 and we'd like it live before Christmas. We'll send photos and text. Payment via Stripe. Also we already have a logo.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.website", "label": "confirmed" },
+          { "id": "feature.catalogue", "label": "confirmed" },
+          { "id": "deliverable.form", "label": "confirmed" },
+          { "id": "feature.ordering", "label": "unclear" },
+          { "id": "constraint.budget", "label": "confirmed" },
+          { "id": "responsibility.content", "label": "confirmed" },
+          { "id": "decision.payment", "label": "confirmed" }
+        ],
+        "quoteEquals": [{ "id": "constraint.budget", "text": "$2,000" }],
+        "noItems": ["deliverable.logo", "decision.project-goal"]
+      }
+    },
+    {
+      "id": "g8",
+      "request": "We have 3 branches, 12 staff and 2 product lines. We need a website with 6 pages. Launch before 2027-02-01. Budget around $5000.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.website", "label": "confirmed" },
+          { "id": "feature.pages", "label": "confirmed" },
+          { "id": "date.deadline", "label": "confirmed" },
+          { "id": "constraint.budget", "label": "confirmed" }
+        ],
+        "quoteEquals": [{ "id": "constraint.budget", "text": "$5000" }],
+        "noItems": ["feature.branches", "feature.staff", "feature.lines"]
+      }
+    },
+    {
+      "id": "g9",
+      "request": "Looking for a React developer to build a dashboard with login, user roles, and 5 charts. Data comes from our REST API. Must be responsive and accessible. Timeline: 3 weeks. Budget: $1,500 fixed. We provide the API docs and design mockups.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.dashboard", "label": "confirmed" },
+          { "id": "feature.login", "label": "confirmed" },
+          { "id": "feature.roles", "label": "confirmed" },
+          { "id": "feature.charts", "label": "confirmed" },
+          { "id": "date.deadline", "label": "confirmed" },
+          { "id": "constraint.budget", "label": "confirmed" },
+          { "id": "responsibility.content", "label": "confirmed" },
+          { "id": "decision.tech", "label": "confirmed" }
+        ],
+        "noItems": ["feature.weeks"]
+      }
+    },
+    {
+      "id": "g10",
+      "request": "Hi hope this email finds you well. As discussed on our call, we need the website finished. Let me know your availability for a quick call this week. Thanks, Sarah",
+      "expect": {
+        "items": [{ "id": "deliverable.website", "label": "unclear" }],
+        "noItems": ["date.deadline"]
+      }
+    },
+    {
+      "id": "g11",
+      "request": "Mujhe ek website banwani hai for my shop. Simple and clean chahiye, budget flexible hai, jaldi ready karna hai.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.website", "label": "unclear" },
+          { "id": "constraint.budget", "label": "unclear" }
+        ],
+        "vagueTerms": ["simple", "clean", "flexible", "jaldi"]
+      }
+    },
+    {
+      "id": "g12",
+      "request": "You built our site last year. Now we also want a booking system, and can you also add a chat widget? We need it ASAP, maybe by next Friday.",
+      "expect": {
+        "items": [
+          { "id": "feature.booking", "label": "confirmed" },
+          { "id": "feature.chat", "label": "confirmed" },
+          { "id": "date.deadline", "label": "unclear" }
+        ],
+        "vagueTerms": ["ASAP", "maybe"]
+      }
+    },
+    {
+      "id": "g13",
+      "request": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+      "expect": {
+        "maxItems": 3,
+        "noItems": ["deliverable.website", "feature.blog"]
+      }
+    },
+    {
+      "id": "g14",
+      "request": "We want a site like Apple. 5 pages, booking form and SEO. Pay is 1000 USD.",
+      "expect": {
+        "items": [
+          { "id": "deliverable.website", "label": "confirmed" },
+          { "id": "feature.pages", "label": "confirmed" },
+          { "id": "deliverable.form", "label": "confirmed" },
+          { "id": "feature.seo", "label": "confirmed" },
+          { "id": "constraint.budget", "label": "confirmed" },
+          { "id": "decision.look-and-feel", "label": "unclear" }
+        ],
+        "noItems": []
+      }
+    },
+    {
+      "id": "g15",
+      "request": "Deadline is 15 March. Budget 5000.",
+      "expect": {
+        "items": [
+          { "id": "date.deadline", "label": "confirmed" },
+          { "id": "constraint.budget", "label": "confirmed" }
+        ],
+        "noItems": [
+          "decision.pages",
+          "decision.features",
+          "decision.acceptance",
+          "decision.content-owner",
+          "decision.look-and-feel",
+          "decision.tech",
+          "decision.project-goal",
+          "decision.payment"
+        ]
+      }
+    }
+  ]
+}
