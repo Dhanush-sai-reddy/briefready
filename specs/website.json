@@ -1,0 +1,9 @@
+{
+  "id": "website",
+  "label": "Website",
+  "trigger": ["website", "landing page", "homepage", "blog", "site"],
+  "fields": [
+    { "path": "pages[]", "required": true, "cardinality": "one+", "accepts": ["text", "count"], "why": "Page count is the main driver of price and time." },
+    { "path": "contentOwner", "required": true, "cardinality": "one", "accepts": ["text"], "why": "Missing content is the most common cause of late delivery." }
+  ]
+}

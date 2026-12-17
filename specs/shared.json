@@ -1,0 +1,20 @@
+{
+  "id": "shared",
+  "label": "Shared brief contract",
+  "trigger": [],
+  "rejectLiterals": ["", "tbd", "to be confirmed", "n/a", "na", "unknown", "placeholder"],
+  "fields": [
+    { "path": "project.type", "required": true, "cardinality": "one", "accepts": ["enum"], "literals": ["website", "ecommerce", "web_app", "branding", "general"], "why": "The spec that applies depends on the project type." },
+    { "path": "project.goal", "required": true, "cardinality": "one", "accepts": ["text"], "why": "Every later decision is judged against the goal." },
+    { "path": "deliverables[]", "required": true, "cardinality": "one+", "accepts": ["text"], "why": "A brief without a deliverable is not a brief." },
+    { "path": "deliverables[].name", "required": true, "cardinality": "one", "accepts": ["text"], "why": "Each deliverable needs a name." },
+    { "path": "deliverables[].features[]", "required": true, "cardinality": "one+", "accepts": ["text"], "literals": ["none"], "why": "At least one feature, or an explicit 'none'." },
+    { "path": "deadline", "required": true, "cardinality": "one", "accepts": ["text"], "why": "A date decides price and team size." },
+    { "path": "deadline.value", "required": true, "cardinality": "one", "accepts": ["date"], "literals": ["flexible"], "why": "The exact date, or explicitly flexible." },
+    { "path": "deadline.kind", "required": true, "cardinality": "one", "accepts": ["enum"], "literals": ["fixed", "target", "flexible"], "why": "Fixed and target dates change the plan." },
+    { "path": "budget", "required": true, "cardinality": "one", "accepts": ["text"], "why": "The highest-value gap in freelance requests." },
+    { "path": "budget.value", "required": true, "cardinality": "one", "accepts": ["amount"], "literals": ["flexible", "open"], "why": "An amount, or an explicit open range." },
+    { "path": "budget.model", "required": true, "cardinality": "one", "accepts": ["enum"], "literals": ["fixed", "hourly", "open", "flexible"], "why": "Fixed price and hourly are different deals." },
+    { "path": "acceptance[]", "required": true, "cardinality": "one+", "accepts": ["text"], "why": "Without a definition of done the project ends in an argument." }
+  ]
+}

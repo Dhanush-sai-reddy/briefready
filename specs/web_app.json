@@ -1,0 +1,9 @@
+{
+  "id": "web_app",
+  "label": "Web app",
+  "trigger": ["dashboard", "app", "admin panel", "portal", "login", "user roles"],
+  "fields": [
+    { "path": "users.auth", "required": true, "cardinality": "one", "accepts": ["text"], "why": "Accounts decide the data model and the security work." },
+    { "path": "dataSource", "required": true, "cardinality": "one", "accepts": ["text"], "why": "Where the data comes from decides the integration work." }
+  ]
+}

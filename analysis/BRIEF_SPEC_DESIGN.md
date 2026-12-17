@@ -88,3 +88,16 @@ Commerce triggers also add `decision.payment`, productCount etc. (aligns with Am
 - Placeholder strings ("TBD", "to be confirmed", "flexible", "N/A") are **rejected** as undefined for fields that need a concrete value (deadline needs date or explicit fixed|target; budget needs amount or explicit open).
 - Unknown project type → `general` spec (shared required fields only).
 - Conflicting item (both sides unclear) → both paths fail until one side is accepted/resolved.
+
+## 8. Locked decisions (coordinator, 2026-12-17 — after SUBQ interview, user go)
+
+1. **Budget is REQUIRED** in the shared spec (overrides SUBQ's "refuse to require"): freelancers need it; quoted "flexible"/"open" accepted via leaf literals; missing = error blocking lock.
+2. **Scope:** one shared spec + overlays `website` / `ecommerce` / `web_app` / `branding`; `general` = shared only. No productCount/shipping/roles/revisions.
+3. **Format:** JSON data `specs/*.json` validated at load, typed in TS, rendered read-only `.spec` panel. No DSL parser.
+4. **Engine:** additive pure projection `src/engine/spec.ts` (`SpecInstance` from brief + accepted ledger + edits); BriefItem invariants / BriefStats / existing types untouched; `analyze()` never throws.
+5. **Hash:** sync pure-TS SHA-256 (not async Web Crypto) → deterministic digest in tests and browser.
+6. **Fail/export:** gate only `brief.lock.json` + Copy lock (only when `ok:true`); Markdown draft always works and is labelled DRAFT.
+7. **UI:** Trust strip chip `Spec: INVALID (N undefined)` → `Spec valid ✓`; SPEC tab with required-path tree and per-error actions (Accept assumption → ledger → live revalidate, Ask client → question pack, Edit → Brief). Tree updates live on resolution.
+8. **Type detection:** pure scored function from `extract()` candidate ids + dropdown override; shows `Detected: X (from: …)`.
+9. **Literals:** per-leaf `accepts` (date|amount|count|enum) + `literals` + normalised `rejectLiterals` ('' tbd to be confirmed n/a na none unknown); vague words never satisfy a typed leaf; unclear = undefined until accepted/edited.
+10. **Tests:** all 42 existing green + spec unit/integration tests (see GO message 7d8270d1).

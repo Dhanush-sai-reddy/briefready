@@ -1,0 +1,8 @@
+{
+  "id": "branding",
+  "label": "Branding",
+  "trigger": ["logo", "branding", "brand identity"],
+  "fields": [
+    { "path": "formats[]", "required": true, "cardinality": "one+", "accepts": ["text"], "why": "A logo without the file formats is not usable." }
+  ]
+}

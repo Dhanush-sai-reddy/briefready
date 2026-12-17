@@ -1,0 +1,8 @@
+{
+  "id": "ecommerce",
+  "label": "E-commerce",
+  "trigger": ["shop", "store", "e-commerce", "ecommerce", "cart", "checkout", "sell", "product catalogue"],
+  "fields": [
+    { "path": "payment.provider", "required": true, "cardinality": "one", "accepts": ["text"], "why": "A payment provider needs KYC and is a separate build." }
+  ]
+}

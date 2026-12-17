@@ -521,7 +521,7 @@
         "text": "Does money change hands on the site, and through which provider?"
       },
       "valuePatterns": [
-        "\\b(stripe|razorpay|paypal|upi|card|checkout|payment)\\b"
+        "\\b(stripe|razorpay|paypal|upi|payment gateway)\\b"
       ],
       "why": "If money moves on the site, it is a separate build.",
       "options": [
