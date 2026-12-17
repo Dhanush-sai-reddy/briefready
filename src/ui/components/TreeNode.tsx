@@ -1,15 +1,29 @@
 import type { BriefItem } from "../../engine/types";
 import { labelChip, labelText } from "./chips";
 
-export function TreeNode({ item, onAccept }: { item: BriefItem; onAccept: (id: string) => void }) {
+export function TreeNode({
+  item,
+  onAccept,
+  highlighted = false,
+}: {
+  item: BriefItem;
+  onAccept: (id: string) => void;
+  highlighted?: boolean;
+}) {
   const conflicted = item.conflictsWith.length > 0;
+  const verified = item.label === "confirmed" && Boolean(item.quote);
   return (
-    <div className={`rounded-lg border bg-white p-3 ${conflicted ? "border-rose-300" : "border-slate-200"}`}>
+    <div
+      className={`rounded-lg border bg-white p-3 transition-shadow ${
+        conflicted ? "border-rose-300" : "border-slate-200"
+      } ${highlighted ? "ring-2 ring-sky-400" : ""}`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${labelChip(item.label)}`}>
           {labelText(item.label)}
         </span>
         <span className="font-medium text-slate-800">{item.title}</span>
+        {verified && <span className="text-xs text-emerald-700">quote verified</span>}
       </div>
       <p className="mt-1 text-sm text-slate-600">{item.detail}</p>
       {item.quote && (
@@ -19,6 +33,12 @@ export function TreeNode({ item, onAccept }: { item: BriefItem; onAccept: (id: s
             [{item.quote.start}-{item.quote.end}]
           </span>
         </blockquote>
+      )}
+      {item.quoteSpans && item.quoteSpans.length > 1 && (
+        <p className="mt-1 text-xs text-amber-700">
+          Appears {item.quoteSpans.length} times:{" "}
+          {item.quoteSpans.map((s) => `[${s.start}-${s.end}]`).join(", ")}
+        </p>
       )}
       <p className="mt-1 text-xs text-slate-500">Why: {item.reason}</p>
       {item.vagueTerms.length > 0 && (

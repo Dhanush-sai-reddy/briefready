@@ -12,7 +12,13 @@ const SOURCE_TAG: Record<Question["source"], string> = {
   missing: "bg-slate-100 text-slate-700",
 };
 
-export function QuestionPack({ questions }: { questions: Question[] }) {
+export function QuestionPack({
+  questions,
+  onHover,
+}: {
+  questions: Question[];
+  onHover?: (ids: string[]) => void;
+}) {
   const [copied, setCopied] = useState<string>();
   if (questions.length === 0) {
     return <p className="text-sm text-slate-500">No questions - nothing is unresolved.</p>;
@@ -20,7 +26,14 @@ export function QuestionPack({ questions }: { questions: Question[] }) {
   return (
     <ol className="space-y-3">
       {questions.map((q) => (
-        <li key={q.id} className="rounded-lg border border-slate-200 bg-white p-3">
+        <li
+          key={q.id}
+          onMouseEnter={() => onHover?.(q.unblocks)}
+          onMouseLeave={() => onHover?.([])}
+          onFocus={() => onHover?.(q.unblocks)}
+          onBlur={() => onHover?.([])}
+          className="rounded-lg border border-slate-200 bg-white p-3 hover:border-sky-300"
+        >
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-white">
               Unblocks {q.priority} item{q.priority === 1 ? "" : "s"}

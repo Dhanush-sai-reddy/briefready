@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { analyze } from "../engine";
 import type { BriefItem } from "../engine/types";
 import { useBriefStore } from "./state/briefStore";
@@ -23,6 +23,7 @@ const SAMPLES = [
 
 export default function App() {
   const { state, dispatch } = useBriefStore();
+  const [highlighted, setHighlighted] = useState<string[]>([]);
   const brief = state.brief;
 
   const items = useMemo<BriefItem[]>(() => {
@@ -138,7 +139,11 @@ export default function App() {
 
           <div className="mb-6">
             {state.tab === "tree" ? (
-              <BriefTree items={items} onAccept={(id) => dispatch({ type: "accept", id })} />
+              <BriefTree
+                items={items}
+                onAccept={(id) => dispatch({ type: "accept", id })}
+                highlighted={new Set(highlighted)}
+              />
             ) : (
               <FlatList items={items} />
             )}
@@ -146,7 +151,7 @@ export default function App() {
 
           <section className="mb-6">
             <h2 className="mb-2 text-lg font-semibold text-slate-800">Questions for the client</h2>
-            <QuestionPack questions={brief.questions} />
+            <QuestionPack questions={brief.questions} onHover={setHighlighted} />
           </section>
 
           <section className="mb-6">

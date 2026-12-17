@@ -36,7 +36,10 @@ export function demoteUnverified(items: BriefItem[], request: string, normalized
       request.slice(item.quote.start, item.quote.end) === item.quote.text && item.quote.text.length > 0;
     if (!exact) return demote(item, "quote-not-verified");
 
-    const spans = allSpans(normalized.text, foldText(item.quote.text));
+    const spans = allSpans(
+      normalized.text.toLowerCase(),
+      foldText(item.quote.text).toLowerCase(),
+    );
     if (spans.length > 1) {
       const quoteSpans: Evidence[] = spans.map((s) => normalized.toOriginal(s.start, s.end));
       return demote(item, "quoted phrase appears more than once - confirm which one", { quoteSpans });
