@@ -44,6 +44,14 @@ export default function App() {
         <p className="text-sm text-slate-500">
           Paste one project request. Get an editable brief that separates what is confirmed from what is not.
         </p>
+        <ul className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
+          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Requirement graph</li>
+          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Why-receipts + decision ledger</li>
+          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Contradiction-aware questions</li>
+        </ul>
+        <p className="mt-2 text-xs text-slate-400">
+          Runs entirely in your browser - a privacy choice: your client messages never leave this machine.
+        </p>
       </header>
 
       <section className="mb-4">
