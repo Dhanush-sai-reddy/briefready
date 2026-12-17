@@ -108,6 +108,8 @@ export function analyze(request: string): Brief {
   if (hasDeliverable || hasVague) {
     for (const cat of LEXICON.decisionCategories) {
       if (covered.has(cat.id)) continue;
+      // A matched deliverable already answers "what is this project?".
+      if (cat.id === "decision.project-goal" && hasDeliverable) continue;
       const categoryKey = cat.id.replace("decision.", "");
       const relatedVague = vagueHits.filter((h) => h.def.category === categoryKey).map((h) => h.term);
       items.push({

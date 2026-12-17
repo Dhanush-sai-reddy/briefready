@@ -15,7 +15,7 @@
           { "id": "decision.acceptance", "label": "missing" },
           { "id": "decision.budget", "label": "missing" }
         ],
-        "noItems": ["feature.blog"],
+        "noItems": ["feature.blog", "decision.project-goal"],
         "conflicts": [],
         "questions": [
           { "source": "vague-term", "unblocksAtLeast": 1 },

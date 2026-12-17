@@ -67,6 +67,14 @@ type Brief = {
 9. **Questions**: one per missing decision and one per conflict; priority = count of unblocked items; stable sort by (priority desc, category order, id).
 10. **Coverage**: `confirmed / (confirmed + unclear + missing) * 100`, rounded. Labelled "brief completeness", never "project success".
 
+### Rules from the design review (TREE_VIEW_SPEC §7)
+
+- A count match that overlaps a date span is dropped (no `2026` from `2026-01-10`).
+- `<count> <plural noun>` in a deliverable clause emits `feature.<noun>` (e.g. `3 sections` → `feature.sections`), not a deliverable.
+- A deliverable noun emits `<kind>.<noun>`; a negated mention emits `<kind>.<noun>-exclusion`; the same noun is not emitted twice as deliverable and feature.
+- `decision.project-goal` is suppressed when a deliverable noun matched.
+- Text with no deliverable match takes the graceful path (message, at most a few items).
+
 ## 3. Test fixtures (write these first)
 
 | # | Input | Expected |
