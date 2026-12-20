@@ -15,6 +15,7 @@ import { QuestionPack } from "./components/QuestionPack";
 import { EditableBrief } from "./components/EditableBrief";
 import { ExportBar } from "./components/ExportBar";
 import { SpecPanel } from "./components/SpecPanel";
+import { SourcePanel } from "./components/SourcePanel";
 import { briefToMarkdown, questionsToText } from "./exportBrief";
 
 const SAMPLES = [
@@ -32,6 +33,7 @@ const SAMPLES = [
 export default function App() {
   const { state, dispatch } = useBriefStore();
   const [highlighted, setHighlighted] = useState<string[]>([]);
+  const [activeItem, setActiveItem] = useState<string>();
   const [specOverride, setSpecOverride] = useState<ProjectType | "auto">("auto");
   const [extraQuestions, setExtraQuestions] = useState<Question[]>([]);
   const brief = state.brief;
@@ -150,6 +152,20 @@ export default function App() {
         </div>
       </section>
 
+      {brief && items.length > 0 && (
+        <div className="mb-3">
+          <SourcePanel
+            request={brief.request}
+            items={items}
+            activeId={activeItem}
+            onSelect={(id) => {
+              setActiveItem(id);
+              document.getElementById(`node-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+          />
+        </div>
+      )}
+
       {brief?.message && (
         <p className="mb-4 rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-800">
           {brief.message}
@@ -197,6 +213,8 @@ export default function App() {
                 items={items}
                 onAccept={(id) => dispatch({ type: "accept", id })}
                 highlighted={new Set(highlighted)}
+                activeId={activeItem}
+                onSelect={setActiveItem}
               />
             )}
             {state.tab === "list" && <FlatList items={items} />}

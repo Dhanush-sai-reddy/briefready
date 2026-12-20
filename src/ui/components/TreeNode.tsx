@@ -5,18 +5,24 @@ export function TreeNode({
   item,
   onAccept,
   highlighted = false,
+  active = false,
+  onSelect,
 }: {
   item: BriefItem;
   onAccept: (id: string) => void;
   highlighted?: boolean;
+  active?: boolean;
+  onSelect?: (id: string) => void;
 }) {
   const conflicted = item.conflictsWith.length > 0;
   const verified = item.label === "confirmed" && Boolean(item.quote);
   return (
     <div
-      className={`rounded-lg border bg-white p-3 transition-shadow ${
+      id={`node-${item.id}`}
+      onClick={() => onSelect?.(item.id)}
+      className={`cursor-pointer rounded-lg border bg-white p-3 transition-shadow ${
         conflicted ? "border-rose-300" : "border-slate-200"
-      } ${highlighted ? "ring-2 ring-sky-400" : ""}`}
+      } ${highlighted ? "ring-2 ring-sky-400" : ""} ${active ? "ring-2 ring-sky-600" : ""}`}
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${labelChip(item.label)}`}>

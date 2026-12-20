@@ -13,12 +13,16 @@ function Group({
   items,
   onAccept,
   highlighted,
+  activeId,
+  onSelect,
 }: {
   title: string;
   hint?: string;
   items: BriefItem[];
   onAccept: (id: string) => void;
   highlighted: Set<string>;
+  activeId?: string;
+  onSelect?: (id: string) => void;
 }) {
   if (items.length === 0) return null;
   return (
@@ -28,7 +32,14 @@ function Group({
       </h3>
       <div className="mt-2 space-y-2 border-l-2 border-slate-200 pl-3">
         {items.map((i) => (
-          <TreeNode key={i.id} item={i} onAccept={onAccept} highlighted={highlighted.has(i.id)} />
+          <TreeNode
+            key={i.id}
+            item={i}
+            onAccept={onAccept}
+            highlighted={highlighted.has(i.id)}
+            active={activeId === i.id}
+            onSelect={onSelect}
+          />
         ))}
       </div>
     </section>
@@ -39,10 +50,14 @@ export function BriefTree({
   items,
   onAccept,
   highlighted,
+  activeId,
+  onSelect,
 }: {
   items: BriefItem[];
   onAccept: (id: string) => void;
   highlighted: Set<string>;
+  activeId?: string;
+  onSelect?: (id: string) => void;
 }) {
   const deliverables = items.filter((i) => i.kind === "deliverable");
   const nested = items.filter((i) => i.kind === "feature" || i.kind === "constraint");
@@ -62,7 +77,13 @@ export function BriefTree({
         <div className="mt-2 space-y-2 border-l-2 border-slate-200 pl-3">
           {deliverables.map((i) => (
             <div key={i.id}>
-              <TreeNode item={i} onAccept={onAccept} highlighted={highlighted.has(i.id)} />
+              <TreeNode
+                item={i}
+                onAccept={onAccept}
+                highlighted={highlighted.has(i.id)}
+                active={activeId === i.id}
+                onSelect={onSelect}
+              />
               {nestUnderDeliverable && nested.length > 0 && (
                 <div className="mt-2 space-y-2 border-l-2 border-slate-200 pl-3">
                   {nested.map((n) => (
@@ -71,6 +92,8 @@ export function BriefTree({
                       item={n}
                       onAccept={onAccept}
                       highlighted={highlighted.has(n.id)}
+                      active={activeId === n.id}
+                      onSelect={onSelect}
                     />
                   ))}
                 </div>
@@ -81,16 +104,18 @@ export function BriefTree({
       </section>
 
       {!nestUnderDeliverable && (
-        <Group title="Features and constraints" items={nested} onAccept={onAccept} highlighted={highlighted} />
+        <Group title="Features and constraints" items={nested} onAccept={onAccept} highlighted={highlighted} activeId={activeId} onSelect={onSelect} />
       )}
-      <Group title="Dates" items={dates} onAccept={onAccept} highlighted={highlighted} />
-      <Group title="Responsibilities" items={responsibilities} onAccept={onAccept} highlighted={highlighted} />
+      <Group title="Dates" items={dates} onAccept={onAccept} highlighted={highlighted} activeId={activeId} onSelect={onSelect} />
+      <Group title="Responsibilities" items={responsibilities} onAccept={onAccept} highlighted={highlighted} activeId={activeId} onSelect={onSelect} />
       <Group
         title="Open decisions"
         hint="What the client must still answer"
         items={decisions}
         onAccept={onAccept}
         highlighted={highlighted}
+        activeId={activeId}
+        onSelect={onSelect}
       />
     </div>
   );
