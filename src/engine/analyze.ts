@@ -236,7 +236,10 @@ export function analyze(request: string): Brief {
   }
   linkGraph(items, pairs);
 
-  const verified = demoteUnverified(items, request, normalized);
+  // Every quoted item records where its label rests: on a request span.
+  const verified = demoteUnverified(items, request, normalized).map((item) =>
+    item.quote ? { ...item, provenance: { source: "request" as const, evidence: item.quote } } : item,
+  );
   const questions = buildQuestions(verified, request);
   const stats = computeStats(verified);
 

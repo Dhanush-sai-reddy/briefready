@@ -8,7 +8,7 @@ import { sha256 } from "./sha256";
 import type { Brief, BriefItem, Evidence } from "./types";
 
 export type ProjectType = "website" | "ecommerce" | "web_app" | "branding" | "general";
-export type Provenance = "quote" | "assumption" | "edit";
+export type Provenance = "quote" | "reply" | "assumption" | "edit";
 export type Accepts = "text" | "date" | "amount" | "count" | "enum";
 
 export interface SpecField {
@@ -170,7 +170,13 @@ export function deriveInstance(
 
   const put = (path: string, value: string, source: Provenance, item?: BriefItem) => {
     if (!value || value.trim().length === 0) return;
-    values[path] = { value, source, itemId: item?.id, quote: item?.quote };
+    // A reply value rests on the reply buffer, never on a request quote.
+    values[path] = {
+      value,
+      source,
+      itemId: item?.id,
+      quote: source === "reply" ? undefined : item?.quote,
+    };
     if (item) {
       const list = itemPaths.get(item.id) ?? [];
       if (!list.includes(path)) list.push(path);
@@ -179,7 +185,7 @@ export function deriveInstance(
   };
 
   const sourceFor = (item: BriefItem): Provenance | null => {
-    if (item.label === "confirmed") return "quote";
+    if (item.label === "confirmed") return item.provenance?.source === "reply" ? "reply" : "quote";
     if (accepted.some((a) => a.itemId === item.id)) return "assumption";
     if (edits[item.id]) return "edit";
     return null;
@@ -187,6 +193,7 @@ export function deriveInstance(
   const valueFor = (item: BriefItem): string =>
     edits[item.id] ??
     accepted.find((a) => a.itemId === item.id)?.value ??
+    (item.provenance?.source === "reply" ? item.provenance.evidence?.text : undefined) ??
     item.quote?.text ??
     item.title;
 
@@ -210,17 +217,27 @@ export function deriveInstance(
   });
 
   const firstDeliverable = deliverables.find((d) => d.label === "confirmed");
-  if (firstDeliverable) put("project.goal", firstDeliverable.title, "quote", firstDeliverable);
+  if (firstDeliverable) {
+    const goalSource = sourceFor(firstDeliverable) ?? "quote";
+    put("project.goal", firstDeliverable.title, goalSource, firstDeliverable);
+  }
 
-  const date = brief.items.find((i) => i.id === "date.deadline");
+  const date =
+    brief.items.find((i) => i.id === "date.deadline") ??
+    brief.items.find((i) => i.id === "decision.deadline");
   if (date) {
     const src = sourceFor(date);
     if (src) {
-      put("deadline", date.quote?.text ?? date.title, src, date);
-      put("deadline.value", date.quote?.text ?? date.title, src, date);
+      put("deadline", valueFor(date), src, date);
+      put("deadline.value", valueFor(date), src, date);
     }
-    const kind = text.match(/\b(fixed|target|flexible)\b/i);
-    if (kind) put("deadline.kind", kind[1].toLowerCase(), "quote");
+    const replyKind =
+      date.provenance?.source === "reply" && date.provenance.evidence
+        ? date.provenance.evidence.text.match(/\b(fixed|target|flexible)\b/i)
+        : null;
+    const requestKind = text.match(/\b(fixed|target|flexible)\b/i);
+    const kind = requestKind ?? replyKind;
+    if (kind) put("deadline.kind", kind[1].toLowerCase(), requestKind ? "quote" : "reply");
   }
 
   const budget = brief.items.find((i) => i.id === "constraint.budget" || i.id === "decision.budget");
@@ -230,8 +247,13 @@ export function deriveInstance(
       put("budget", budget.title, src, budget);
       put("budget.value", valueFor(budget), src, budget);
     }
-    const model = text.match(/\b(hourly|fixed|open|flexible)\b/i);
-    if (model) put("budget.model", model[1].toLowerCase(), "quote");
+    const replyModel =
+      budget.provenance?.source === "reply" && budget.provenance.evidence
+        ? budget.provenance.evidence.text.match(/\b(hourly|fixed|open|flexible)\b/i)
+        : null;
+    const requestModel = text.match(/\b(hourly|fixed|open|flexible)\b/i);
+    const model = requestModel ?? replyModel;
+    if (model) put("budget.model", model[1].toLowerCase(), requestModel ? "quote" : "reply");
   }
 
   const acceptance = brief.items.find((i) => i.id === "decision.acceptance");
