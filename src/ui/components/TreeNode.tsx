@@ -1,3 +1,4 @@
+import { LEXICON } from "../../engine/lexicon";
 import type { BriefItem } from "../../engine/types";
 import { labelChip, labelText } from "./chips";
 
@@ -48,7 +49,19 @@ export function TreeNode({
       )}
       <p className="mt-1 text-xs text-slate-500">Why: {item.reason}</p>
       {item.vagueTerms.length > 0 && (
-        <p className="mt-1 text-xs text-amber-700">Vague: {item.vagueTerms.join(", ")}</p>
+        <ul className="mt-1 space-y-0.5 text-xs text-amber-700">
+          {item.vagueTerms.map((t) => {
+            const def = LEXICON.vagueTerms.find((v) =>
+              v.terms.some((x) => x.toLowerCase() === t.toLowerCase()),
+            );
+            return (
+              <li key={t}>
+                Vague: <b>{t}</b>
+                {def ? ` - suggest: ${def.replacement}` : ""}
+              </li>
+            );
+          })}
+        </ul>
       )}
       {conflicted && (
         <p className="mt-1 text-xs text-rose-700">Conflicts with: {item.conflictsWith.join(", ")}</p>
