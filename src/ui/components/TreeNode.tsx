@@ -1,5 +1,6 @@
 import { LEXICON } from "../../engine/lexicon";
 import type { BriefItem } from "../../engine/types";
+import { provenanceChip, type ChallengeView } from "../honestyUi";
 import { labelChip, labelText } from "./chips";
 
 export function TreeNode({
@@ -8,15 +9,24 @@ export function TreeNode({
   highlighted = false,
   active = false,
   onSelect,
+  challenge = null,
+  onChallenge,
+  onRestore,
 }: {
   item: BriefItem;
   onAccept: (id: string) => void;
   highlighted?: boolean;
   active?: boolean;
   onSelect?: (id: string) => void;
+  /** Preview of a challenge result for this item; the live brief is never mutated. */
+  challenge?: { itemId: string; view: ChallengeView } | null;
+  onChallenge?: (id: string) => void;
+  onRestore?: () => void;
 }) {
   const conflicted = item.conflictsWith.length > 0;
   const verified = item.label === "confirmed" && Boolean(item.quote);
+  const chip = provenanceChip(item);
+  const preview = challenge?.itemId === item.id ? challenge.view : null;
   return (
     <div
       id={`node-${item.id}`}
@@ -31,6 +41,19 @@ export function TreeNode({
         </span>
         <span className="font-medium text-slate-800">{item.title}</span>
         {verified && <span className="text-xs text-emerald-700">quote verified</span>}
+        {chip && (
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs ${
+              chip.tone === "reply"
+                ? "bg-indigo-100 text-indigo-800"
+                : "bg-sky-100 text-sky-800"
+            }`}
+            title={chip.detail}
+          >
+            {chip.label}
+            {chip.detail ? ` - ${chip.detail.slice(0, 16).replace("T", " ")}` : ""}
+          </span>
+        )}
       </div>
       <p className="mt-1 text-sm text-slate-600">{item.detail}</p>
       {item.quote && (
@@ -77,6 +100,37 @@ export function TreeNode({
         >
           Accept as confirmed
         </button>
+      )}
+      {chip && onChallenge && (
+        <button
+          type="button"
+          onClick={() => onChallenge(item.id)}
+          className="mt-2 ml-2 rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+        >
+          Challenge this label
+        </button>
+      )}
+      {preview && (
+        <div className="mt-2 rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+          <p className="font-medium">
+            {preview.headline} &mdash; {preview.labelChange}
+          </p>
+          {preview.quote && (
+            <p className="mt-1">
+              <s>&ldquo;{preview.quote}&rdquo;</s> removed
+            </p>
+          )}
+          <p className="mt-1 text-amber-800">{preview.detail}</p>
+          {onRestore && (
+            <button
+              type="button"
+              onClick={onRestore}
+              className="mt-1 rounded border border-amber-400 px-2 py-0.5 text-amber-900 hover:bg-amber-100"
+            >
+              Restore (brief unchanged)
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

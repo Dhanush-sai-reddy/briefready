@@ -21,6 +21,7 @@ function download(name: string, text: string) {
 
 const SOURCE_STYLE: Record<string, string> = {
   quote: "bg-emerald-100 text-emerald-800",
+  reply: "bg-indigo-100 text-indigo-800",
   assumption: "bg-amber-100 text-amber-800",
   edit: "bg-sky-100 text-sky-800",
 };

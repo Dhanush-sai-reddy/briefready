@@ -15,9 +15,12 @@ const SOURCE_TAG: Record<Question["source"], string> = {
 export function QuestionPack({
   questions,
   onHover,
+  onAnswer,
 }: {
   questions: Question[];
   onHover?: (ids: string[]) => void;
+  /** Record a client answer for this question. The chip is the answer. */
+  onAnswer?: (questionId: string, option: string) => void;
 }) {
   const [copied, setCopied] = useState<string>();
   if (questions.length === 0) {
@@ -61,9 +64,9 @@ export function QuestionPack({
                 <button
                   key={o}
                   type="button"
-                  onClick={() => copy(o)}
+                  onClick={() => (onAnswer ? onAnswer(q.id, o) : copy(o))}
                   className="rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-100"
-                  title="Copy this answer"
+                  title={onAnswer ? "Record this as the client's answer" : "Copy this answer"}
                 >
                   {o}
                 </button>

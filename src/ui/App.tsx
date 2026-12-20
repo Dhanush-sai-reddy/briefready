@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { analyze } from "../engine";
+import { analyze, answerQuestion, challengeLabel, runSelfAudit } from "../engine";
+import type { ChallengeResult, SelfAuditResult } from "../engine/honesty";
 import type { BriefItem, Question } from "../engine/types";
 import {
   deriveInstance,
@@ -16,6 +17,8 @@ import { EditableBrief } from "./components/EditableBrief";
 import { ExportBar } from "./components/ExportBar";
 import { SpecPanel } from "./components/SpecPanel";
 import { SourcePanel } from "./components/SourcePanel";
+import { AnswerTranscript } from "./components/AnswerTranscript";
+import { answerTranscript, auditView, challengeView, openQuestions } from "./honestyUi";
 import { briefToMarkdown, questionsToText } from "./exportBrief";
 
 const SAMPLES = [
@@ -36,6 +39,8 @@ export default function App() {
   const [activeItem, setActiveItem] = useState<string>();
   const [specOverride, setSpecOverride] = useState<ProjectType | "auto">("auto");
   const [extraQuestions, setExtraQuestions] = useState<Question[]>([]);
+  const [challenge, setChallenge] = useState<{ itemId: string; result: ChallengeResult } | null>(null);
+  const [audit, setAudit] = useState<SelfAuditResult | null>(null);
   const brief = state.brief;
 
   const items = useMemo<BriefItem[]>(() => {
@@ -76,8 +81,39 @@ export default function App() {
   const markdown = brief ? briefToMarkdown(brief, items, state.accepted) : "";
   const questionText = brief ? questionsToText(brief) : "";
 
+  /** Brief including spec-injected questions, so those can be answered too. */
+  const liveBrief = useMemo(
+    () => (brief ? { ...brief, questions: [...brief.questions, ...extraQuestions] } : null),
+    [brief, extraQuestions],
+  );
+
+  /** The client (or judge) picked an answer chip: record it as a reply. */
+  const answer = (questionId: string, option: string) => {
+    if (!liveBrief) return;
+    const next = answerQuestion(liveBrief, questionId, option, option, undefined, new Date().toISOString());
+    dispatch({ type: "answer", brief: next });
+    if (questionId.startsWith("spec.")) {
+      setExtraQuestions((prev) => prev.filter((q) => q.id !== questionId));
+    }
+    setChallenge(null);
+    setAudit(null);
+  };
+
+  /** What-if preview: does this label survive without its evidence? Brief never mutated. */
+  const onChallenge = (id: string) => {
+    if (!brief) return;
+    const result = challengeLabel({ ...brief, items }, id);
+    setChallenge(result ? { itemId: id, result } : null);
+  };
+
+  const runAudit = () => {
+    if (brief) setAudit(runSelfAudit(brief));
+  };
+
   const review = (request: string) => {
     setExtraQuestions([]);
+    setChallenge(null);
+    setAudit(null);
     dispatch({ type: "request", request });
     dispatch({ type: "analyzed", brief: analyze(request) });
   };
@@ -193,6 +229,14 @@ export default function App() {
                 {spec.result.ok ? "Spec valid" : `Spec: INVALID (${spec.result.errors.length} undefined)`}
               </span>
             )}
+            <button
+              type="button"
+              onClick={runAudit}
+              className="rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+              title="Re-run every request-backed label without its quote and report what collapses"
+            >
+              Run self-audit
+            </button>
             <div className="ml-auto flex gap-1">
               {(["tree", "list", "spec"] as const).map((t) => (
                 <button
@@ -207,6 +251,20 @@ export default function App() {
             </div>
           </div>
 
+          {audit && (
+            <div className="mb-3 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700">
+              <p className="font-medium text-slate-900">{auditView(audit).headline}</p>
+              <ul className="mt-1 space-y-0.5">
+                {auditView(audit).entries.map((e) => (
+                  <li key={e.itemId}>
+                    {e.itemId}: {e.verdict}
+                    {e.quote ? ` (rested on "${e.quote}")` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className="mb-6">
             {state.tab === "tree" && (
               <BriefTree
@@ -215,6 +273,9 @@ export default function App() {
                 highlighted={new Set(highlighted)}
                 activeId={activeItem}
                 onSelect={setActiveItem}
+                challenge={challenge ? { itemId: challenge.itemId, view: challengeView(challenge.result) } : null}
+                onChallenge={onChallenge}
+                onRestore={() => setChallenge(null)}
               />
             )}
             {state.tab === "list" && <FlatList items={items} />}
@@ -236,7 +297,12 @@ export default function App() {
 
           <section className="mb-6">
             <h2 className="mb-2 text-lg font-semibold text-slate-800">Questions for the client</h2>
-            <QuestionPack questions={[...brief.questions, ...extraQuestions]} onHover={setHighlighted} />
+            <QuestionPack
+              questions={liveBrief ? openQuestions(liveBrief) : []}
+              onHover={setHighlighted}
+              onAnswer={answer}
+            />
+            {brief && <AnswerTranscript rows={answerTranscript(brief)} />}
           </section>
 
           <section className="mb-6" id="editable-brief">

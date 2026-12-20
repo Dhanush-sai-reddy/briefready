@@ -15,6 +15,9 @@ function Group({
   highlighted,
   activeId,
   onSelect,
+  challenge,
+  onChallenge,
+  onRestore,
 }: {
   title: string;
   hint?: string;
@@ -23,6 +26,9 @@ function Group({
   highlighted: Set<string>;
   activeId?: string;
   onSelect?: (id: string) => void;
+  challenge?: { itemId: string; view: import("../honestyUi").ChallengeView } | null;
+  onChallenge?: (id: string) => void;
+  onRestore?: () => void;
 }) {
   if (items.length === 0) return null;
   return (
@@ -39,6 +45,9 @@ function Group({
             highlighted={highlighted.has(i.id)}
             active={activeId === i.id}
             onSelect={onSelect}
+            challenge={challenge}
+            onChallenge={onChallenge}
+            onRestore={onRestore}
           />
         ))}
       </div>
@@ -52,12 +61,18 @@ export function BriefTree({
   highlighted,
   activeId,
   onSelect,
+  challenge = null,
+  onChallenge,
+  onRestore,
 }: {
   items: BriefItem[];
   onAccept: (id: string) => void;
   highlighted: Set<string>;
   activeId?: string;
   onSelect?: (id: string) => void;
+  challenge?: { itemId: string; view: import("../honestyUi").ChallengeView } | null;
+  onChallenge?: (id: string) => void;
+  onRestore?: () => void;
 }) {
   const deliverables = items.filter((i) => i.kind === "deliverable");
   const nested = items.filter((i) => i.kind === "feature" || i.kind === "constraint");
@@ -83,6 +98,9 @@ export function BriefTree({
                 highlighted={highlighted.has(i.id)}
                 active={activeId === i.id}
                 onSelect={onSelect}
+                challenge={challenge}
+                onChallenge={onChallenge}
+                onRestore={onRestore}
               />
               {nestUnderDeliverable && nested.length > 0 && (
                 <div className="mt-2 space-y-2 border-l-2 border-slate-200 pl-3">
@@ -94,6 +112,9 @@ export function BriefTree({
                       highlighted={highlighted.has(n.id)}
                       active={activeId === n.id}
                       onSelect={onSelect}
+                      challenge={challenge}
+                      onChallenge={onChallenge}
+                      onRestore={onRestore}
                     />
                   ))}
                 </div>
@@ -104,10 +125,10 @@ export function BriefTree({
       </section>
 
       {!nestUnderDeliverable && (
-        <Group title="Features and constraints" items={nested} onAccept={onAccept} highlighted={highlighted} activeId={activeId} onSelect={onSelect} />
+        <Group title="Features and constraints" items={nested} onAccept={onAccept} highlighted={highlighted} activeId={activeId} onSelect={onSelect} challenge={challenge} onChallenge={onChallenge} onRestore={onRestore} />
       )}
-      <Group title="Dates" items={dates} onAccept={onAccept} highlighted={highlighted} activeId={activeId} onSelect={onSelect} />
-      <Group title="Responsibilities" items={responsibilities} onAccept={onAccept} highlighted={highlighted} activeId={activeId} onSelect={onSelect} />
+      <Group title="Dates" items={dates} onAccept={onAccept} highlighted={highlighted} activeId={activeId} onSelect={onSelect} challenge={challenge} onChallenge={onChallenge} onRestore={onRestore} />
+      <Group title="Responsibilities" items={responsibilities} onAccept={onAccept} highlighted={highlighted} activeId={activeId} onSelect={onSelect} challenge={challenge} onChallenge={onChallenge} onRestore={onRestore} />
       <Group
         title="Open decisions"
         hint="What the client must still answer"
@@ -116,6 +137,9 @@ export function BriefTree({
         highlighted={highlighted}
         activeId={activeId}
         onSelect={onSelect}
+        challenge={challenge}
+        onChallenge={onChallenge}
+        onRestore={onRestore}
       />
     </div>
   );

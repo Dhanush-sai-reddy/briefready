@@ -21,6 +21,8 @@ export interface BriefState {
 export type BriefAction =
   | { type: "request"; request: string }
   | { type: "analyzed"; brief: Brief }
+  /** Store a brief that changed because the client answered a question. */
+  | { type: "answer"; brief: Brief }
   | { type: "edit"; id: string; detail: string }
   | { type: "accept"; id: string }
   | { type: "assume"; path: string; value: string }
@@ -44,6 +46,10 @@ export function briefReducer(state: BriefState, action: BriefAction): BriefState
       return { ...state, request: action.request };
     case "analyzed":
       return { ...state, brief: action.brief, edits: {}, accepted: [], specAssumptions: [] };
+    case "answer":
+      // Keep the request, edits, accepted assumptions and spec assumptions: only the
+      // brief changes (labels flipped by the client's reply).
+      return { ...state, brief: action.brief };
     case "edit":
       return { ...state, edits: { ...state.edits, [action.id]: action.detail } };
     case "accept":
