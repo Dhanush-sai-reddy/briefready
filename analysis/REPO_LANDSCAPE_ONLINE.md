@@ -8,7 +8,7 @@ Reproduce: `/tmp/opencode/br/fresh_search.json`, `/tmp/opencode/br/live/*.txt`, 
 
 | Metric | Value |
 |---|---|
-| `BriefReady in:name` total repos | **776** (was 774 at scrape; 575 collected in the first pass) |
+| `BriefReady in:name` total repos | **797** at re-check (776 at first scan the same day; was 774 at scrape; 575 collected in the first pass) |
 | Top-100 by stars: with a live homepage URL | **60** |
 | Top-100 by stars: total forks | 24 |
 | Top-100 languages | TypeScript 46 · JavaScript 19 · Python 18 · HTML 10 · none 5 |

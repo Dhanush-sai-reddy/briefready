@@ -4,7 +4,7 @@ Coordinator, 2026-12-17.
 
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| 1 | **Code written before the official build window** (PS rule 1–4, 6) | Medium | Disqualification | Only plan/research docs exist pre-window; no engine/UI code until the window is confirmed open; git history shows the boundary; disclose scaffold/boilerplate. |
+| 1 | **Code written before the official build window** (PS rule 1–4, 6) | Medium | Disqualification | **Updated 17 Dec (post-scope-#1):** a disclosed pre-window prototype now exists (deterministic engine + UI + fixtures, committed 17 Dec, labelled pre-window in ROUND1_PLAN §9 and the README). It does NOT count toward R2 judging; the judged product is rebuilt/extended in-window (19–22 Dec) so git history shows a clear boundary. First in-window R2 commit must be on/after 19 Dec 10:00 IST. Disclose scaffold/boilerplate + AI assistance. |
 | 2 | **Undisclosed AI assistance** (rule 7 + Submission Integrity) | Medium | Disqualification | README + submission state AI assistance explicitly (analysis, drafting, code aid). Keep it honest. |
 | 3 | **Missing/untrue participant details** (rule 14, 17) | Medium | Ineligible / rejected | Fill real team member names + per-member contributions; never invent a teammate. |
 | 4 | **Judge sees "yet another BriefReady card app"** | High | Low originality score (15 pts) | Tree as the primary artifact, why-receipts per label, decision ledger; README leads with the gap numbers (tree 6/495, receipts 43/495). |

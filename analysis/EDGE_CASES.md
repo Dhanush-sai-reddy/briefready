@@ -117,3 +117,31 @@ Note on r18: the 200 ms bound should be measured locally, not asserted in CI (sh
 
 Design-spec §7 issues 1–8 from `TREE_VIEW_SPEC.md` were re-checked against the shipped engine: 7 were already handled (date/count overlap, `feature.<noun>`, blog ids, case-preserving quotes, lorem cap, original-string offsets, symmetric conflicts + filtered deps) and #4 (project-goal) is now fixed.
 
+
+## 8. Verified deltas against the current engine (DeepSeek cross-review, 17 Dec 2026)
+
+DeepSeek ran r1-r20 through the engine (no files edited). 9 expectations do not match today's behaviour:
+
+1. r1 - catalogue and contact form are Confirmed, not Unclear; "before Christmas" deadline is Unclear; a missing-tech question IS generated.
+2. r3 - "website" is Confirmed ("ek website"), not Unclear.
+3. r4 - only the pages question is generated; look-and-feel and acceptance are Confirmed; payment untracked; "5 charts" loses the 5.
+4. r5 - landing page and blog are Unclear (multi-match demotion); the comments feature is missed; no page->form/blog nesting.
+5. r6 - "quick" is attached to `decision.acceptance` with a vague question instead of being ignored.
+6. r7 - "next Friday" is Unclear; the existing site is re-listed as a deliverable.
+7. r9 - the contradiction question is priority 2; the pages question (p5) outranks it.
+8. r10 - questions start with pages, not deadline/acceptance.
+9. r19 - only "2k" and "$5k" are recognised; "under ₹50,000" and "1.5 lakh" are not (contradicts "any currency/format").
+
+Minor: the r18 input is ~2.4k chars, not 10,000; the r13-r20 markers and P1-P9 statuses are stale.
+
+These are recorded as **engine gaps to fix in R2**, not as updated golden expectations - the fixtures should only be changed after the matching fix, otherwise the suite goes red.
+
+## 9. Status refresh (cross-checked by ses_d7c6e85, 17 Dec 2026)
+
+All 9 deltas in §8 reproduced against the current engine. Updates to §1 and §7:
+
+- **P status is stale:** P2 (project-goal), P3 (login/no-login conflict, clause-scoped negation) and P9 (booking form span) are FIXED. P1, P4 and P6 remain partly open (e.g. the existing site is still re-listed as a deliverable).
+- **r6 framing:** "quick" is correctly absent from `decision.deadline`, but it IS attached to `decision.acceptance` with a vague question. Either mark the expectation violated or state "quick call must be ignored entirely".
+- **r19 framing:** the expected row is a desired future behaviour, not a today claim. Move the four-format check (`₹50,000`, `1.5 lakh`) to after the extraction fix; today only `2k` and `$5k` parse.
+- **r18 length:** the generated long input is 3,022 chars (the doc said 10,000; DeepSeek said ~2.4k). Assert the cap and determinism, not the exact length.
+- r13-r17 and r19 are covered in `edge-cases.test.ts`; r18 and r20 are not yet named there.

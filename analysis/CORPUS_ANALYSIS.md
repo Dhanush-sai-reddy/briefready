@@ -1,6 +1,6 @@
 # Corpus Analysis v2 — 495 BriefReady READMEs
 
-Coordinator (research role), 2026-12-17. Data: `/tmp/opencode/br/readmes/*.md` (495 readable READMEs; GitHub `BriefReady in:name`, 575 indexed at scrape, 776 live count 2026-12-17; online live-site check in REPO_LANDSCAPE_ONLINE.md). Counts are case-insensitive regex keyword matches on READMEs — approximate, good for ranking, not exact feature audits.
+Coordinator (research role), 2026-12-17. Data: `/tmp/opencode/br/readmes/*.md` (495 readable READMEs; GitHub `BriefReady in:name`, 575 indexed at scrape, 776 → 797 live count 2026-12-17; online live-site check in REPO_LANDSCAPE_ONLINE.md). Counts are case-insensitive regex keyword matches on READMEs — approximate, good for ranking, not exact feature audits.
 
 ## 1. Feature frequency table
 

@@ -1,0 +1,522 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 14mm 15mm; }
+body { font-family: Arial, sans-serif; font-size: 9.8pt; line-height: 1.38; color: #1a202c; }
+h1 { font-size: 16pt; color: #0f2a43; }
+h2 { font-size: 12.5pt; color: #0f2a43; border-bottom: 1.5px solid #0f2a43; padding-bottom: 2pt; margin-top: 14pt; margin-bottom: 4pt; page-break-after: avoid; }
+h3 { font-size: 10.8pt; color: #24455f; margin-bottom: 1pt; margin-top: 8pt; page-break-after: avoid; }
+p { margin: 3pt 0; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0; font-size: 8.5pt; }
+th, td { border: 1px solid #c3ccd6; padding: 3pt 4pt; text-align: left; vertical-align: top; }
+th { background: #eef3f7; color: #0f2a43; }
+blockquote { border-left: 3px solid #4a7ba7; margin: 4pt 0; padding: 2pt 8pt; color: #333; background: #f7fafc; }
+code, pre { font-family: 'Courier New', monospace; font-size: 8.5pt; background: #f4f6f8; }
+pre { padding: 5pt; border: 1px solid #e2e8f0; }
+.cover { height: 250mm; }
+.cover .kicker { margin-top: 40mm; font-size: 10pt; letter-spacing: 2pt; color: #4a7ba7; text-transform: uppercase; }
+.cover h1 { font-size: 34pt; margin: 6pt 0 2pt; }
+.cover .sub { font-size: 15pt; color: #24455f; margin-bottom: 18pt; }
+.cover .pitch { font-size: 11pt; max-width: 150mm; color: #333; }
+.cover .meta { margin-top: 30mm; font-size: 10pt; color: #444; }
+.cover .meta td { border: none; padding: 2pt 10pt 2pt 0; }
+.tocpage ul { columns: 2; font-size: 10pt; line-height: 1.6; }
+.req { font-family: 'Courier New', monospace; font-size: 9pt; line-height: 1.55; background: #fafbfc; padding: 5pt; border: 1px solid #e2e8f0; }
+.nodes th { background: #eef3f7; padding: 3pt 4pt; }
+.nodes td { border-top: 1px solid #e2e8f0; padding: 3pt 4pt; }
+.nodes .why { color: #555; font-style: italic; }
+.ok { background: #d1fadf; }
+.vague { background: #fef0c7; }
+.miss { background: #fee4e2; }
+.conflict { background: #fecdca; }
+</style></head>
+<body>
+<div class="cover">
+  <div class="kicker">CodeUnited India - National Hackathon (HackWithPune)</div>
+  <h1>BriefReady</h1>
+  <div class="sub">Round 1 Submission - The Plan</div>
+  <p class="pitch"><b>Not a card list. A requirement tree where every line quotes your client.</b><br/>
+  Turn one pasted client message into an editable brief that separates what was confirmed, what is unclear and what is missing - with a verbatim quote or an explicit open decision for every line.</p>
+  <table class="meta">
+    <tr><td>Team</td><td>CodeUnited</td></tr>
+    <tr><td>Prepared</td><td>17 December 2026</td></tr>
+    <tr><td>Deadline</td><td>18 December 2026, 18:00 IST</td></tr>
+    <tr><td>Format</td><td>PDF submission (Round 1 is judged on the plan only)</td></tr>
+    <tr><td>Disclosure</td><td>Prepared with AI assistance, disclosed per the event rules (see &sect;9)</td></tr>
+  </table>
+</div>
+<p style="page-break-before: always;"></p>
+<div class="rubricpage"><h2>How to read this submission</h2>
+<h3>What the judge is scoring, and where to find it</h3>
+<table>
+<colgroup><col style="width:30%"><col style="width:8%"><col style="width:10%"><col style="width:52%"></colgroup>
+<tr><th>Criterion</th><th>Points</th><th>Where</th><th>Strongest evidence</th></tr>
+<tr><td>Understanding of the problem</td><td>25</td><td>&sect;1-2</td><td>Independent surveys + corpus findings + the demo request</td></tr>
+<tr><td>The proposed solution</td><td>25</td><td>&sect;4-6</td><td>Tree + receipts + ledger + question pack, with a 60-second demo script</td></tr>
+<tr><td>Technical plan</td><td>20</td><td>&sect;7</td><td>Pure deterministic engine, typed contract, 6 invariants, spec validator</td></tr>
+<tr><td>Originality of approach</td><td>15</td><td>&sect;3, &sect;6</td><td>The combination was not found in the 495-README sample reviewed</td></tr>
+<tr><td>Feasibility and scope</td><td>15</td><td>&sect;6, &sect;9</td><td>Explicit out-of-scope, phased plan, cross-round roadmap</td></tr>
+</table>
+</div>
+<p style="page-break-before: always;"></p>
+<div class="tocpage"><h2>Contents</h2><ul><li>1. Problem Definition and Evidence</li><li>2. Target Users, Needs, and Setting</li><li>3. Research and Supporting Evidence</li><li>4. Proposed Solution and Value Proposition</li><li>5. End-to-End Product Workflow</li><li>6. Planned Features</li><li>7. Technology Stack</li><li>8. Responsible Design</li><li>9. Development Plan and Roles</li><li>10. Expected Impact</li><li>Proposed work across the three rounds and beyond</li><li>Judging Map</li><li>Round 1 Submission Checklist (Problem Statement)</li><li>References</li></ul></div>
+<p style="page-break-before: always;"></p>
+<blockquote>
+<p><strong>In one paragraph.</strong> BriefReady turns a client's chat message into a requirement tree you can defend: every line is either quoted verbatim from the client or explicitly marked as an open decision. The brief-review workflow is already crowded; in the sample we reviewed, no tool combined a requirement tree, a per-item "why" receipt and a recorded assumption ledger. We do - on a deterministic engine that structurally cannot mark an unverified quote as confirmed.</p>
+</blockquote>
+<hr />
+<h2>1. Problem Definition and Evidence</h2>
+<h3>The problem</h3>
+<p>Freelancers and small teams receive project requests as chat messages or emails. Those requests routinely omit the pages, features, content responsibilities, deadline, or definition of done. The builder fills the gaps by guessing; the client never sees the guess. Both sides then expect different results, and the mismatch surfaces only at delivery.</p>
+<p>Example: <em>"Build a modern website quickly."</em> It states no page count, no functionality, no content owner, no deadline meaning. Every one of those is a decision someone must make before work starts.</p>
+<h3>Why it is real (evidence)</h3>
+<ul>
+<li><strong>Freelancers say so directly.</strong> In freelancermap's <em>Freelancer-Kompass 2026</em> (wave 1, Nov–Dec 2025, n &gt; 1,300 freelancers), <strong>55%</strong> named unclear requirements or briefings as a top collaboration challenge — ahead of delayed feedback (47%) and missing decisions (42%).</li>
+<li><strong>It costs real money.</strong> GoodFirms' 2026 cost survey of 100+ software firms found <strong>86%</strong> say changing client needs is a recurring problem and <strong>65.6%</strong> say scope creep typically adds 10–25% to project cost. BCG's 2024 survey found only <strong>30%</strong> of large tech programmes met timeline, budget and scope goals.</li>
+<li><strong>The convergence is on the same feature set.</strong> Nearly every implementation independently arrived at: paste a request → classify items as Confirmed / Unclear / Missing → highlight the supporting quote → generate client questions → editable brief → export. Independent convergence on the same workflow is what a genuine, well-understood problem looks like.</li>
+<li><strong>The gaps are consistent too.</strong> Few implementations give the user a <em>reason</em> for each Unclear label, and roughly 1-2% show requirements as a linked structure (~8-10 of 495 READMEs after classifying 14 candidates; the top-starred repos do not). The corpus shows the problem is solved at the surface level far more often than at the reasoning level.</li>
+</ul>
+<h3>Source request for the demo</h3>
+<blockquote>
+<p>"Build a modern website quickly. We need a landing page and maybe a blog. Content will be ready soon. Budget is flexible."</p>
+</blockquote>
+<p>This single request demonstrates vague terms (<em>modern</em>, <em>quickly</em>), unclear scope (<em>maybe a blog</em>), missing decisions (deadline, acceptance criteria, content ownership), and a flexible constraint that hides a real decision.</p>
+<hr />
+<h2>2. Target Users, Needs, and Setting</h2>
+<h3>Primary users</h3>
+<ol>
+<li><strong>Freelance developers and designers</strong> (solo, 1–3 person studios) who quote and scope work from client messages. They need to convert a chat message into a defensible scope before committing a price.</li>
+<li><strong>Small agencies / hackathon-scale product teams</strong> where one person receives the request and another builds it. They need a shared, unambiguous artifact.</li>
+</ol>
+<h3>Secondary users</h3>
+<ol start="3">
+<li><strong>The client</strong>, who never logs in. They receive the brief and the question list by copy/paste or link.</li>
+</ol>
+<h3>Organisational setting</h3>
+<p>The tool is used at the boundary between a client and a small delivery team. The requester is usually a non-technical business owner or marketing lead; the receiver is a solo freelancer or a 2–5 person studio with no formal requirements process and no procurement tooling. The brief is created before a quote is sent, then shared with the client as text/PDF; the client never logs in.</p>
+<h3>Context of use</h3>
+<ul>
+<li>Used in the first 15 minutes of a project, usually with the client's raw message pasted in.</li>
+<li>Often on a laptop, often between other tasks; the tool must produce a useful result in one paste, not a multi-turn questionnaire.</li>
+<li>Output must be safe to send to a client: no invented facts, every uncertain point visibly marked.</li>
+</ul>
+<h3>Needs</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Consequence if unmet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Separate what was said from what was assumed</td>
+<td>Builder quotes work the client never asked for</td>
+</tr>
+<tr>
+<td>Catch vague words and contradictions</td>
+<td>"Modern" and "quickly" become arbitrary scope</td>
+</tr>
+<tr>
+<td>Know which decisions are still open</td>
+<td>Deadline and content ownership surface late</td>
+</tr>
+<tr>
+<td>A question list ready to send</td>
+<td>The clarification round never happens</td>
+</tr>
+<tr>
+<td>An editable, exportable artifact</td>
+<td>The analysis does not survive contact with the client</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. Research and Supporting Evidence</h2>
+<h3>Method</h3>
+<p>Competitor scan of the public BriefReady corpus: 495 READMEs scanned with every candidate match read, 12 deployed competitor apps reviewed live via rendered landing pages (<code>analysis/REPO_LANDSCAPE_ONLINE.md</code>), top implementations reviewed in depth (<code>ggoswami777</code>, <code>Aman-2311</code>, <code>Utkarshbyte</code>, <code>vaishnavi-codes07</code>, <code>hridaydedhia</code>, <code>shubham392007-sketch</code>).</p>
+<p>External secondary evidence: freelancermap <em>Freelancer-Kompass 2026</em> (n &gt; 1,300) — 55% name unclear requirements, 47% delayed feedback, 42% missing decisions; GoodFirms 2026 (100+ firms) — 86% report changing client needs, 65.6% report scope creep adding 10–25% cost; BCG 2024 — only 30% of large tech programmes met timeline, budget and scope. All three figures were verified live on 17 Dec 2026; the freelancermap figures match the primary press-release PDF and an independent heise.de report (<code>analysis/EVIDENCE_VERIFICATION.md</code>). No primary interviews were conducted in the planning phase; structured user testing (3–5 participants, protocol in <code>USER_TESTING.md</code>) is scheduled for the build phase.</p>
+<h3>Field observations (public case reports)</h3>
+<p>Publicly documented cases show the same failure mode the surveys measure - unclear requirements at the start, silent scope growth mid-project, and rework neither side agreed to:</p>
+<ul>
+<li>An r/webdev freelancer's first $1,500 platform project grew into a multi-sided platform and the client ghosted at 80% completion; the thread's own summary: "the biggest freelancer skill is not coding, it's scope control, because unclear requirements and constant 'small changes' will quietly double a project before you realize it" (ref 6).</li>
+<li>An r/ProductManagement post describes a "Need a simple website" request that expanded through "one more page" additions; the practitioner's fix - splitting the one line into what is clear, what is assumed, and what is missing - is exactly the structure BriefReady enforces (ref 7).</li>
+<li>An agency case report describes two weeks of rework after a client, three weeks in, asked for a dashboard that had only been mentioned in a casual call and was never written down (ref 8).</li>
+</ul>
+<p>These are public reports, not our own interviews; they corroborate the survey figures and the corpus scan rather than replacing them.</p>
+<p>These corpus findings support the solution's positioning; the survey evidence in §1 is what establishes that the problem is real.</p>
+<h3>What is already table stakes (do not claim as novelty)</h3>
+<ul>
+<li>Paste → Confirmed / Unclear / Missing cards</li>
+<li>Quote highlighting for evidence</li>
+<li>Vague-term flagging ("modern", "ASAP", "simple")</li>
+<li>Generated client questions</li>
+<li>Editable brief + PDF/text export</li>
+<li>Completeness score (~11+ implementations)</li>
+</ul>
+<h3>What is genuinely rare (verified in the corpus)</h3>
+<table>
+<thead>
+<tr>
+<th>Candidate differentiator</th>
+<th>Repos with it</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requirement tree / dependency map of the brief</td>
+<td><strong>~8-10 of 495 (≤2%)</strong></td>
+<td>Real gap — rare, not unique</td>
+</tr>
+<tr>
+<td>Per-item rationale ("why is this Unclear?")</td>
+<td>~28 of 495 (~6%)</td>
+<td>Real gap</td>
+</tr>
+<tr>
+<td>Assumption / decision ledger</td>
+<td>~17 mention a ledger (3 decision, 1 assumption)</td>
+<td>Narrow gap - assumption talk is common, a durable per-item ledger is not</td>
+</tr>
+<tr>
+<td>Contradiction detection</td>
+<td>~129 of 495</td>
+<td>Not a gap</td>
+</tr>
+<tr>
+<td>Offline / no-API-key deterministic core</td>
+<td>100+ of 495</td>
+<td>Not a gap</td>
+</tr>
+<tr>
+<td>Coverage / completeness score</td>
+<td>~11-30 of 495 (11 exact phrase)</td>
+<td>Not a gap</td>
+</tr>
+</tbody>
+</table>
+<p>Pairwise overlaps exist but are tiny (tree ∩ why-receipts = 1, tree ∩ ledger = 1, why ∩ ledger = 3); across all 495 READMEs the triple intersection is <strong>0</strong> - no scanned repo combines tree + per-item receipts + a recorded ledger.</p>
+<p>The scan changed our plan: we will not claim contradiction detection or offline operation as originality. Our originality budget goes to the <strong>structure of the brief</strong> (a requirement graph) and the <strong>accountability of every label</strong> (a receipt for each one). Honest note on closest peers (analysis/COUNTEREXAMPLE_SCAN.md; live check of swiftcoder0's deployed app on 17 Dec 2026): a few corpus repos show graph/tree features. swiftcoder0's live ScopeMap is a real mind map + dependency tree with prerequisite arrows and original-wording receipts, but a live test found no per-item why-receipts, no assumption ledger, and its tree includes an "Inferred" filter of AI-inferred items; Optimus-9 has a decision-graph engine; amancollagejourney has an interactive flowchart editor. None of the top-starred repos show a tree, and no live app we could test combines tree + per-item why-receipts + a recorded assumption ledger under a no-invention invariant.</p>
+<hr />
+<h2>4. Proposed Solution and Value Proposition</h2>
+<h3>One-liner</h3>
+<p><strong>BriefReady turns one pasted project request into an editable brief that never blurs facts and assumptions: every requirement is verified against the original wording, labelled, and linked in a requirement graph you can defend to a client.</strong></p>
+<h3>Value proposition</h3>
+<ul>
+<li><strong>For the builder:</strong> a scope you can quote from, with the client's own words attached to every line.</li>
+<li><strong>For the client:</strong> a short, prioritised question list instead of an interrogation.</li>
+<li><strong>For both:</strong> no silent invention. Anything not stated is visibly "To be confirmed".</li>
+</ul>
+<h3>The differentiator in one sentence</h3>
+<p>Most tools produce a <em>flat list of labels</em>; BriefReady produces a <em>traceable structure</em>: each item carries its source quote, its reason, its links to related and conflicting items, and the decision it still blocks.</p>
+<hr />
+<h2>5. End-to-End Product Workflow</h2>
+<pre><code>client message
+   |
+[normalise + segment]   offsets kept against the original text
+   |
+[extract]               deliverables, counts, dates, responsibilities, budget
+   |
+[verify]                quote must match the original at its offsets, else demote
+   |
+[classify]              confirmed | unclear | missing  + why-receipt
+   |
+[graph]                 depends-on / conflicts-with edges
+   |
+[questions]             priority = number of items unblocked
+   |
+[editable brief + checklist + spec check + export]
+</code></pre>
+<ol>
+<li><strong>Paste</strong> the project request into one textarea.</li>
+<li><strong>Parse</strong> into sentence spans and candidate requirement statements.</li>
+<li><strong>Classify</strong> each candidate as <strong>Confirmed</strong>, <strong>Unclear</strong>, or <strong>Missing</strong>, attaching the exact source span.</li>
+<li><strong>Verify</strong>: a confirmed item must be backed by a verbatim quote of the required form (e.g. a number for a page count). If the quote does not verify, the item is demoted to Unclear.</li>
+<li><strong>Flag</strong> vague terms and <strong>detect contradictions</strong> between positive and negative statements ("has a blog" vs "no blog").</li>
+<li><strong>Build the requirement graph</strong>: scope → deliverables → constraints → open decisions, with edges for <em>depends on</em>, <em>conflicts with</em>, <em>answers</em>.</li>
+<li><strong>Generate the brief</strong>: editable fields; only confirmed details are filled; everything else says <em>To be confirmed</em>.</li>
+<li><strong>Generate the question pack</strong>, prioritised by how many unresolved items each question unblocks.</li>
+<li><strong>Edit, copy, export.</strong> The user can edit any field, accept an assumption explicitly (which re-labels it), and copy the brief or the questions.</li>
+</ol>
+<h3>What a judge sees for the demo request</h3>
+<p>For the §1 request - <em>"Build a modern website quickly. We need a landing page and maybe a blog. Content will be ready soon. Budget is flexible."</em> - the current engine returns <strong>10 items at 30% brief coverage</strong>: 3 confirmed (website, landing page, and that content will be ready - availability, not ownership; each with its verbatim quote), 4 unclear (blog "maybe", budget "flexible", page list, look-and-feel "modern"), 3 missing decisions (deadline, tech, acceptance), and <strong>8 prioritised questions</strong>. One of them: <em>You said "…Budget is flexible". What does "flexible" mean here - Give a budget range or the ceiling?</em> The low coverage is the point: the tool shows how much of this request is actually settled, instead of writing a confident-sounding brief.</p>
+<figure>
+<p class="req">Build a <span class="ok">modern website</span> <span class="vague">quickly</span>. We need a <span class="ok">landing page</span> and <span class="vague">maybe a blog</span>. <span class="ok">Content will be ready</span> <span class="vague">soon</span>. <span class="vague">Budget is flexible</span>.</p>
+<table class="nodes">
+<tr><td colspan="3"><b>Figure 1 - one request, both views (real engine output).</b> The client's wording is never altered; each extracted span is highlighted by status, and the same item appears as a node with its receipt.</td></tr>
+<tr><th>Status</th><th>Item</th><th>Why</th></tr>
+<tr><td class="ok">Confirmed</td><td>website</td><td class="why">named deliverable</td></tr>
+<tr><td class="ok">Confirmed</td><td>landing page</td><td class="why">named with a concrete noun</td></tr>
+<tr><td class="ok">Confirmed</td><td>content timing</td><td class="why">"Content will be ready" - the owner is not stated</td></tr>
+<tr><td class="vague">Unclear</td><td>blog</td><td class="why">"maybe" - decide in or out</td></tr>
+<tr><td class="vague">Unclear</td><td>budget</td><td class="why">"flexible" - give a range or ceiling</td></tr>
+<tr><td class="miss">Missing</td><td>deadline</td><td class="why">"soon" is not a date</td></tr>
+<tr><td class="miss">Missing</td><td>definition of done</td><td class="why">not mentioned</td></tr>
+</table>
+</figure>
+
+<figure>
+<p class="req">We need a <span class="ok">blog</span>. Actually <span class="conflict">no blog</span> for now.</p>
+<table class="nodes">
+<tr><td colspan="3"><b>Figure 2 - a contradiction becomes a question.</b> Both statements are kept, linked, and demoted to Unclear - never silently resolved.</td></tr>
+<tr><th>Status</th><th>Item</th><th>Why</th></tr>
+<tr><td class="vague">Unclear</td><td>blog</td><td class="why">conflicts with "no blog"</td></tr>
+<tr><td class="vague">Unclear</td><td>no blog</td><td class="why">conflicts with "blog"</td></tr>
+<tr><td class="conflict">Question</td><td>blog in or out?</td><td class="why">You said "blog", but also "no blog". Which one is correct?</td></tr>
+</table>
+</figure>
+
+<h3>The 60-second demo</h3>
+<ol>
+<li><strong>0-10 s</strong> - click the <em>Bakery website</em> sample (or paste the §1 request).</li>
+<li><strong>10-25 s</strong> - the tree appears: a deliverable, features, an Unclear item, and a why-receipt on every node ("named, but the request does not say what it must contain").</li>
+<li><strong>25-40 s</strong> - the question pack: each question shows what it unblocks, why it matters, and 2-4 client-ready answers.</li>
+<li><strong>40-50 s</strong> - accept one assumption: it turns Confirmed and the decision ledger records it as <em>assumption, not from client text</em>.</li>
+<li><strong>50-60 s</strong> - copy the brief or the questions, or download the Markdown draft. The machine-verifiable lock file is a later step.</li>
+</ol>
+<hr />
+<h2>6. Planned Features</h2>
+<h3>Core (must ship)</h3>
+<ol>
+<li><strong>Paste-and-review</strong> with the original request displayed beside the analysis.</li>
+<li><strong>Three-state labelling</strong> (Confirmed / Unclear / Missing) with a verbatim quote for every Confirmed and Unclear item.</li>
+<li><strong>Vague-term detector</strong> with a suggested tighter replacement (e.g. "modern" → name the style or a reference site; "ASAP" → a calendar date).</li>
+<li><strong>Missing-decision detector</strong> (deadline, content owner, acceptance criteria, page list, budget meaning).</li>
+<li><strong>Editable brief</strong> with <em>To be confirmed</em> placeholders.</li>
+<li><strong>Prioritised client question list</strong>, copyable.</li>
+</ol>
+<h3>Differentiators (the three improvements we name)</h3>
+<ol>
+<li><strong>Requirement graph</strong> (tree + dependency + conflict edges), not just cards. Rare in the corpus (~8-10 of 495, about 2%); absent from the top-starred repos; closest peers noted in §3.</li>
+<li><strong>Why-receipts</strong>: every Unclear or Missing label carries a short reason and the span that triggered it, plus a decision ledger so assumptions are tracked, never silent. Rare (~28 of 495, ~6%).</li>
+<li><strong>Contradiction-aware question pack</strong>: questions are generated from graph edges ("You said the blog is required and also out of scope — which is it?"), ordered by how many items they unblock.</li>
+</ol>
+<p><strong>Strictness layer (planned):</strong> validates the brief against a typed project spec whose required-field model mirrors the individual-requirement quality characteristics of ISO/IEC/IEEE 29148 (necessary, unambiguous, complete, consistent, verifiable, traceable) (which decisions a website, e-commerce, web app or branding brief must settle); every required field must trace to a verified quote, an accepted assumption or a user edit before a machine-verifiable lock file can be exported. Nothing is silently defaulted, and the draft brief and copy flow always work.</p>
+<h3>Explicitly out of scope</h3>
+<ul>
+<li>Accounts, databases, payments, integrations (none required).</li>
+<li>Multi-document uploads.</li>
+<li>Client portal with logins (a no-login link is a possible later step, not Round 1).</li>
+</ul>
+<p><strong>Known limitations:</strong> the lexicon is English-only; unseen phrasings degrade to Missing/Unclear, never to an invented requirement.</p>
+<hr />
+<h2>7. Technology Stack</h2>
+<ul>
+<li><strong>Frontend:</strong> React + TypeScript + Vite. A single-page app; no backend is needed for the core workflow.</li>
+<li><strong>Styling:</strong> Tailwind CSS; accessible contrast, keyboard navigable.</li>
+<li><strong>Analysis engine:</strong> a deterministic TypeScript rules module (sentence segmentation, pattern lexicon, quote verification, contradiction rules, graph builder). No network call required.</li>
+<li><strong>No LLM dependency:</strong> the complete brief is produced with the network off; no model calls in the required or shipped path.</li>
+<li><strong>Testing:</strong> Vitest tests for the engine (fixtures of real requests). Browser E2E is a later step.</li>
+<li><strong>Deployment:</strong> static build on GitHub Pages (Vercel/Netlify as fallback) with a public repository.</li>
+</ul>
+<h3>Integrations</h3>
+<p>None. No accounts, no database, no third-party APIs, no model calls; the core analysis runs in the browser with no network call.</p>
+<p>See <code>ENGINE_SPEC.md</code> (typed Brief contract + 6 invariants) and <code>TREE_VIEW_SPEC.md</code> (UX) for the detailed technical design.</p>
+<h3>Architecture at a glance</h3>
+<pre><code>lexicon.json + specs/*.json        data only (no rules hardcoded in the engine)
+        |
+src/engine/  (pure TypeScript: no DOM, no network, deterministic)
+  normalize -&gt; segment -&gt; extract -&gt; verify -&gt; classify -&gt; graph -&gt; questions -&gt; coverage
+  spec.ts: brief contract validator (derive instance, validate, lock digest)
+        |
+src/ui/  React + TypeScript + Vite  (tree, list, editable brief, question pack)
+        |
+Vitest suite: fixtures, invariants, determinism, edge cases, spec
+</code></pre>
+<p>The engine is a pure function (<code>analyze(request) -&gt; Brief</code>): the same input always produces byte-identical output, which is why the quote offsets and the brief can be tested without a browser.</p>
+<h3>Data sources</h3>
+<ul>
+<li>No external datasets. The rule lexicon and decision checklists are authored by the team and shipped as versioned JSON.</li>
+<li>The only input is the text the user pastes; nothing leaves the browser in the core flow.</li>
+</ul>
+<hr />
+<h2>8. Responsible Design</h2>
+<ul>
+<li><strong>Privacy:</strong> the core analysis runs entirely in the browser; pasted text is not sent to any server and is kept only in local storage, with a visible "clear" control.</li>
+<li><strong>No silent invention:</strong> a UI invariant, enforced in the engine, that an item without a verified quote can never render as Confirmed.</li>
+<li><strong>Human oversight:</strong> the tool drafts; the user edits and approves. Every generated question and field is editable, and accepted assumptions are explicitly recorded in the decision ledger.</li>
+<li><strong>Security:</strong> no accounts, no secrets in the client, no third-party scripts in the core path; dependency licences audited.</li>
+<li><strong>Accessibility:</strong> semantic HTML, contrast checked, full keyboard operation, labelled status chips (colour is never the only signal).</li>
+<li><strong>Honesty in output:</strong> the brief states it is a draft and that unresolved fields are open decisions.</li>
+</ul>
+<hr />
+<h2>9. Development Plan and Roles</h2>
+<table>
+<thead>
+<tr>
+<th>Round</th>
+<th>Planned work</th>
+<th>Intended outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Plan</td>
+<td>Define the problem, users, evidence, workflow, architecture, scope, and responsibilities.</td>
+<td>A feasible, reviewable plan with a clear problem/solution fit.</td>
+</tr>
+<tr>
+<td>2 — Build</td>
+<td>Implement the deterministic engine, quote verification, requirement graph, editable brief, question pack, and core export flow.</td>
+<td>A working end-to-end product that turns one pasted request into a traceable draft brief.</td>
+</tr>
+<tr>
+<td>3 — Finish</td>
+<td>Improve extraction coverage, handle edge cases, refine accessibility and usability, and document testing, limitations, and roadmap.</td>
+<td>A more reliable, usable product with the three named improvements completed and demonstrated.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Build sequence:</strong> engine and fixtures → core UI → graph and question pack → export → testing and hardening. The exact scope will be adjusted to the time and feedback available in each round.</p>
+<p><strong>Cut order if time runs short:</strong> core workflow → tree, receipts, ledger, questions → spec tab and lock export → stretch (source panel, self-audit). <strong>Rollback:</strong> each risky change is one commit; revert it if it is still red after 45 minutes.</p>
+<p><strong>Roles:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Role</th>
+<th>Owns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dhanush Sai Reddy D</td>
+<td>Team lead — research, design + build</td>
+<td>Round 1 contribution: ROUND1_PLAN, ENGINE_SPEC, corpus scan, evidence. Planned ownership for later rounds (proposed, not yet built): engine, UI, deployment.</td>
+</tr>
+<tr>
+<td>AI assistant (disclosed)</td>
+<td>Research aid + pair programmer</td>
+<td>drafting, analysis, code assistance (rule 7)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Participant names and contributions are confirmed as truthful by the team (rules 14, 17).</p>
+</blockquote>
+<h3>Disclosures</h3>
+<ul>
+<li><strong>Templates/boilerplate:</strong> Vite + React starter (disclosed under rule 6).</li>
+<li><strong>AI assistance:</strong> used for research summarisation, drafting and code assistance (disclosed under rule 7).</li>
+</ul>
+<hr />
+<h2>10. Expected Impact</h2>
+<ul>
+<li><strong>Time:</strong> a first-pass brief in under a minute instead of a 30-minute scoping call (expected, not yet measured).</li>
+<li><strong>Quality:</strong> fewer mid-project scope changes because open decisions are named on day one.</li>
+<li><strong>Trust:</strong> the client sees their own words quoted back, which lowers the cost of the clarification round.</li>
+</ul>
+<hr />
+<h2>Proposed work across the three rounds and beyond</h2>
+<p><em>Everything below is proposed future work, not a claim about what exists today.</em></p>
+<h3>Round 1 - the plan (this submission)</h3>
+<p>Define the problem, the users, the evidence, the proposed solution, the workflow, the feature set, the stack and the responsible-design considerations.</p>
+<h3>Round 2 - proposed: the build</h3>
+<ul>
+<li>Paste-and-review with the original wording shown beside the analysis and span highlighting.</li>
+<li>Requirement tree with depends-on and conflicts-with edges, why-receipts and the decision ledger.</li>
+<li>Contradiction-aware question pack with suggested answers.</li>
+<li>Editable brief, deliverables checklist, copy and Markdown export.</li>
+<li>Brief spec validator, with a lock export enabled only when nothing required is undefined.</li>
+<li>Static deployment and a public repository.</li>
+</ul>
+<h3>Round 3 - proposed: the finish</h3>
+<ul>
+<li>Usability and accessibility pass, including a keyboard-only run.</li>
+<li>User testing with 3-5 freelancers, with documented results.</li>
+<li>Reliability work: edge cases, long input, and non-English text that degrades to Missing/Unclear rather than inventing.</li>
+<li>Documentation, known limitations and the final report.</li>
+</ul>
+<h3>After the event - where it could go</h3>
+<ul>
+<li><strong>Client reply loop:</strong> paste the client's answers and watch the brief update, with no login.</li>
+<li><strong>Self-audit:</strong> challenge any label and see whether it survives without its supporting quote.</li>
+<li><strong>No-login question link</strong> for the client (would need a small backend; any server-backed sharing would be opt-in, with the user choosing what text to share).</li>
+<li><strong>Multi-language lexicon</strong> and PDF/email ingestion.</li>
+<li><strong>Saved projects and team workspaces</strong> for small studios.</li>
+<li><strong>Optional integrations</strong> (Notion, Slack) only if users ask for them.</li>
+</ul>
+<p>Each item is an option, not a commitment; the deterministic core stays the default.</p>
+<p style="page-break-before: always;"></p>
+<h2>Judging Map</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion (25/25/20/15/15)</th>
+<th>Where answered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Understanding of the problem (25)</td>
+<td>§1–2, source request demo</td>
+</tr>
+<tr>
+<td>Proposed solution (25)</td>
+<td>§4–6</td>
+</tr>
+<tr>
+<td>Technical plan (20)</td>
+<td>§7, engine architecture</td>
+</tr>
+<tr>
+<td>Originality (15)</td>
+<td>§3 gap table + §6 three named improvements</td>
+</tr>
+<tr>
+<td>Feasibility and scope (15)</td>
+<td>§6 in/out of scope + §9 phases</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Round 1 Submission Checklist (Problem Statement)</h2>
+<table>
+<thead>
+<tr>
+<th>Round 1 required item</th>
+<th>Where answered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problem definition and evidence showing the problem is real</td>
+<td>§1, §3, References</td>
+</tr>
+<tr>
+<td>Target users, their needs and the organisational setting</td>
+<td>§2</td>
+</tr>
+<tr>
+<td>Research, interviews, observations, surveys or other supporting evidence</td>
+<td>§3 (<code>RESEARCH_EVIDENCE.md</code>): secondary surveys + 495-README corpus scan; no primary interviews in the planning phase — structured user testing is scheduled in the build phase</td>
+</tr>
+<tr>
+<td>Proposed solution, value proposition and end-to-end product workflow</td>
+<td>§4–§5</td>
+</tr>
+<tr>
+<td>Planned features, technology stack, integrations and data sources</td>
+<td>§6–§7</td>
+</tr>
+<tr>
+<td>Responsible-design considerations (privacy, security, human oversight)</td>
+<td>§8</td>
+</tr>
+<tr>
+<td>Development plan, role allocation and expected impact</td>
+<td>§9–§10</td>
+</tr>
+</tbody>
+</table>
+<p style="page-break-before: always;"></p>
+<h2>References</h2>
+<ol>
+<li>freelancermap, <em>Freelancer-Kompass 2026</em>, wave 1 (17 Nov – 3 Dec 2025, n &gt; 1,300 freelancers): primary press release PDF, 9 Dec 2025: https://www.freelancermap.ch/media/press_release/2025-12-09-PM-Kompass-Zusammenarbeit-Branchen.pdf · reported by Onpulson, 9 Dec 2025: https://onpulson.de/85011/freelancer-kompass-2026-projektunsicherheit-erreicht-neuen-hoechststand/ · independently restated by heise online: https://www.heise.de/news/Freelancer-Kompass-IT-Branche-mit-23-Prozent-Auftragsrueckgang-11108309.html (all accessed and verified 17 Dec 2026)</li>
+<li>GoodFirms, <em>Custom Software Development Cost Survey 2026</em> (Sep–Oct 2025, 100+ firms): https://goodfirms.co/resources/custom-software-development-cost-survey (accessed and verified 17 Dec 2026)</li>
+<li>BCG 2024 survey (1,000+ C-suite executives, 59 countries), cited in Hercules.app, <em>24 software project failure statistics for 2026</em> (4 Nov 2026, updated 2 Dec 2026): https://hercules.app/software-project-failure-ai-development-statistics (accessed and verified 17 Dec 2026)</li>
+<li>ISO/IEC/IEEE 29148:2018, <em>Systems and software engineering - Life cycle processes - Requirements engineering</em> (Edition 2, 2018; reviewed and confirmed 2024): https://www.iso.org/standard/72089.html (accessed 17 Dec 2026)</li>
+<li>Public BriefReady corpus, 17 Dec 2026: 495 READMEs scanned, 12 deployed competitor apps reviewed live (see <code>analysis/</code>).</li>
+<li>r/webdev, <em>Freelancers! How do you prepare to develop a project for a client?</em> (discussion thread, accessed 17 Dec 2026): https://www.reddit.com/r/webdev/comments/1tddpb3/</li>
+<li>r/ProductManagement, <em>How a "simple website" request almost turned into 40% extra work (and what fixed it)</em> (post, accessed 17 Dec 2026): https://www.reddit.com/r/ProductManagement/comments/1spus3p/</li>
+<li>AdvizeU, <em>Freelance Client Onboarding: How to Turn a New Client Into a Smooth Project</em> (agency case report, accessed 17 Dec 2026): https://advizeu.com/career/freelance-client-onboarding-how-to-turn-a-new-client-into-a-smooth-project</li>
+</ol></body></html>

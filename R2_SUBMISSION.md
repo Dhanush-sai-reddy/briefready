@@ -42,7 +42,7 @@ From our scan of the BriefReady corpus (821 repos at the 20 Dec re-check; 495 RE
 
 | Improvement | Corpus rarity | Where it lives in the build |
 |---|---|---|
-| 1. Requirement tree with depends-on / conflicts-with edges (not a flat card list) | ~8–10 of 495 (~2%) | `src/engine/graph.ts`, `src/ui/components/BriefTree.tsx` |
+| 1. Requirement tree with depends-on / conflicts-with edges (not a flat card list) | ~4–6 of 495 (≤1.5%) show a user-visible tree/graph; ~14 use "decision graph/map" phrasing | `src/engine/graph.ts`, `src/ui/components/BriefTree.tsx` |
 | 2. Why-receipts + decision ledger (every label has a reason; assumptions are recorded) | ~28 of 495 (~6%) carry a per-item quote; a durable per-item accepted-decision ledger appears in ~17 mentions (3 decision, 1 assumption) — the combination is the gap | reason field on every item; accept-assumption flow + ledger count in trust strip; Honesty Loop ledger |
 | 3. Contradiction-aware question pack (questions generated from conflict edges, ordered by items unblocked) | detection exists in ~129 of 495, but rarely drives questions | `src/engine/contradictions.ts`, `src/engine/questions.ts` |
 

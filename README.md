@@ -6,7 +6,7 @@ Live demo: https://dhanush-sai-reddy.github.io/briefready/
 
 ## Why this is different (from a scan of 797 BriefReady repos, 495 READMEs read)
 
-The field is saturated on paste -> cards -> questions -> export. Almost nobody leads with structure or proof: a requirement tree/graph appears in ~8-10 of 495 READMEs (~2%; closest peers: swiftcoder0 ScopeMap, Optimus-9 decision graph, amancollagejourney flowchart), and none of the reviewed peers combine tree + exact-offset receipts + assumption ledger offline. This build competes there:
+The field is saturated on paste -> cards -> questions -> export. Almost nobody leads with structure or proof: a user-visible requirement tree/graph appears in only ~4-6 of 495 READMEs (≤1.5%; closest peers: swiftcoder0 ScopeMap, Optimus-9 decision graph, amancollagejourney flowchart), and none of the reviewed peers combine tree + exact-offset receipts + assumption ledger offline. This build competes there:
 
 1. **Requirement graph/tree** with `depends on` and `conflicts with` edges - the primary view.
 2. **Why-receipts + decision ledger** - every label carries its reason; accepting an assumption is an explicit, recorded decision.
