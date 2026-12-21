@@ -1,7 +1,7 @@
 # BriefReady — Submission Report
 
 > Team: CodeUnited · Event: CodeUnited India National Hackathon (HackWithPune, Unstop)
-> Repo: https://github.com/Dhanush-sai-reddy/briefready (public) · Live demo: deploy pending (CI fix held; see §10)
+> Repo: https://github.com/Dhanush-sai-reddy/briefready (public) · Live demo: https://dhanush-sai-reddy.github.io/briefready/
 > Date: 20 December 2026 (Round 2 build window, 19-22 Dec)
 
 ---
@@ -38,7 +38,7 @@ Everything runs in the browser with **no network call** — a privacy choice: cl
 
 ## 4. The three named improvements
 
-From our scan of 575+ BriefReady repos (495 READMEs read in full):
+From our scan of the BriefReady corpus (821 repos at the 20 Dec re-check; 495 READMEs read in full at Round 1):
 
 | Improvement | Corpus rarity | Where it lives in the build |
 |---|---|---|
@@ -68,7 +68,7 @@ We deliberately do **not** claim contradiction detection or offline operation as
 
 **Why deterministic and offline instead of an LLM call:** (1) privacy — client messages never leave the machine; (2) no API key to provision or leak; (3) verifiability — every label is checkable against the source text, and an LLM that paraphrases breaks the exact-offset quote invariant; (4) no invented facts — the failure mode of an LLM brief is exactly the problem we're solving.
 
-**Testing:** Vitest, **97 committed tests** across fixtures (20 real-request cases incl. 6 stress regressions), invariants (quote verification, demotion, symmetry), edge cases (empty, greeting, 10k-char lorem, date/count collisions), determinism (same input ⇒ identical JSON), the golden-set harness (15 labelled cases; summary table printed in CI), and the Honesty Loop (18 tests: reply provenance, byte-verified invariant 1b, mask-all challenge, ledger replay, computed self-audit). `npm test` green; `npm run build` (typecheck + production build) clean at commit e1fc1c4 (20 Dec, in-window).
+**Testing:** Vitest, **97 committed tests** across fixtures (20 real-request cases incl. 6 stress regressions), invariants (quote verification, demotion, symmetry), edge cases (empty, greeting, 10k-char lorem, date/count collisions), determinism (same input ⇒ identical JSON), the golden-set harness (15 labelled cases; summary table printed in CI), and the Honesty Loop (16 tests: 10 engine + 6 UI; reply provenance, byte-verified invariant 1b, mask-all challenge, ledger replay, computed self-audit). `npm test` green; `npm run build` (typecheck + production build) clean at commit e1fc1c4 (20 Dec, in-window).
 
 **Strictness layer (committed):** the spec validator (`specs/*.json` per project type + `src/engine/spec.ts` + SPEC tab) checks a completed brief for undefined required fields before locking it; the machine-verifiable lock exports only when valid. Shipped in the disclosed pre-window prototype and wired in-window; the core workflow never depends on it.
 
@@ -120,6 +120,6 @@ Friction noted: (1) the self-audit headline sits close to the trust strip and is
 
 - Lexicon is English-only and a first pass; unseen phrasings can be missed (they degrade to Missing, never to invented facts).
 - Conflict edges render as paired node-reference badges, not drawn curves between nodes.
-- Live deploy pending: the public repo exists but the Pages workflow failed CI on a `process`-type issue in `vite.config.ts` (one-line fix: add `@types/node` or use `import.meta.env`); held per team decision — fix + push when cleared.
+- ~~Live deploy pending~~ — resolved 21 Dec: `@types/node` added (CI green) and the `github-pages` environment branch policy fixed; live at https://dhanush-sai-reddy.github.io/briefready/.
 - No human user-testers yet; §8 is an internal review, not participant research.
 - Honesty Loop demo path: reaching SPEC VALID after replies also needs 4 assumption accepts in the SPEC tab (scripted in the demo notes).
