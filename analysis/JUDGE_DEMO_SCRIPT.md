@@ -1,4 +1,4 @@
-# Judge demo script — 60 seconds, verified against the real UI (updated 21 Dec for the deployed build, 97 tests)
+# Judge demo script — 60 seconds, verified against the real UI (updated 21 Dec for the deployed build, 103 tests)
 
 Every beat below was verified in this session (bakery sample run through the
 running app + code read of TreeNode.tsx / QuestionPack.tsx / App.tsx). No
@@ -56,7 +56,7 @@ Edit one brief field inline. Click "Copy brief" / "Copy questions" / "Download
 **1:00 — Close.**
 "The three things we named: the tree with conflict/depends edges, why-receipts
 plus the ledger, and contradiction-aware prioritised questions — all offline,
-all deterministic, 97 tests green. Stretch beat if time: run the self-audit —
+all deterministic, 103 tests green. Stretch beat if time: run the self-audit —
 it re-runs every request-backed label without its quote and reports what
 collapses."
 
@@ -71,7 +71,7 @@ collapses."
 
 ## Do NOT claim in the demo (verified absent)
 
-- No browser E2E suite (97 vitest cases only).
+- No browser E2E suite (103 vitest cases only).
 - Conflict edges are paired node badges, not drawn curves.
 - No human user-testing results yet (internal structured review only — say so).
 - (Now shipped, demoable: SPEC tab with lock export, source panel with

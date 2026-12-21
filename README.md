@@ -4,6 +4,18 @@ Not a card list. A requirement tree where every line quotes your client.
 
 Live demo: https://dhanush-sai-reddy.github.io/briefready/
 
+## Judge quick-start (60 seconds, no walkthrough needed)
+
+1. Open the live link — the app loads offline-capable, no login, no network call.
+2. Click the **"Bakery website (real client request)"** sample chip.
+3. Expect: a requirement tree with Confirmed / Unclear / Missing labels; every confirmed line carries the client's verbatim quote with character offsets and a why-receipt; the trust strip reads "12 items · 6 quotes verified at exact offsets · 0 rejected".
+4. Hover a question card — the tree nodes it unblocks highlight; questions are ordered by impact (the top one unblocks 4 items).
+5. Click **"Accept as confirmed"** on an unclear node — the assumption is logged in the decision ledger, never silent.
+6. Click **Run self-audit** — it re-runs every request-backed label without its quote and reports what collapses (the honesty check, computed live).
+7. Export with **Copy brief** / **Download .md** — the client never logs in; they receive text.
+
+Offline fallback: `npm ci && npm run build && npm run preview` — everything above works with the network unplugged (that is the privacy story, not a limitation).
+
 ## Why this is different (from a scan of 797 BriefReady repos, 495 READMEs read)
 
 The field is saturated on paste -> cards -> questions -> export. Almost nobody leads with structure or proof: a user-visible requirement tree/graph appears in only ~4-6 of 495 READMEs (≤1.5%; closest peers: swiftcoder0 ScopeMap, Optimus-9 decision graph, amancollagejourney flowchart), and none of the reviewed peers combine tree + exact-offset receipts + assumption ledger offline. This build competes there:

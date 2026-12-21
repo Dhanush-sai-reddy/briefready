@@ -2,7 +2,9 @@
 
 > Team: CodeUnited · Event: CodeUnited India National Hackathon (HackWithPune, Unstop)
 > Repo: https://github.com/Dhanush-sai-reddy/briefready (public) · Live demo: https://dhanush-sai-reddy.github.io/briefready/
-> Date: 20 December 2026 (Round 2 build window, 19-22 Dec)
+> Date: 20 December 2026 (Round 2 build window, 19-22 Dec) · updated 21 December
+
+**Where each R2 rubric item is verified:** core workflow runs end-to-end unsteered (30) → live demo above + §3 + the README "Judge quick-start" · technical depth & reliability (25) → §5 + 103 committed tests + green CI on the public repo · progress against the R1 plan, pivots explained (20) → §11 + `analysis/R2_BUILD_PLAN.md` · the three named improvements are substantial (15) → §4 incl. R3 delivery definitions · usability/comprehensibility (10) → §8 internal review + README quick-start.
 
 ---
 
@@ -50,6 +52,12 @@ Re-verified against the live corpus on 20 Dec (821 repos; README keyword scan of
 
 We deliberately do **not** claim contradiction detection or offline operation as originality — the corpus scan showed both are common. Our originality budget goes to structure and accountability.
 
+**R3 delivery definitions (rule 21: R3 is measured against exactly these words):**
+
+1. **Requirement tree with edges** — R2 ships the grouped tree with `depends on` / `conflicts with` as paired node-reference badges. R3: draw the conflict/dependency edges as visible connectors between nodes, and add keyboard navigation of the tree.
+2. **Why-receipts + decision ledger** — R2 ships a reason + triggering span on every Unclear/Missing label and a recorded accept-assumption ledger. R3: make the ledger exportable with the brief (a "Decisions" section in the .md export) and surface it in the spec lock.
+3. **Contradiction-aware question pack** — R2 ships questions generated from conflict edges, prioritised by items unblocked, with suggested answers. R3: extend conflict detection beyond polarity to value conflicts (counts, dates, amounts — the count-correction path landed 21 Dec is the first step) and let an answered conflict re-rank the pack live.
+
 ## 5. Product architecture and main technical decisions
 
 **Deterministic pure-TypeScript engine** (`src/engine/`, no DOM, no network):
@@ -68,7 +76,7 @@ We deliberately do **not** claim contradiction detection or offline operation as
 
 **Why deterministic and offline instead of an LLM call:** (1) privacy — client messages never leave the machine; (2) no API key to provision or leak; (3) verifiability — every label is checkable against the source text, and an LLM that paraphrases breaks the exact-offset quote invariant; (4) no invented facts — the failure mode of an LLM brief is exactly the problem we're solving.
 
-**Testing:** Vitest, **97 committed tests** across fixtures (20 real-request cases incl. 6 stress regressions), invariants (quote verification, demotion, symmetry), edge cases (empty, greeting, 10k-char lorem, date/count collisions), determinism (same input ⇒ identical JSON), the golden-set harness (15 labelled cases; summary table printed in CI), and the Honesty Loop (16 tests: 10 engine + 6 UI; reply provenance, byte-verified invariant 1b, mask-all challenge, ledger replay, computed self-audit). `npm test` green; `npm run build` (typecheck + production build) clean at commit e1fc1c4 (20 Dec, in-window).
+**Testing:** Vitest, **103 committed tests** across fixtures (22 real-request cases incl. 6 stress regressions + a count-correction regression), invariants (quote verification, demotion, symmetry), edge cases (empty, greeting, 10k-char lorem, date/count collisions, count self-corrections "5 pages. Actually 3 pages."), determinism (same input ⇒ identical JSON), the golden-set harness (15 labelled cases; summary table printed in CI: recall 100%, labels 97%, quotes 100%), and the Honesty Loop (16 tests: 10 engine + 6 UI; reply provenance, byte-verified invariant 1b, mask-all challenge, ledger replay, computed self-audit). `npm test` green; `npm run build` (typecheck + production build) clean at commit fde9889 (21 Dec, in-window); CI green on the public repo.
 
 **Strictness layer (committed):** the spec validator (`specs/*.json` per project type + `src/engine/spec.ts` + SPEC tab) checks a completed brief for undefined required fields before locking it; the machine-verifiable lock exports only when valid. Shipped in the disclosed pre-window prototype and wired in-window; the core workflow never depends on it.
 
@@ -120,6 +128,16 @@ Friction noted: (1) the self-audit headline sits close to the trust strip and is
 
 - Lexicon is English-only and a first pass; unseen phrasings can be missed (they degrade to Missing, never to invented facts).
 - Conflict edges render as paired node-reference badges, not drawn curves between nodes.
-- ~~Live deploy pending~~ — resolved 21 Dec: `@types/node` added (CI green) and the `github-pages` environment branch policy fixed; live at https://dhanush-sai-reddy.github.io/briefready/.
-- No human user-testers yet; §8 is an internal review, not participant research.
+- Live deploy: resolved 21 Dec — `@types/node` added (the CI failure was a missing type dependency, not a product bug) and the `github-pages` environment branch policy corrected; live at https://dhanush-sai-reddy.github.io/briefready/ with CI green.
+- No human user-testers yet; §8 is an internal review, not participant research. The kit (`USER_TESTING_KIT.md`) is ready to run the moment testers are available.
 - Honesty Loop demo path: reaching SPEC VALID after replies also needs 4 assumption accepts in the SPEC tab (scripted in the demo notes).
+- Value conflicts beyond counts (e.g. two different dates) are not yet detected as conflicts; the count-correction path (§11) is the first step, with the rest scoped into R3.
+
+## 11. Changes from the original proposal (R1 → R2, with reasons)
+
+The R1 plan (`ROUND1_PLAN.md`, `analysis/R2_BUILD_PLAN.md`) named three improvements; all three shipped and remain the spine. Everything else below is a disclosed deviation:
+
+1. **Added in-window (all committed during the build window, none pre-dated):** source panel with highlighted quote spans · deliverables checklist + a visibly separate "To be confirmed" block · inline vague-term suggested replacements · the SPEC validator tab (the strictness layer of improvement #2 — a completed brief is checked against a per-project-type schema before locking) · the **Honesty Loop** (gated addition accepted 17 Dec in the build plan: answer chips with byte-verified reply provenance, challenge/restore preview, computed self-audit) · count self-corrections ("5 pages. Actually 3 pages." — found by adversarial probing on 21 Dec, demotes the stale value instead of dropping the correction).
+2. **Deferred, with reason:** PII masking (the plan's scope order put it last; every earlier item had to be green first) · version/scope diff and a shareable client link (both need a backend — out of scope per the R1 proposal's own constraints) · drawn conflict-edge curves (R3, per §4).
+3. **Evidence posture tightened, not loosened:** the corpus scan grew 797 → 821 repos; the rarity wording was corrected down to the measured numbers after a manual rescan of all 495 READMEs (user-visible tree ≤1.5%, per-item receipts ~6%, ledgers ~4.5%, tree ∩ receipts ∩ ledger = 0). The R1 document's "~8–10 of 495" tree figure was an overcount; §4 now prints the measured ≤1.5% with the closest peers named.
+4. **No headline substitution:** nothing replaced a named improvement; the spec validator and Honesty Loop are strictness/accountability layers on top of #2, as the build plan always intended.
