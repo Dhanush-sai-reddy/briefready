@@ -259,6 +259,16 @@
       }
     },
     {
+      "id": "s7-count-correction",
+      "request": "We need 5 pages. Actually 3 pages.",
+      "expect": {
+        "items": [
+          { "id": "feature.pages", "label": "confirmed" },
+          { "id": "feature.pages-superseded", "label": "unclear" }
+        ]
+      }
+    },
+    {
       "id": "f7-determinism",
       "request": "Build a modern website quickly.",
       "expect": {

@@ -84,3 +84,45 @@ describe("edge cases (EDGE_CASES.md r11, r13-r19)", () => {
     expect(b.stats.multipleMatchDemotions).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe("count corrections (21 Dec adversarial probe)", () => {
+  it("r20 'Actually' supersedes the earlier count; the stale value stays visible as unclear", () => {
+    const req = "We need 5 pages. Actually 3 pages.";
+    const b = analyze(req);
+    const current = b.items.find((i) => i.id === "feature.pages");
+    const stale = b.items.find((i) => i.id === "feature.pages-superseded");
+    expect(current?.label).toBe("confirmed");
+    expect(current?.title).toBe("3 pages");
+    expect(stale?.label).toBe("unclear");
+    expect(stale?.reason).toContain("Superseded");
+    expect(stale?.detail).toContain("superseded by a later correction");
+    // the core invariant still holds: every quote verifies byte-for-byte
+    for (const i of b.items) {
+      if (i.quote) expect(req.slice(i.quote.start, i.quote.end)).toBe(i.quote.text);
+    }
+  });
+
+  it("r21 'Instead' and 'No,' also supersede", () => {
+    const a = analyze("Landing page with 3 sections. Instead, 4 sections.");
+    expect(a.items.find((i) => i.id === "feature.sections")?.label).toBe("confirmed");
+    expect(a.items.find((i) => i.id === "feature.sections-superseded")?.label).toBe("unclear");
+    const c = analyze("We need 5 pages. No, 6 pages.");
+    expect(c.items.find((i) => i.id === "feature.pages")?.title).toBe("6 pages");
+    expect(c.items.find((i) => i.id === "feature.pages-superseded")?.label).toBe("unclear");
+  });
+
+  it("r22 without a correction cue the duplicate-quote path is unchanged", () => {
+    const b = analyze("Landing page with 3 sections. Another 3 sections.");
+    expect(b.items.find((i) => i.id === "feature.sections-superseded")).toBeUndefined();
+    const sections = b.items.find((i) => i.id === "feature.sections");
+    expect(sections?.label).toBe("unclear");
+    expect(sections?.reason).toContain("appears more than once");
+  });
+
+  it("r23 a cue far from the count does not supersede (conservative gap limit)", () => {
+    const b = analyze(
+      "We need 5 pages. The client also mentioned the blog and the newsletter and the footer. Actually 3 pages.",
+    );
+    expect(b.items.find((i) => i.id === "feature.pages-superseded")).toBeUndefined();
+  });
+});

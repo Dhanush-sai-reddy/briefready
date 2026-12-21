@@ -14,9 +14,25 @@ export interface Candidate {
   evidence: string;
   negative?: boolean;
   approx?: boolean;
+  /** A later correction in the request replaced this value ("5 pages. Actually 3 pages."). */
+  superseded?: boolean;
   labelHint?: "unclear";
   meta?: Record<string, string>;
 }
+
+const CORRECTION_WORDS = "(?:actually|instead|correction|i mean|rather|scratch that|no,\\s|sorry,\\s)";
+
+/**
+ * A correction cue in the gap between two same-noun counts marks the earlier
+ * value as superseded: "5 pages. Actually 3 pages." Two shapes count:
+ *  - the cue opens the gap ("... Actually, make it 3 pages."), or
+ *  - only punctuation/whitespace follows the cue ("5-page website.
+ *    Actually 6 pages.", "... instead 4 sections.").
+ * So "Actually, we need 5 pages and 3 pages" (cue followed by real words)
+ * never fires, and "No blog needed" (no cue) is untouched.
+ */
+const CORRECTION_CUE_HEAD = new RegExp(`^\\W{0,3}${CORRECTION_WORDS}`, "i");
+const CORRECTION_CUE_TAIL = new RegExp(`${CORRECTION_WORDS}[\\s\\W]*$`, "i");
 
 const STOPWORDS = new Set([
   "a", "an", "the", "no", "not", "our", "your", "my", "this", "that", "with", "and", "or",
@@ -65,12 +81,25 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
   const seen = new Set<string>();
   const accepted: Span[] = [];
 
-  const push = (c: Candidate) => {
-    if (seen.has(c.id)) return;
-    if (accepted.some((s) => overlaps(s, c.span))) return;
+  const push = (c: Candidate): number | null => {
+    if (seen.has(c.id)) return null;
+    if (accepted.some((s) => overlaps(s, c.span))) return null;
     seen.add(c.id);
     accepted.push(c.span);
     candidates.push(c);
+    return candidates.length - 1;
+  };
+
+  /** Rename a stale candidate to a unique `-superseded` id (or -2, -3, ...). */
+  const supersede = (idx: number): void => {
+    const prev = candidates[idx];
+    const base = prev.id.replace(/-superseded(-\d+)?$/, "");
+    seen.delete(prev.id);
+    let alt = `${base}-superseded`;
+    let n = 2;
+    while (seen.has(alt)) alt = `${base}-superseded-${n++}`;
+    prev.id = alt;
+    seen.add(alt);
   };
 
   const isNegative = (span: Span): boolean => {
@@ -162,6 +191,10 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
   }
 
   // Counts attached to a known noun: "3 sections", or hyphenated "5-page".
+  // A same-noun count preceded by a correction cue supersedes the earlier one
+  // ("5 pages. Actually 3 pages."): the stale value is demoted and kept
+  // visible, never silently dropped.
+  const lastCount = new Map<string, number>();
   for (const p of LEXICON.countPatterns) {
     for (const m of matches(text, p.regex)) {
       if (dateMatches.some((d) => overlaps(d, m))) continue;
@@ -181,8 +214,21 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
         end = m.end + next[0].length;
       }
       if (!LEXICON.countNouns.includes(noun)) continue;
+      const prevIdx = lastCount.get(noun);
+      if (prevIdx !== undefined) {
+        const prev = candidates[prevIdx];
+        const gap = text.slice(prev.span.end, m.start);
+        if (
+          gap.length > 0 &&
+          gap.length <= 60 &&
+          (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap))
+        ) {
+          prev.superseded = true;
+          supersede(prevIdx);
+        }
+      }
       const digits = m.text.match(/^\d+/);
-      push({
+      const idx = push({
         id: `feature.${noun}`,
         kind: "feature",
         title: `${digits ? digits[0] : m.text} ${noun}`,
@@ -190,6 +236,7 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
         evidence: text.slice(m.start, end),
         approx: Boolean(p.approx),
       });
+      if (idx !== null) lastCount.set(noun, idx);
     }
   }
 

@@ -90,18 +90,25 @@ export function analyze(request: string): Brief {
       });
     } else if (c.kind === "feature") {
       const hedged = vague.some((t) => vagueDefOf(t)?.id === HEDGE_ID);
-      const label = c.negative || c.approx || hedged ? "unclear" : "confirmed";
+      const label = c.negative || c.approx || hedged || c.superseded ? "unclear" : "confirmed";
       items.push({
         ...base,
         label,
-        detail: label === "confirmed" ? c.title : `${c.title} - details to be confirmed`,
+        detail:
+          label === "confirmed"
+            ? c.title
+            : c.superseded
+              ? `${c.title} - superseded by a later correction`
+              : `${c.title} - details to be confirmed`,
         reason: c.negative
           ? "The request says it is not wanted."
-          : c.approx
-            ? "Only an approximate amount is stated."
-            : hedged
-              ? "The request hedges on it."
-              : "Stated explicitly.",
+          : c.superseded
+            ? "Superseded by a later correction in the request."
+            : c.approx
+              ? "Only an approximate amount is stated."
+              : hedged
+                ? "The request hedges on it."
+                : "Stated explicitly.",
       });
     } else if (c.kind === "constraint") {
       const hasAmount = /\d/.test(c.evidence);
