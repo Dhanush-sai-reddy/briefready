@@ -1,4 +1,19 @@
-# Tester invite — forward this as-is (2 minutes to send, ~10 min to run)
+# Tester invite — forward this as-is (30 seconds to send, ~10 min to run)
+
+## WhatsApp version (copy-paste)
+
+> Hi! I'm in a hackathon, built a tool called BriefReady — paste a vague client message, it shows what's confirmed/unclear/missing with the client's exact words. No login. Link: https://dhanush-sai-reddy.github.io/briefready/
+> Can you try it for 10 min? Click the "Bakery website" sample, then tell me: (1) what confused you, (2) pick one "Unclear" item — why is it unclear? (3) paste any real client msg you remember. Honest negative feedback helps most. Thanks!
+
+## Whom to ask (pick any 3 — tracker)
+
+| # | Name/type | Sent? | Done? | Sheet |
+|---|-----------|-------|-------|-------|
+| 1 | Freelance dev/designer you know | ☐ | ☐ | `testing/responses/<initials>-<date>.md` |
+| 2 | Agency/studio lead | ☐ | ☐ | |
+| 3 | Student freelancer / non-tech client | ☐ | ☐ | |
+
+No contact list exists in this repo (checked 22 Dec) — invites must come from your phone/contacts. An agent cannot invent testers; the pi session's sample sheets in `testing/samples/` show what faked evidence looks like and why it must not be used.
 
 Copy/paste message:
 
