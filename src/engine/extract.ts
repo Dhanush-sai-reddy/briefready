@@ -112,45 +112,50 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     return /\b(?:we|i)\s+(?:already\s+)?have\b/i.test(clause.text);
   };
 
-  // Dates first: counts must not read the digits of a date.
-  const dateMatches = LEXICON.datePatterns.flatMap((p) => matches(text, p.regex));
-  for (const m of dateMatches) {
-    push({
+  // Dates first: counts must not read the digits of a date. A correction cue
+  // ("Deadline 15 March. Actually 20 March.") supersedes the earlier date —
+  // same rule as counts below; without a cue the first date still wins.
+  let lastDateIdx: number | undefined;
+  const pushDate = (m: { start: number; end: number; text: string }, labelHint?: "unclear"): void => {
+    if (lastDateIdx !== undefined) {
+      const prev = candidates[lastDateIdx];
+      const gap = text.slice(prev.span.end, m.start);
+      if (
+        gap.length > 0 &&
+        gap.length <= 60 &&
+        (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap))
+      ) {
+        prev.superseded = true;
+        supersede(lastDateIdx);
+        lastDateIdx = undefined;
+      }
+    }
+    const idx = push({
       id: "date.deadline",
       kind: "date",
       title: `Deadline: ${m.text}`,
       span: { start: m.start, end: m.end },
       evidence: m.text,
+      ...(labelHint ? { labelHint } : {}),
       meta: { date: m.text },
     });
-  }
+    if (idx !== null && lastDateIdx === undefined) lastDateIdx = idx;
+  };
+
+  const dateMatches = LEXICON.datePatterns.flatMap((p) => matches(text, p.regex));
+  for (const m of dateMatches) pushDate(m);
 
   // Durations ("3 weeks") are usable deadlines; relative dates keep their year uncertainty.
   for (const p of LEXICON.durationPatterns) {
     for (const m of matches(text, p.regex)) {
       if (accepted.some((s) => overlaps(s, m))) continue;
-      push({
-        id: "date.deadline",
-        kind: "date",
-        title: `Deadline: ${m.text}`,
-        span: { start: m.start, end: m.end },
-        evidence: m.text,
-        meta: { date: m.text },
-      });
+      pushDate(m);
     }
   }
   for (const p of LEXICON.relativeDatePatterns) {
     for (const m of matches(text, p.regex)) {
       if (accepted.some((s) => overlaps(s, m))) continue;
-      push({
-        id: "date.deadline",
-        kind: "date",
-        title: `Deadline: ${m.text}`,
-        span: { start: m.start, end: m.end },
-        evidence: m.text,
-        labelHint: "unclear",
-        meta: { date: m.text },
-      });
+      pushDate(m, "unclear");
     }
   }
 
@@ -207,7 +212,8 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
         noun = `${hm[1].toLowerCase()}s`;
       } else {
         const rest = text.slice(m.end);
-        const next = rest.match(/^\s+([a-zA-Z]+)/);
+        // "a couple of pages": allow an intervening "of" before the noun.
+        const next = rest.match(/^\s+(?:of\s+)?([a-zA-Z]+)/);
         if (!next) continue;
         noun = next[1].toLowerCase();
         if (!LEXICON.countNouns.includes(noun)) continue;

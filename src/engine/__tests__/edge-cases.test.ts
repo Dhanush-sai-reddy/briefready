@@ -160,6 +160,38 @@ describe("PII masking (rival-parity, 22 Dec)", () => {
     expect(b.stats.piiMasked).toBeGreaterThanOrEqual(2);
   });
 
+  it("r28 'a couple of pages' counts the noun after 'of'", () => {
+    const b = analyze("We need a couple of pages, maybe three sections.");
+    const pages = b.items.find((i) => i.id === "feature.pages");
+    expect(pages).toBeTruthy();
+    expect(pages?.label).toBe("unclear"); // approximate count
+  });
+
+  it("r29 a corrected date supersedes the earlier one instead of vanishing", () => {
+    const req = "Website with 3 pages. Deadline is 15 March. Actually make it 20 March final.";
+    const b = analyze(req);
+    const current = b.items.find((i) => i.id === "date.deadline");
+    const stale = b.items.find((i) => i.id === "date.deadline-superseded");
+    expect(current?.label).toBe("confirmed");
+    expect(current?.title).toContain("20 March");
+    expect(stale?.label).toBe("unclear");
+    expect(stale?.reason).toContain("Superseded");
+    for (const i of b.items) {
+      if (i.quote) expect(b.request.slice(i.quote.start, i.quote.end)).toBe(i.quote.text);
+    }
+  });
+
+  it("r30 WhatsApp chat chrome is blanked: timestamps are not deadlines", () => {
+    const req =
+      "[12/12/26, 9:41 PM] Ramesh: Bhai website chahiye\n[12/12/26, 9:43 PM] Ramesh: 5 pages, shop ke liye. Budget 15 hazaar hai";
+    const b = analyze(req);
+    expect(b.request).not.toContain("9:41 PM");
+    expect(b.request).not.toContain("Ramesh:");
+    expect(b.items.find((i) => i.id === "date.deadline")).toBeUndefined();
+    expect(b.items.some((i) => i.id === "feature.pages")).toBe(true);
+    expect(b.request.length).toBe(req.length);
+  });
+
   it("r26 a clean request is untouched (no masking, no counter)", () => {
     const req = "Landing page with 3 sections, deadline 2026-01-10, budget $2,000.";
     const b = analyze(req);

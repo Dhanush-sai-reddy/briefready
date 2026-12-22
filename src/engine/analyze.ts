@@ -6,6 +6,7 @@ import { findVagueTerms } from "./vague";
 import { findConflicts } from "./contradictions";
 import { linkGraph } from "./graph";
 import { buildQuestions } from "./questions";
+import { blankChatPrefixes } from "./chatlog";
 import { computeStats } from "./coverage";
 import { maskPII } from "./pii";
 import { demoteUnverified } from "./verify";
@@ -47,9 +48,9 @@ function tightPhrase(
 
 /** Pure, deterministic: same request in, same Brief out. No DOM, no network. */
 export function analyze(request: string): Brief {
-  // Privacy first: emails/phones/UPI handles never enter the pipeline,
-  // the stored request, or any export. Same-length tokens keep offsets valid.
-  const privacy = maskPII(request);
+  // Chat chrome first (same-length blanking), then privacy: emails/phones/
+  // UPI handles never enter the pipeline, the stored request, or any export.
+  const privacy = maskPII(blankChatPrefixes(request));
   const sourceText = privacy.text;
   const normalized = normalize(sourceText);
   const { text, toOriginal } = normalized;
@@ -130,13 +131,19 @@ export function analyze(request: string): Brief {
               : "Amount stated.",
       });
     } else if (c.kind === "date") {
-      const label = c.labelHint ?? "confirmed";
+      const label = c.superseded ? "unclear" : (c.labelHint ?? "confirmed");
       items.push({
         ...base,
         label,
-        detail: label === "confirmed" ? c.title : `${c.title} - exact date to be confirmed`,
-        reason:
+        detail:
           label === "confirmed"
+            ? c.title
+            : c.superseded
+              ? `${c.title} - superseded by a later correction`
+              : `${c.title} - exact date to be confirmed`,
+        reason: c.superseded
+          ? "Superseded by a later correction in the request."
+          : label === "confirmed"
             ? "Stated in the request."
             : "Relative date with no year - the exact date is a decision.",
       });
