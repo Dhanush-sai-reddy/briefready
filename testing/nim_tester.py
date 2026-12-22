@@ -21,7 +21,7 @@ import sys
 import urllib.request
 
 BASE = "https://integrate.api.nvidia.com/v1"
-MODEL = os.environ.get("NIM_MODEL", "qwen/qwen3.5-35b-a3b")
+MODEL = os.environ.get("NIM_MODEL", "qwen/qwen4-35b-a3b")  # verified in NIM catalogue 22 Dec (/v1/models)
 
 
 def api_key() -> str:
