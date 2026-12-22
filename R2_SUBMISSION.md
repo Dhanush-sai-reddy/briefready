@@ -2,7 +2,7 @@
 
 > Team: CodeUnited · Event: CodeUnited India National Hackathon (HackWithPune, Unstop)
 > Repo: https://github.com/Dhanush-sai-reddy/briefready (public) · Live demo: https://dhanush-sai-reddy.github.io/briefready/
-> Date: 20 December 2026 (Round 2 build window, 19-22 Dec) · updated 21 December
+> Date: 20 December 2026 (Round 2 build window, 19-24 Dec per organiser schedule) · updated 22 December
 
 **Where each R2 rubric item is verified:** core workflow runs end-to-end unsteered (30) → live demo above + §3 + the README "Judge quick-start" · technical depth & reliability (25) → §5 + 103 committed tests + green CI on the public repo · progress against the R1 plan, pivots explained (20) → §11 + `analysis/R2_BUILD_PLAN.md` · the three named improvements are substantial (15) → §4 incl. R3 delivery definitions · usability/comprehensibility (10) → §8 internal review + README quick-start.
 

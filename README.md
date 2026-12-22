@@ -14,6 +14,8 @@ Live demo: https://dhanush-sai-reddy.github.io/briefready/
 6. Click **Run self-audit** — it re-runs every request-backed label without its quote and reports what collapses (the honesty check, computed live).
 7. Export with **Copy brief** / **Download .md** — the client never logs in; they receive text.
 
+![BriefReady analysing the bakery sample: requirement tree with verified quotes, why-receipts, and the source panel](docs/bakery-demo.png)
+
 Offline fallback: `npm ci && npm run build && npm run preview` — everything above works with the network unplugged (that is the privacy story, not a limitation).
 
 ## Why this is different (from a scan of 797 BriefReady repos, 495 READMEs read)
