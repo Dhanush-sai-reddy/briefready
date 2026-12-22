@@ -4,7 +4,7 @@ import type { TranscriptRow } from "../honestyUi";
 export function AnswerTranscript({ rows }: { rows: TranscriptRow[] }) {
   if (rows.length === 0) return null;
   return (
-    <div className="mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3">
+    <div className="mt-3 rounded-[3px] border border-indigo-200 bg-indigo-50 p-3">
       <h3 className="text-sm font-semibold text-indigo-900">
         Answers from the client ({rows.length})
       </h3>

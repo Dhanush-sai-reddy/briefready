@@ -7,9 +7,9 @@ function copy(text: string): Promise<void> {
 }
 
 const SOURCE_TAG: Record<Question["source"], string> = {
-  contradiction: "bg-rose-100 text-rose-800",
-  "vague-term": "bg-amber-100 text-amber-800",
-  missing: "bg-slate-100 text-slate-700",
+  contradiction: "border-rose-700 bg-white text-rose-900",
+  "vague-term": "border-amber-700 bg-white text-amber-900",
+  missing: "border-stone-400 bg-white text-stone-700",
 };
 
 export function QuestionPack({
@@ -35,13 +35,13 @@ export function QuestionPack({
           onMouseLeave={() => onHover?.([])}
           onFocus={() => onHover?.(q.unblocks)}
           onBlur={() => onHover?.([])}
-          className="rounded-lg border border-slate-200 bg-white p-3 hover:border-sky-300"
+          className="rounded-[3px] border border-slate-200 bg-white p-3 hover:border-sky-300"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-white">
+            <span className="rounded-[3px] bg-slate-800 px-2 py-0.5 text-xs text-white">
               Unblocks {q.priority} item{q.priority === 1 ? "" : "s"}
             </span>
-            <span className={`rounded-full px-2 py-0.5 text-xs ${SOURCE_TAG[q.source]}`}>{q.source}</span>
+            <span className={`rounded-[3px] border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${SOURCE_TAG[q.source]}`}>{q.source}</span>
             <button
               type="button"
               onClick={() =>
@@ -50,7 +50,7 @@ export function QuestionPack({
                   () => setCopied(undefined),
                 )
               }
-              className="ml-auto rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+              className="ml-auto rounded-[3px] border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
             >
               {copied === q.id ? "Copied" : "Copy"}
             </button>
@@ -65,7 +65,7 @@ export function QuestionPack({
                   key={o}
                   type="button"
                   onClick={() => (onAnswer ? onAnswer(q.id, o) : copy(o))}
-                  className="rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-100"
+                  className="rounded-[3px] border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-100"
                   title={onAnswer ? "Record this as the client's answer" : "Copy this answer"}
                 >
                   {o}

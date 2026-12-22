@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Ledger paper: warm off-white, ink text. Decisions in DESIGN.md. */
 body {
-  @apply bg-slate-50 text-slate-900;
+  @apply bg-[#FAF6EF] text-stone-900 antialiased;
+}
+
+::selection {
+  background: #fde68a;
 }

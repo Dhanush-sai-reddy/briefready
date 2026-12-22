@@ -169,18 +169,16 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">BriefReady</h1>
-        <p className="text-base font-medium text-slate-700">
+      <header className="mb-6 border-b-2 border-stone-900 pb-4">
+        <h1 className="font-serif text-3xl tracking-tight text-stone-900">BriefReady</h1>
+        <p className="mt-1 text-base text-stone-700">
           Not a card list. A requirement tree where every line quotes your client.
         </p>
-        <ul className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
-          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Tree with conflict edges</li>
-          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Why-receipt + decision ledger</li>
-          <li className="rounded-full border border-slate-300 bg-white px-2 py-0.5">Exact-offset quote verification</li>
-        </ul>
-        <p className="mt-2 text-xs text-slate-400">
-          Runs entirely in your browser - a privacy choice: your client messages never leave this machine.
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-stone-500">
+          Tree with conflict edges · Why-receipt + decision ledger · Exact-offset quote verification
+        </p>
+        <p className="mt-1 text-xs text-stone-500">
+          Runs entirely in your browser — a privacy choice: your client messages never leave this machine.
         </p>
       </header>
 
@@ -190,13 +188,13 @@ export default function App() {
           onChange={(e) => dispatch({ type: "request", request: e.target.value })}
           rows={4}
           placeholder="Paste the client's message here..."
-          className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm focus:border-slate-500 focus:outline-none"
+          className="w-full rounded-[3px] border border-slate-300 bg-white p-3 text-sm focus:border-slate-500 focus:outline-none"
         />
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => review(state.request)}
-            className="rounded bg-slate-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
+            className="rounded-[3px] bg-slate-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
           >
             Review request
           </button>
@@ -206,7 +204,7 @@ export default function App() {
               setExtraQuestions([]);
               dispatch({ type: "clear" });
             }}
-            className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
+            className="rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
           >
             Clear
           </button>
@@ -216,7 +214,7 @@ export default function App() {
               key={s.label}
               type="button"
               onClick={() => review(s.text)}
-              className="rounded-full border border-slate-300 px-2.5 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+              className="rounded-[3px] border border-slate-300 px-2.5 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
             >
               {s.label}
             </button>
@@ -239,14 +237,14 @@ export default function App() {
       )}
 
       {brief?.message && (
-        <p className="mb-4 rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-800">
+        <p className="mb-4 rounded-[3px] border border-amber-300 bg-amber-50 p-2 text-sm text-amber-800">
           {brief.message}
         </p>
       )}
 
       {brief && items.length > 0 && (
         <>
-          <div className="mb-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+          <div className="mb-2 rounded-[3px] border border-stone-300 bg-white px-3 py-2 font-mono text-[11px] leading-relaxed text-stone-700">
             {items.length} items · {brief.stats.quotesVerified} quotes verified at exact offsets ·{" "}
             {brief.stats.quotesRejected} rejected · {brief.stats.multipleMatchDemotions} ambiguous demoted ·{" "}
             {state.accepted.length} assumption{state.accepted.length === 1 ? "" : "s"} logged
@@ -255,14 +253,16 @@ export default function App() {
             )}
           </div>
           <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-            <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">Confirmed {brief.stats.confirmed}</span>
-            <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-800">Unclear {brief.stats.unclear}</span>
-            <span className="rounded bg-rose-100 px-2 py-0.5 text-rose-800">Missing {brief.stats.missing}</span>
-            <span>Brief completeness: {brief.stats.coverage}%</span>
+            <span className="rounded-[3px] border border-emerald-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-emerald-900">Confirmed {brief.stats.confirmed}</span>
+            <span className="rounded-[3px] border border-amber-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-900">Unclear {brief.stats.unclear}</span>
+            <span className="rounded-[3px] border border-rose-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-rose-900">Missing {brief.stats.missing}</span>
+            <span className="font-mono text-[11px]">Brief completeness: {brief.stats.coverage}%</span>
             {spec && (
               <span
-                className={`rounded px-2 py-0.5 font-medium ${
-                  spec.result.ok ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
+                className={`rounded-[3px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] ${
+                  spec.result.ok
+                    ? "border-emerald-700 bg-white text-emerald-900"
+                    : "border-rose-700 bg-white text-rose-900"
                 }`}
               >
                 {spec.result.ok ? "Spec valid" : `Spec: INVALID (${spec.result.errors.length} undefined)`}
@@ -271,7 +271,7 @@ export default function App() {
             <button
               type="button"
               onClick={runAudit}
-              className="rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+              className="rounded-[3px] border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
               title="Re-run every request-backed label without its quote and report what collapses"
             >
               Run self-audit
@@ -282,7 +282,7 @@ export default function App() {
                   key={t}
                   type="button"
                   onClick={() => dispatch({ type: "tab", tab: t })}
-                  className={`rounded px-2 py-1 capitalize ${state.tab === t ? "bg-slate-800 text-white" : "border border-slate-300"}`}
+                  className={`rounded-[3px] px-2 py-1 capitalize ${state.tab === t ? "bg-slate-800 text-white" : "border border-slate-300"}`}
                 >
                   {t}
                 </button>
@@ -291,7 +291,7 @@ export default function App() {
           </div>
 
           {audit && (
-            <div className="mb-3 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700">
+            <div className="mb-3 rounded-[3px] border border-slate-200 bg-white p-3 text-xs text-slate-700">
               <p className="font-medium text-slate-900">{auditView(audit).headline}</p>
               <ul className="mt-1 space-y-0.5">
                 {auditView(audit).entries.map((e) => (

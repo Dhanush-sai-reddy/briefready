@@ -16,7 +16,7 @@ export function FlatList({ items }: { items: BriefItem[] }) {
         {items.map((i) => (
           <tr key={i.id} className="border-b border-slate-100 align-top">
             <td className="py-2 pr-3">
-              <span className={`rounded-full border px-2 py-0.5 text-xs ${labelChip(i.label)}`}>
+              <span className={`rounded-[3px] border px-2 py-0.5 text-xs ${labelChip(i.label)}`}>
                 {labelText(i.label)}
               </span>
             </td>

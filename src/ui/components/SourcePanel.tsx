@@ -55,7 +55,7 @@ export function SourcePanel({
   if (cursor < request.length) pieces.push({ start: cursor, end: request.length });
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-3">
+    <section className="rounded-[3px] border border-slate-200 bg-white p-3">
       <h2 className="text-sm font-semibold text-slate-700">
         Original request{" "}
         <span className="font-normal text-slate-400">- click a quoted span to pin its item</span>
@@ -67,7 +67,7 @@ export function SourcePanel({
               key={idx}
               onClick={() => onSelect(p.item!.id)}
               title={`${p.item!.id} (${p.item!.label})`}
-              className={`cursor-pointer rounded px-0.5 ${color(p.item!.label)} ${
+              className={`cursor-pointer rounded-[3px] px-0.5 ${color(p.item!.label)} ${
                 activeId === p.item!.id ? "ring-2 ring-sky-500" : ""
               }`}
             >
@@ -79,8 +79,8 @@ export function SourcePanel({
         )}
       </p>
       <p className="mt-2 text-xs text-slate-400">
-        <span className="rounded bg-emerald-100 px-1">confirmed</span>{" "}
-        <span className="rounded bg-amber-100 px-1">unclear</span> - every highlight is a verbatim quote at its exact offsets.
+        <span className="rounded-[3px] bg-emerald-100 px-1">confirmed</span>{" "}
+        <span className="rounded-[3px] bg-amber-100 px-1">unclear</span> - every highlight is a verbatim quote at its exact offsets.
       </p>
     </section>
   );

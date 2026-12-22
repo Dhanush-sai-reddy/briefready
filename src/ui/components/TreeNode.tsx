@@ -31,22 +31,22 @@ export function TreeNode({
     <div
       id={`node-${item.id}`}
       onClick={() => onSelect?.(item.id)}
-      className={`cursor-pointer rounded-lg border bg-white p-3 transition-shadow ${
+      className={`cursor-pointer rounded-[3px] border bg-white p-3 transition-shadow ${
         conflicted ? "border-rose-300" : "border-slate-200"
       } ${highlighted ? "ring-2 ring-sky-400" : ""} ${active ? "ring-2 ring-sky-600" : ""}`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${labelChip(item.label)}`}>
+        <span className={`rounded-[3px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] ${labelChip(item.label)}`}>
           {labelText(item.label)}
         </span>
-        <span className="font-medium text-slate-800">{item.title}</span>
-        {verified && <span className="text-xs text-emerald-700">quote verified</span>}
+        <span className="font-medium text-stone-900">{item.title}</span>
+        {verified && <span className="font-mono text-[11px] text-emerald-800">✓ quote verified</span>}
         {chip && (
           <span
-            className={`rounded-full px-2 py-0.5 text-xs ${
+            className={`rounded-[3px] border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${
               chip.tone === "reply"
-                ? "bg-indigo-100 text-indigo-800"
-                : "bg-sky-100 text-sky-800"
+                ? "border-stone-900 bg-white text-stone-900"
+                : "border-dashed border-stone-500 bg-white text-stone-700"
             }`}
             title={chip.detail}
           >
@@ -57,9 +57,9 @@ export function TreeNode({
       </div>
       <p className="mt-1 text-sm text-slate-600">{item.detail}</p>
       {item.quote && (
-        <blockquote className="mt-2 border-l-2 border-slate-300 pl-2 text-sm italic text-slate-500">
+        <blockquote className="mt-2 border-l-2 border-stone-900 pl-2 font-mono text-[13px] leading-relaxed text-stone-700">
           &ldquo;{item.quote.text}&rdquo;{" "}
-          <span className="text-xs not-italic text-slate-400">
+          <span className="text-[11px] text-stone-400">
             [{item.quote.start}-{item.quote.end}]
           </span>
         </blockquote>
@@ -96,7 +96,7 @@ export function TreeNode({
         <button
           type="button"
           onClick={() => onAccept(item.id)}
-          className="mt-2 rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+          className="mt-2 rounded-[3px] border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
         >
           Accept as confirmed
         </button>
@@ -105,13 +105,13 @@ export function TreeNode({
         <button
           type="button"
           onClick={() => onChallenge(item.id)}
-          className="mt-2 ml-2 rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+          className="mt-2 ml-2 rounded-[3px] border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
         >
           Challenge this label
         </button>
       )}
       {preview && (
-        <div className="mt-2 rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+        <div className="mt-2 rounded-[3px] border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
           <p className="font-medium">
             {preview.headline} &mdash; {preview.labelChange}
           </p>
@@ -125,7 +125,7 @@ export function TreeNode({
             <button
               type="button"
               onClick={onRestore}
-              className="mt-1 rounded border border-amber-400 px-2 py-0.5 text-amber-900 hover:bg-amber-100"
+              className="mt-1 rounded-[3px] border border-amber-400 px-2 py-0.5 text-amber-900 hover:bg-amber-100"
             >
               Restore (brief unchanged)
             </button>

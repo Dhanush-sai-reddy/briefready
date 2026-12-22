@@ -59,7 +59,7 @@ export function EditableBrief({
                 <span className="text-xs font-medium text-slate-600">
                   {i.title} <span className="text-slate-400">({i.id})</span>{" "}
                   {!settled && (
-                    <em className="rounded bg-rose-50 px-1 text-[11px] not-italic text-rose-700">
+                    <em className="rounded-[3px] bg-rose-50 px-1 text-[11px] not-italic text-rose-700">
                       To be confirmed
                     </em>
                   )}
@@ -69,7 +69,7 @@ export function EditableBrief({
                   placeholder="To be confirmed"
                   onChange={(e) => onEdit(i.id, e.target.value)}
                   rows={2}
-                  className="mt-1 w-full rounded border border-slate-300 bg-white p-2 text-sm focus:border-slate-500 focus:outline-none"
+                  className="mt-1 w-full rounded-[3px] border border-slate-300 bg-white p-2 text-sm focus:border-slate-500 focus:outline-none"
                 />
                 {!settled && (
                   <span className="text-xs text-slate-500">
@@ -83,7 +83,7 @@ export function EditableBrief({
         </div>
       </section>
 
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <div className="rounded-[3px] border border-slate-200 bg-slate-50 p-3">
         <h4 className="text-sm font-semibold text-slate-700">Decision ledger</h4>
         {accepted.length === 0 ? (
           <p className="mt-1 text-xs text-slate-500">

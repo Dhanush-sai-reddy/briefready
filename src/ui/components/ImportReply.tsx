@@ -5,7 +5,7 @@ export function ImportReply({ onImport }: { onImport: (text: string) => number }
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
   return (
-    <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3">
+    <div className="mt-3 rounded-[3px] border border-slate-200 bg-white p-3">
       <p className="text-sm font-medium text-slate-800">Import a client reply</p>
       <p className="mt-0.5 text-xs text-slate-500">
         Paste the numbered reply your client copied from their answer link. Matching options
@@ -16,7 +16,7 @@ export function ImportReply({ onImport }: { onImport: (text: string) => number }
         onChange={(e) => setText(e.target.value)}
         rows={3}
         placeholder={"1. Fixed price\n2. Client provides content\n…"}
-        className="mt-2 w-full rounded border border-slate-300 p-2 text-sm focus:border-slate-500 focus:outline-none"
+        className="mt-2 w-full rounded-[3px] border border-slate-300 p-2 text-sm focus:border-slate-500 focus:outline-none"
       />
       <button
         type="button"
@@ -30,7 +30,7 @@ export function ImportReply({ onImport }: { onImport: (text: string) => number }
           );
           if (n > 0) setText("");
         }}
-        className="mt-2 rounded bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-700 disabled:opacity-40"
+        className="mt-2 rounded-[3px] border border-stone-900 bg-white px-3 py-1.5 text-sm font-medium text-stone-900 hover:bg-stone-100 disabled:opacity-40"
       >
         Import reply
       </button>

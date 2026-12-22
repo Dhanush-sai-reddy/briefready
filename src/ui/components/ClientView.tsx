@@ -35,7 +35,7 @@ export function ClientView({ payload }: { payload: ClientLinkPayload }) {
       </p>
       <ol className="mt-4 space-y-3">
         {payload.qs.map((q, i) => (
-          <li key={q.id} className="rounded-lg border border-slate-200 bg-white p-3">
+          <li key={q.id} className="rounded-[3px] border border-slate-200 bg-white p-3">
             <p className="text-sm font-medium text-slate-800">
               {i + 1}. {q.text}
             </p>
@@ -50,7 +50,7 @@ export function ClientView({ payload }: { payload: ClientLinkPayload }) {
                     onClick={() =>
                       setPicks((prev) => ({ ...prev, [q.id]: prev[q.id] === o ? "" : o }))
                     }
-                    className={`min-h-11 rounded-full border px-3 py-1 text-sm ${
+                    className={`min-h-11 rounded-[3px] border px-3 py-1 text-sm ${
                       picks[q.id] === o
                         ? "border-slate-800 bg-slate-800 text-white"
                         : "border-slate-300 bg-white text-slate-700"
@@ -66,7 +66,7 @@ export function ClientView({ payload }: { payload: ClientLinkPayload }) {
           </li>
         ))}
       </ol>
-      <div className="mt-4 rounded-lg border border-slate-200 bg-white p-3">
+      <div className="mt-4 rounded-[3px] border border-slate-200 bg-white p-3">
         <p className="text-sm font-medium text-slate-800">
           Your reply ({answered} of {payload.qs.length} answered)
         </p>
@@ -75,13 +75,13 @@ export function ClientView({ payload }: { payload: ClientLinkPayload }) {
           value={reply}
           rows={Math.min(8, Math.max(2, reply.split("\n").length))}
           placeholder="Your tapped answers will appear here…"
-          className="mt-2 w-full rounded border border-slate-300 bg-slate-50 p-2 text-sm"
+          className="mt-2 w-full rounded-[3px] border border-slate-300 bg-slate-50 p-2 text-sm"
         />
         <button
           type="button"
           onClick={copyReply}
           disabled={reply.length === 0}
-          className="mt-2 min-h-11 rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-40"
+          className="mt-2 min-h-11 rounded-[3px] bg-slate-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-40"
         >
           Copy my reply
         </button>

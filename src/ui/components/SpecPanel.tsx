@@ -68,7 +68,7 @@ export function SpecPanel({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+          className={`rounded-[3px] px-2.5 py-1 text-xs font-semibold ${
             result.ok ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
           }`}
         >
@@ -83,7 +83,7 @@ export function SpecPanel({
           <select
             value={override}
             onChange={(e) => onOverride(e.target.value as ProjectType | "auto")}
-            className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-xs"
+            className="rounded-[3px] border border-slate-300 bg-white px-1.5 py-0.5 text-xs"
           >
             {TYPES.map((t) => (
               <option key={t} value={t}>
@@ -101,7 +101,7 @@ export function SpecPanel({
         ) : (
           <ul className="mt-2 space-y-2">
             {result.errors.map((e) => (
-              <li key={e.path} className="rounded-lg border border-rose-200 bg-white p-2.5">
+              <li key={e.path} className="rounded-[3px] border border-rose-200 bg-white p-2.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-semibold text-rose-700">x {e.path}</span>
                   <span className="text-xs text-slate-500">{e.message}</span>
@@ -111,7 +111,7 @@ export function SpecPanel({
                     <button
                       type="button"
                       onClick={() => onAssume(e.path, e.suggestion!)}
-                      className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-800 hover:bg-amber-100"
+                      className="rounded-[3px] border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-800 hover:bg-amber-100"
                     >
                       Accept assumption: {e.suggestion}
                     </button>
@@ -119,14 +119,14 @@ export function SpecPanel({
                   <button
                     type="button"
                     onClick={() => onAsk(e.path, e.message, e.suggestion ?? "a concrete value")}
-                    className="rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+                    className="rounded-[3px] border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
                   >
                     Ask client
                   </button>
                   <button
                     type="button"
                     onClick={onEdit}
-                    className="rounded border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+                    className="rounded-[3px] border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
                   >
                     Edit
                   </button>
@@ -143,11 +143,11 @@ export function SpecPanel({
         </h3>
         <ul className="mt-2 space-y-1 text-xs">
           {defined.map(([path, v]) => (
-            <li key={path} className="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-white px-2 py-1">
+            <li key={path} className="flex flex-wrap items-center gap-2 rounded-[3px] border border-slate-200 bg-white px-2 py-1">
               <span className="text-emerald-700">✓</span>
               <span className="font-mono text-slate-700">{path}</span>
               <span className="text-slate-500">= {v.value}</span>
-              <span className={`rounded px-1.5 py-0.5 text-[10px] uppercase ${SOURCE_STYLE[v.source] ?? "bg-slate-100"}`}>
+              <span className={`rounded-[3px] px-1.5 py-0.5 text-[10px] uppercase ${SOURCE_STYLE[v.source] ?? "bg-slate-100"}`}>
                 {v.source}
               </span>
               {v.quote && (
@@ -167,7 +167,7 @@ export function SpecPanel({
         ) : (
           <ul className="mt-1 space-y-1 text-xs text-slate-600">
             {assumptions.map((a) => (
-              <li key={a.path} className="rounded border border-slate-200 bg-white px-2 py-1">
+              <li key={a.path} className="rounded-[3px] border border-slate-200 bg-white px-2 py-1">
                 <span className="font-mono">{a.path}</span> = {a.value}{" "}
                 <span className="text-slate-400">
                   (assumption, not from client text, {new Date(a.at).toLocaleString()})
@@ -183,7 +183,7 @@ export function SpecPanel({
           type="button"
           disabled={!lock}
           onClick={() => lock && doCopy(lock, "Lock")}
-          className="rounded bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-[3px] bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Copy lock
         </button>
@@ -191,14 +191,14 @@ export function SpecPanel({
           type="button"
           disabled={!lock}
           onClick={() => lock && download("brief.lock.json", lock)}
-          className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Download brief.lock.json
         </button>
         <button
           type="button"
           onClick={() => download("brief.draft.json", draft)}
-          className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+          className="rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
         >
           Download draft (never locked)
         </button>

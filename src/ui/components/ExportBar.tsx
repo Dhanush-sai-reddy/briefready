@@ -36,13 +36,13 @@ export function ExportBar({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" onClick={() => doCopy(markdown, "Brief")} className="rounded bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-700">
+      <button type="button" onClick={() => doCopy(markdown, "Brief")} className="rounded-[3px] bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-700">
         Copy brief
       </button>
-      <button type="button" onClick={() => doCopy(questions, "Questions")} className="rounded bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-700">
+      <button type="button" onClick={() => doCopy(questions, "Questions")} className="rounded-[3px] bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-700">
         Copy questions
       </button>
-      <button type="button" onClick={download} className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
+      <button type="button" onClick={download} className="rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
         Download .md
       </button>
       {clientLink && (
@@ -50,7 +50,7 @@ export function ExportBar({
           type="button"
           onClick={() => doCopy(clientLink, "Client answer link")}
           title="Send this link to your client: they tap answers on their phone and copy back a reply you import below. The questions travel in the link itself - no server involved."
-          className="rounded bg-emerald-700 px-3 py-1.5 text-sm text-white hover:bg-emerald-800"
+          className="rounded-[3px] border border-emerald-800 bg-white px-3 py-1.5 text-sm font-medium text-emerald-900 hover:bg-emerald-50"
         >
           Copy client answer link
         </button>
