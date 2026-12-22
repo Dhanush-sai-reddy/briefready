@@ -130,9 +130,10 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
 
   const isPreexisting = (span: Span): boolean => {
     const clause = clauseAround(text, span.start, span.end);
-    return /\b(?:we|i)\s+(?:already\s+)?have\b/i.test(clause.text);
+    return /\b(?:we|i)\s+(?:already\s+)?have\b/i.test(clause.text)
+      || /\bmy\s+\w+\s+already\s+(?:exists|exist|works?)\b/i.test(clause.text)
+      || /\bi\s+saw\s+\w+\b/i.test(clause.text);
   };
-
   // Dates first: counts must not read the digits of a date. A correction cue
   // ("Deadline 15 March. Actually 20 March.") supersedes the earlier date —
   // same rule as counts below; without a cue the first date still wins.

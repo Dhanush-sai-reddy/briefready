@@ -40,6 +40,8 @@ export interface BriefItem {
   conflictsWith: string[];
   questionId?: string;
   provenance?: ItemProvenance;
+  /** True for excluded deliverables/features ("Don't need login"). */
+  negative?: boolean;
 }
 
 export type QuestionSource = "missing" | "contradiction" | "vague-term";
