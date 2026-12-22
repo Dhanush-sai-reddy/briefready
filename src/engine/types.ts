@@ -90,6 +90,8 @@ export interface BriefStats {
   quotesVerified: number;
   quotesRejected: number;
   multipleMatchDemotions: number;
+  /** Private details (email/phone/UPI) hidden on-device before analysis. */
+  piiMasked?: number;
 }
 
 export interface Brief {

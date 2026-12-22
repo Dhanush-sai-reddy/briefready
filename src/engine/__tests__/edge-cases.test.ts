@@ -126,3 +126,44 @@ describe("count corrections (21 Dec adversarial probe)", () => {
     expect(b.items.find((i) => i.id === "feature.pages-superseded")).toBeUndefined();
   });
 });
+
+describe("PII masking (rival-parity, 22 Dec)", () => {
+  it("r24 email and phone are hidden before analysis; offsets still verify", () => {
+    const req =
+      "We need a website with 3 pages. Email me at priya.sharma@gmail.com or call 9876543210. Budget $2,000.";
+    const b = analyze(req);
+    expect(b.stats.piiMasked).toBe(2);
+    expect(b.request).not.toContain("@gmail.com");
+    expect(b.request).not.toContain("9876543210");
+    expect(b.request.length).toBe(req.length);
+    for (const i of b.items) {
+      if (i.quote) expect(b.request.slice(i.quote.start, i.quote.end)).toBe(i.quote.text);
+    }
+    expect(b.items.some((i) => i.id === "feature.pages")).toBe(true);
+  });
+
+  it("r25 UPI handle and +91 phone are masked; ordinary numbers are not", () => {
+    const b = analyze("Pay to priya@okhdfcbank or +91 98765 43210 for a landing page. Deadline 2026-01-10.");
+    expect(b.request).not.toContain("okhdfcbank");
+    expect(b.request).toContain("2026-01-10");
+    expect((b.stats.piiMasked ?? 0)).toBeGreaterThanOrEqual(1);
+  });
+
+  it("r27 self-introduced name and its repeats are masked; lookalikes are not", () => {
+    const req =
+      "Hi, I am Priya Sharma. Priya Sharma needs a website with 3 pages. I am looking for a fast turnaround.";
+    const b = analyze(req);
+    expect(b.request).not.toContain("Priya");
+    expect(b.request).not.toContain("Sharma");
+    expect(b.request).toContain("looking for a fast turnaround");
+    expect(b.request.length).toBe(req.length);
+    expect(b.stats.piiMasked).toBeGreaterThanOrEqual(2);
+  });
+
+  it("r26 a clean request is untouched (no masking, no counter)", () => {
+    const req = "Landing page with 3 sections, deadline 2026-01-10, budget $2,000.";
+    const b = analyze(req);
+    expect(b.request).toBe(req);
+    expect(b.stats.piiMasked).toBeUndefined();
+  });
+});

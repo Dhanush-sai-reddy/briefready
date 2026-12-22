@@ -7,6 +7,7 @@ import { findConflicts } from "./contradictions";
 import { linkGraph } from "./graph";
 import { buildQuestions } from "./questions";
 import { computeStats } from "./coverage";
+import { maskPII } from "./pii";
 import { demoteUnverified } from "./verify";
 import type { Brief, BriefItem } from "./types";
 
@@ -46,7 +47,11 @@ function tightPhrase(
 
 /** Pure, deterministic: same request in, same Brief out. No DOM, no network. */
 export function analyze(request: string): Brief {
-  const normalized = normalize(request);
+  // Privacy first: emails/phones/UPI handles never enter the pipeline,
+  // the stored request, or any export. Same-length tokens keep offsets valid.
+  const privacy = maskPII(request);
+  const sourceText = privacy.text;
+  const normalized = normalize(sourceText);
   const { text, toOriginal } = normalized;
   const { candidates, segments } = extract(text);
   const vagueHits = findVagueTerms(text, segments);
@@ -244,13 +249,14 @@ export function analyze(request: string): Brief {
   linkGraph(items, pairs);
 
   // Every quoted item records where its label rests: on a request span.
-  const verified = demoteUnverified(items, request, normalized).map((item) =>
+  const verified = demoteUnverified(items, sourceText, normalized).map((item) =>
     item.quote ? { ...item, provenance: { source: "request" as const, evidence: item.quote } } : item,
   );
-  const questions = buildQuestions(verified, request);
+  const questions = buildQuestions(verified, sourceText);
   const stats = computeStats(verified);
+  if (privacy.count > 0) stats.piiMasked = privacy.count;
 
-  const trimmed = request.trim();
+  const trimmed = sourceText.trim();
   const message =
     trimmed === ""
       ? "Paste a project request first."
@@ -258,5 +264,5 @@ export function analyze(request: string): Brief {
         ? "This does not look like a project request yet - paste the client's message."
         : undefined;
 
-  return { request, items: verified, questions, stats, message };
+  return { request: sourceText, items: verified, questions, stats, message };
 }

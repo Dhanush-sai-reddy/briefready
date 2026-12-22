@@ -214,6 +214,9 @@ export default function App() {
             {items.length} items · {brief.stats.quotesVerified} quotes verified at exact offsets ·{" "}
             {brief.stats.quotesRejected} rejected · {brief.stats.multipleMatchDemotions} ambiguous demoted ·{" "}
             {state.accepted.length} assumption{state.accepted.length === 1 ? "" : "s"} logged
+            {(brief.stats.piiMasked ?? 0) > 0 && (
+              <> · {brief.stats.piiMasked} private detail{brief.stats.piiMasked === 1 ? "" : "s"} hidden on your device</>
+            )}
           </div>
           <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">Confirmed {brief.stats.confirmed}</span>
