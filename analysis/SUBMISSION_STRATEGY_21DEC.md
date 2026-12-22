@@ -1,5 +1,7 @@
-# R2 Submission Strategy — CodeUnited (deadline 22 Dec 10:01 IST)
+# R2 Submission Strategy — CodeUnited (deadline **Thu 24 Dec 10:00 IST** per organiser page schedule — CORRECTED 22 Dec; earlier "22 Dec 10:01" came from Unstop listing)
 Researched 21 Dec. Primary source: wecodecoders.in/events/codeunited-india (organiser's own page, fetched 21 Dec) + unstop.com/api/public/competition/1817749.
+
+## CORRECTION (22 Dec): organiser page schedule lists Round 2 as Sun 20 Dec 10:00 — Thu 24 Dec 10:00 IST (four days). The 22 Dec date in earlier drafts came from the Unstop listing; the organiser page is the primary source. R3: Sat 26 Dec 23:59 — Tue 29 Dec 23:59 IST.
 
 ## VERIFIED: what R2 actually requires
 Submission list (organiser page, "Round 2 — The build"): (1) link to functioning project, (2) source repo, (3) updated project PDF, (4) completed-features list, (5) technology & implementation details, (6) explanation of anything changed from the original proposal, (7) the three major R3 improvements you name, (8) per-member role + "part you built" in own words (prints on certificate).
