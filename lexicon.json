@@ -347,6 +347,10 @@
     {
       "id": "neg.no",
       "regex": "\\b(?:no|not|without|exclude|excluded|out of scope)\\b"
+    },
+    {
+      "id": "neg.contraction",
+      "regex": "\\b(?:don't|doesn't|didn't|won't|can't|cannot)\\b"
     }
   ],
   "decisionCategories": [

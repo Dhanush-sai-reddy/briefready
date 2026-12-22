@@ -56,12 +56,28 @@ export function analyze(request: string): Brief {
   const { text, toOriginal } = normalized;
   const { candidates, segments } = extract(text);
   const vagueHits = findVagueTerms(text, segments);
-  const hasDeliverable = candidates.some((c) => c.kind === "deliverable" || c.kind === "feature");
+  // Only non-negated, non-preexisting deliverable/feature candidates count
+  const hasDeliverable = candidates.some(
+    (c) =>
+      (c.kind === "deliverable" || c.kind === "feature") &&
+      !c.negative &&
+      !c.id.endsWith("-exclusion"),
+  );
   const hasVague = vagueHits.length > 0;
   const commerce = /\b(shop|store|payment|pay|sell|sale|cart|checkout|booking|donation|e-?commerce|stripe|razorpay|paypal|upi)\b/i.test(text);
   const items: BriefItem[] = [];
 
   for (const c of candidates) {
+    // Skip negative/preexisting deliverables/features ONLY when no real deliverable exists
+    // (they don't count as a project request on their own)
+    if (!hasDeliverable && (c.kind === "deliverable" || c.kind === "feature") && (c.negative || c.id.endsWith("-exclusion"))) {
+      continue;
+    }
+    // Suppress decision items when there's no real deliverable AND no vague term pointing at them
+    // But KEEP explicit constraints/dates/responsibilities ("budget is 2k", "deadline 15 March", "we provide copy")
+    if (!hasDeliverable && c.kind === "decision") {
+      continue;
+    }
     const clause = clauseAround(text, c.span.start, c.span.end);
     const vague = vagueHits
       .filter((v) => v.span.start >= clause.start && v.span.end <= clause.end)
@@ -75,6 +91,7 @@ export function analyze(request: string): Brief {
       vagueTerms: [...new Set(vague)],
       dependsOn: [] as string[],
       conflictsWith: [] as string[],
+      negative: c.negative,
     };
 
     if (c.kind === "deliverable") {
@@ -282,7 +299,7 @@ export function analyze(request: string): Brief {
   const message =
     trimmed === ""
       ? "Paste a project request first."
-      : !hasDeliverable
+      : items.length === 0 && !hasVague
         ? "This does not look like a project request yet - paste the client's message."
         : undefined;
 
