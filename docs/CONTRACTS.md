@@ -7,6 +7,22 @@ mechanised proofs — BriefReady ships no proof assistant, and we do not claim
 otherwise. The point of writing them down: a change that breaks a contract
 is visible as a weakened `ensures`, not hidden inside a refactor.
 
+## Layout, mapped to Rattle's crate structure
+
+| Rattle | BriefReady | Role |
+|---|---|---|
+| `src/` (code + inline contracts) | `src/engine/` | Code; contracts in this file |
+| `specs/` (definitions contracts use) | `specs/*.json` + `lexicon.json` | Data the rules read — reviewed like code |
+| `proofs/` (proofs checked by the build) | `src/engine/__tests__/`, `src/ui/__tests__/` | The checker: build fails unless every test passes |
+| `lemmas/` (shared, importable proofs) | `fixtures/*.json` expectations | Shared labelled cases every future change must keep |
+| Threat model doc | `docs/THREAT_MODEL.md` | Guarantees, trusted base, known holes |
+
+Rattle's rule we adopt verbatim in spirit: **never get a pass by weakening a
+contract** (their wording bans weakening a contract, strengthening a
+`requires`, or adding `proved = False`). Ours: never weaken an `ensures`
+below, never skip/delete a failing test to go green, never relax
+`demoteUnverified` to make a fixture pass — fix the extraction instead.
+
 ## Assumptions (stated, like Rattle's CLAIM files)
 
 - Input is one client's project request as plain text (any length; empty is
@@ -72,6 +88,27 @@ is visible as a weakened `ensures`, not hidden inside a refactor.
 - **ensures** — a question maps only to an option appearing byte-for-byte in
   the pasted reply (longest match wins); free text never maps. Applying a
   reply goes through `answerQuestion`, so provenance rules above hold.
+
+## Proofs — break the body on purpose (mutation checks)
+
+Rattle's skill advises: *"A contract can be too weak and still prove. Cover
+each case…, then break the body on purpose and check that the build refuses
+it."* Our equivalents — tests that deliberately sabotage the input or the
+evidence and require the invariant to fire:
+
+- **Tampered quote** (edge-cases r16): mutate a confirmed item's quote text;
+  `demoteUnverified` must demote it with reason `quote-not-verified`.
+- **Mask-all challenge** (honesty tests): blank every occurrence of a quote
+  and re-run; request-backed labels must collapse, reply-backed must not
+  move when only the request is masked.
+- **Duplicate quote** (S1): same phrase twice in the request ⇒ demoted with
+  both spans kept, never silently confirmed.
+- **Superseded values** (r20–r23, r29): a correction must demote the stale
+  count/date; a non-cue repetition must NOT supersede (both directions are
+  pinned by tests).
+
+If a refactor makes one of these stop firing, the build must go red. If it
+doesn't, the test — not the code — is the bug to fix first.
 
 ## validateSpec / exportLock (spec.ts)
 

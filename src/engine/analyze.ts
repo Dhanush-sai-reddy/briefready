@@ -96,7 +96,8 @@ export function analyze(request: string): Brief {
       });
     } else if (c.kind === "feature") {
       const hedged = vague.some((t) => vagueDefOf(t)?.id === HEDGE_ID);
-      const label = c.negative || c.approx || hedged || c.superseded ? "unclear" : "confirmed";
+      const label =
+        c.negative || c.approx || hedged || c.superseded || c.ambiguous ? "unclear" : "confirmed";
       items.push({
         ...base,
         label,
@@ -105,30 +106,39 @@ export function analyze(request: string): Brief {
             ? c.title
             : c.superseded
               ? `${c.title} - superseded by a later correction`
-              : `${c.title} - details to be confirmed`,
+              : c.ambiguous
+                ? `${c.title} - two values stated, confirm which`
+                : `${c.title} - details to be confirmed`,
         reason: c.negative
           ? "The request says it is not wanted."
           : c.superseded
             ? "Superseded by a later correction in the request."
-            : c.approx
-              ? "Only an approximate amount is stated."
-              : hedged
-                ? "The request hedges on it."
-                : "Stated explicitly.",
+            : c.ambiguous
+              ? `Two different values are stated ("${c.title}" and "${c.ambiguous}") - confirm which.`
+              : c.approx
+                ? "Only an approximate amount is stated."
+                : hedged
+                  ? "The request hedges on it."
+                  : "Stated explicitly.",
       });
     } else if (c.kind === "constraint") {
-      const hasAmount = /\d/.test(c.evidence);
+      // Word amounts count ("fifteen thousand", "pandrah hazaar", "१५ हजार"
+      // folded to digits): an amount phrase is an amount, digits or words.
+      const hasAmount =
+        /\d/.test(c.evidence) || /\b(thousand|lakh|hazaar|hazar|हजार)\b/i.test(c.evidence);
       const label = vague.length > 0 || !hasAmount ? "unclear" : "confirmed";
       items.push({
         ...base,
         label,
         detail: label === "confirmed" ? c.title : `${c.title} - amount to be confirmed`,
         reason:
-          vague.length > 0
-            ? "No amount is given - only a vague word."
-            : !hasAmount
-              ? "No amount is given."
-              : "Amount stated.",
+          vague.length > 0 && hasAmount
+            ? "Only an approximate amount is given."
+            : vague.length > 0
+              ? "No amount is given - only a vague word."
+              : !hasAmount
+                ? "No amount is given."
+                : "Amount stated.",
       });
     } else if (c.kind === "date") {
       const label = c.superseded ? "unclear" : (c.labelHint ?? "confirmed");
@@ -187,12 +197,17 @@ export function analyze(request: string): Brief {
         .map((h) => h.term);
       const value = firstMatch(text, cat.valuePatterns);
       const mention = value ?? firstMatch(text, cat.patterns);
+      // A reference/mockup mention is not a concrete value ("reference sites
+      // dekho, usi jaisa banao" states no style): only a non-reference value
+      // match confirms. Flagged by the NIM tester, 22 Dec (case 3).
+      const concrete =
+        value && !/^(reference|mockups?)$/i.test(value.text.trim()) ? value : null;
 
       if (mention) {
         const clause = clauseAround(text, mention.start, mention.end);
         const span = tightPhrase(text, clause, mention);
         const quote = toOriginal(span.start, span.end);
-        const confirmed = Boolean(value);
+        const confirmed = Boolean(concrete);
         items.push({
           id: cat.id,
           kind: "decision",
@@ -202,7 +217,7 @@ export function analyze(request: string): Brief {
           quote,
           reason: confirmed
             ? "The request states a concrete value for this."
-            : /^like\s/i.test(mention.text)
+            : /^like\s/i.test(mention.text) || /reference|mockup/i.test(mention.text)
               ? "Reference given, specifics not stated."
               : "Mentioned, but no concrete value is given.",
           vagueTerms: relatedVague,

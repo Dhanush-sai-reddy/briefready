@@ -192,6 +192,61 @@ describe("PII masking (rival-parity, 22 Dec)", () => {
     expect(b.request.length).toBe(req.length);
   });
 
+  it("r31 word amounts are amounts (English + Hinglish), vague ones stay unclear honestly", () => {
+    const a = analyze("Landing page for our shop. Budget is around ten thousand rupees.");
+    const budgetA = a.items.find((i) => i.id === "constraint.budget");
+    expect(budgetA).toBeTruthy();
+    expect(budgetA?.quote?.text).toContain("ten thousand");
+
+    const b = analyze("Brochure banana hai, 4 page ka. Budget pandrah hazaar socho.");
+    const budgetB = b.items.find((i) => i.id === "constraint.budget");
+    expect(budgetB?.quote?.text).toContain("pandrah hazaar");
+    expect(budgetB?.reason).not.toContain("No amount is given");
+
+    const c = analyze("Website chahiye. Budget flexible hai, baad me decide karenge.");
+    expect(c.items.find((i) => i.id === "constraint.budget")?.label).toBe("unclear");
+  });
+
+  it("r32 tens are counts; 'around' hedges a count to approximate", () => {
+    const b = analyze("We need around thirty images edited for Amazon listing.");
+    const images = b.items.find((i) => i.id === "feature.images");
+    expect(images).toBeTruthy();
+    expect(images?.label).toBe("unclear");
+    expect(images?.reason).toContain("approximate");
+  });
+
+  it("r33 two different values with no correction cue demote, never confirm either", () => {
+    const b = analyze("Needs one simple website. Around 10 pages, illa 6 pages thaan.");
+    const pages = b.items.find((i) => i.id === "feature.pages");
+    expect(pages?.label).toBe("unclear");
+    expect(pages?.reason).toContain("Two different values");
+  });
+
+  it("r34 Devanagari digits and nouns enter the same rules (offsets intact)", () => {
+    const req = "मुझे एक वेबसाइट चाहिए, ५ पेज, बजट १५ हजार है";
+    const b = analyze(req);
+    expect(b.items.some((i) => i.id === "deliverable.website")).toBe(true);
+    expect(b.items.find((i) => i.id === "feature.pages")?.label).toBe("confirmed");
+    expect(b.items.find((i) => i.id === "constraint.budget")?.label).toBe("confirmed");
+    for (const i of b.items) {
+      if (i.quote) expect(b.request.slice(i.quote.start, i.quote.end)).toBe(i.quote.text);
+    }
+  });
+
+  it("r35 singular count noun + brochure deliverable (case 10, NIM-flagged)", () => {
+    const b = analyze("Ek brochure banana hai. 4 page ka premium design chahiye.");
+    expect(b.items.some((i) => i.id === "deliverable.brochure")).toBe(true);
+    expect(b.items.find((i) => i.id === "feature.pages")?.title).toBe("4 pages");
+  });
+
+  it("r36 reference-only look-and-feel is unclear, not confirmed (NIM case 3)", () => {
+    const b = analyze(
+      "Needs one website for our interior business. Reference sites irukku, paaru, adhe maadhiri aana irukanum but better aana.",
+    );
+    const lf = b.items.find((i) => i.id === "decision.look-and-feel");
+    expect(lf?.label).not.toBe("confirmed");
+  });
+
   it("r26 a clean request is untouched (no masking, no counter)", () => {
     const req = "Landing page with 3 sections, deadline 2026-01-10, budget $2,000.";
     const b = analyze(req);

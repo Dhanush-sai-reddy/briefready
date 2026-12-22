@@ -18,6 +18,18 @@ const CHAR_MAP: Record<string, string> = {
   "\u2013": "-",
   "\u2014": "-",
   "\u2212": "-",
+  // Devanagari digits fold to ASCII (1 char -> 1 char, offsets preserved),
+  // so Hindi-script amounts/counts ("१५,०००", "५ पेज") enter the same rules.
+  "\u0966": "0",
+  "\u0967": "1",
+  "\u0968": "2",
+  "\u0969": "3",
+  "\u096a": "4",
+  "\u096b": "5",
+  "\u096c": "6",
+  "\u096d": "7",
+  "\u096e": "8",
+  "\u096f": "9",
 };
 
 const ZERO_WIDTH = /[\u200B-\u200D\uFEFF]/;

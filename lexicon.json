@@ -104,7 +104,8 @@
       "match": [
         "website",
         "web site",
-        "site"
+        "site",
+        "वेबसाइट"
       ]
     },
     {
@@ -162,7 +163,16 @@
       "id": "deliverable.logo",
       "match": [
         "logo",
-        "branding"
+        "branding",
+        "लोगो"
+      ]
+    },
+    {
+      "id": "deliverable.brochure",
+      "match": [
+        "brochure",
+        "brochures",
+        "ब्रोशर"
       ]
     },
     {
@@ -272,7 +282,11 @@
   "amountPatterns": [
     "(?:\\$|₹|€|£)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|m|lakh|million))?",
     "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
-    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:\\$|₹|€|£)"
+    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:\\$|₹|€|£)",
+    "\\b\\d[\\d,]*\\s*(?:hazaar|hazar)\\b",
+    "\\d[\\d,]*\\s*हजार(?![\\p{L}\\p{M}])",
+    "\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?\\s+(?:thousand|lakh)\\b",
+    "\\b(?:pandrah|dus|das|do|tin|teen|char|chaar|paanch|chhah|saat|aath|nau|bees|tees|chaalees|pachaas|saath|assi|nabbe|ek)\\s+(?:hazaar|hazar)\\b"
   ],
   "countPatterns": [
     {
@@ -286,6 +300,10 @@
     {
       "id": "count.word",
       "regex": "\\b(one|two|three|four|five|six|seven|eight|nine|ten)\\b"
+    },
+    {
+      "id": "count.word-big",
+      "regex": "\\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?\\b"
     },
     {
       "id": "count.approx",

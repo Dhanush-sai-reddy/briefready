@@ -15,17 +15,29 @@ This skill follows the Agent Skills format used by Anthropic's Rattle repo
 (github.com/anthropics/rattle, Apache-2.0). Our content is our own; the
 format and the discipline below are the borrowed subparts.
 
-## The loop
+## The loop (adapted from the Rattle skill's loop)
 
-1. Read this file, then `ENGINE_SPEC.md` and `docs/CONTRACTS.md`.
-2. Run `npm test` before and after every change. 115+ tests green is the gate;
-   the golden-set summary (recall/precision/labels/quotes) prints in the run —
-   a regression in any column means stop and look.
-3. Probe before you patch: write the failing request as a fixture first
-   (`fixtures/requests.json` / `edge-cases.test.ts`), watch it fail, then fix.
-4. Contracts, not vibes: every engine function carries `requires`/`ensures`
-   in `docs/CONTRACTS.md`. If your change needs a weaker contract, you are
-   probably weakening the invariant — say so out loud instead of shipping it.
+1. Read this file, then `ENGINE_SPEC.md`, `docs/CONTRACTS.md`, and
+   `docs/THREAT_MODEL.md`. Our layout mirrors a Rattle crate: `src/engine/`
+   is code+contracts, `specs/*.json` + `lexicon.json` are the spec
+   definitions, the test suite is the proof checker.
+2. Write the failing case first: a fixture in `fixtures/requests.json` or a
+   numbered test in `edge-cases.test.ts` (r20+ pattern). Watch it fail.
+3. Fix one goal at a time. Run `npm test` after each edit — 115+ green is
+   the gate, and the golden-set summary (recall/precision/labels/quotes)
+   prints in the run; a regression in any column means stop and look.
+4. Never get a pass by weakening a contract: do not relax an `ensures` in
+   `docs/CONTRACTS.md`, skip/delete a failing test, or loosen
+   `demoteUnverified` to make a fixture pass (Rattle's skill bans the exact
+   analogue: weakening a contract, strengthening a `requires`, or adding
+   `proved = False`). If a claim can't be proved from the evidence, leave
+   the goal open and say why — in this codebase that means: label it
+   Unclear with the reason, and file the probe as a fixture.
+5. Break the body on purpose: for invariant changes, include a mutation
+   check (tampered quote, masked evidence, duplicate quote — see
+   `docs/CONTRACTS.md` "Proofs") and confirm the suite refuses it.
+6. Done when `npm test` and `npm run build` both exit 0 — the build is the
+   verdict; a local skim is not.
 
 ## Rules that matter most
 

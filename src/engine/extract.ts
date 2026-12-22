@@ -16,6 +16,8 @@ export interface Candidate {
   approx?: boolean;
   /** A later correction in the request replaced this value ("5 pages. Actually 3 pages."). */
   superseded?: boolean;
+  /** A second, different value for the same noun was stated with no correction cue. */
+  ambiguous?: string;
   labelHint?: "unclear";
   meta?: Record<string, string>;
 }
@@ -34,6 +36,21 @@ const CORRECTION_WORDS = "(?:actually|instead|correction|i mean|rather|scratch t
 const CORRECTION_CUE_HEAD = new RegExp(`^\\W{0,3}${CORRECTION_WORDS}`, "i");
 const CORRECTION_CUE_TAIL = new RegExp(`${CORRECTION_WORDS}[\\s\\W]*$`, "i");
 
+/** Singular count nouns (and Devanagari equivalents) -> canonical plural id/title. */
+const SINGULAR_NOUN: Record<string, string> = {
+  page: "pages",
+  section: "sections",
+  screen: "screens",
+  form: "forms",
+  product: "products",
+  post: "posts",
+  image: "images",
+  user: "users",
+  chart: "charts",
+  "पेज": "pages",
+  "पृष्ठ": "pages",
+};
+
 const STOPWORDS = new Set([
   "a", "an", "the", "no", "not", "our", "your", "my", "this", "that", "with", "and", "or",
   "for", "of", "to", "in", "on", "we", "i", "need", "needs", "want", "wants", "have", "has",
@@ -44,8 +61,12 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function matches(text: string, source: string): { start: number; end: number; text: string }[] {
-  const re = new RegExp(source, "gi");
+function matches(
+  text: string,
+  source: string,
+  flags = "gi",
+): { start: number; end: number; text: string }[] {
+  const re = new RegExp(source, flags);
   const out: { start: number; end: number; text: string }[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
@@ -162,8 +183,13 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
   // Named deliverables / features. Longest phrase wins on overlap.
   const nounMatches: { id: string; text: string; start: number; end: number }[] = [];
   for (const d of LEXICON.deliverableNouns) {
-    const source = `\\b(?:${d.match.map(escapeRegExp).join("|")})\\b`;
-    for (const m of matches(text, source)) {
+    // JS \b is ASCII-only, so non-ASCII terms (Devanagari) need unicode
+    // letter-boundary lookarounds instead of \b.
+    const nonAscii = d.match.some((t) => /[^\x00-\x7F]/.test(t));
+    const source = nonAscii
+      ? `(?<![\\p{L}0-9])(?:${d.match.map(escapeRegExp).join("|")})(?![\\p{L}\\p{M}0-9])`
+      : `\\b(?:${d.match.map(escapeRegExp).join("|")})\\b`;
+    for (const m of matches(text, source, nonAscii ? "giu" : "gi")) {
       nounMatches.push({ id: d.id, text: m.text, start: expandStart(text, m.start), end: m.end });
     }
   }
@@ -213,34 +239,47 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
       } else {
         const rest = text.slice(m.end);
         // "a couple of pages": allow an intervening "of" before the noun.
-        const next = rest.match(/^\s+(?:of\s+)?([a-zA-Z]+)/);
+        // \p{L}\p{M} so Devanagari nouns ("५ पेज") count too — vowel signs
+        // are \p{M} marks, a letters-only capture truncates the word.
+        const next = rest.match(/^\s+(?:of\s+)?([\p{L}\p{M}]+)/u);
         if (!next) continue;
         noun = next[1].toLowerCase();
+        // Singular -> canonical plural ("4 page ka" -> feature.pages).
+        noun = SINGULAR_NOUN[noun] ?? noun;
         if (!LEXICON.countNouns.includes(noun)) continue;
         end = m.end + next[0].length;
       }
       if (!LEXICON.countNouns.includes(noun)) continue;
+      const digits = m.text.match(/^\d+/);
+      const title = `${digits ? digits[0] : m.text} ${noun}`;
+      // "Around 10 pages": a hedge immediately before the count makes it approximate.
+      const hedged = /\b(around|about|roughly|approximately|lagbhag|karib|takreeban)\s*$/i.test(
+        text.slice(Math.max(0, m.start - 16), m.start),
+      );
       const prevIdx = lastCount.get(noun);
       if (prevIdx !== undefined) {
         const prev = candidates[prevIdx];
         const gap = text.slice(prev.span.end, m.start);
-        if (
+        const cue =
           gap.length > 0 &&
           gap.length <= 60 &&
-          (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap))
-        ) {
+          (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap));
+        if (cue) {
           prev.superseded = true;
           supersede(prevIdx);
+        } else if (prev.title !== title && !prev.ambiguous) {
+          // Two different values, no correction cue ("Around 10 pages, illa 6 pages"):
+          // keep the first visible but demote it as ambiguous — never confirm either.
+          prev.ambiguous = title;
         }
       }
-      const digits = m.text.match(/^\d+/);
       const idx = push({
         id: `feature.${noun}`,
         kind: "feature",
-        title: `${digits ? digits[0] : m.text} ${noun}`,
+        title,
         span: { start: m.start, end },
         evidence: text.slice(m.start, end),
-        approx: Boolean(p.approx),
+        approx: Boolean(p.approx) || hedged,
       });
       if (idx !== null) lastCount.set(noun, idx);
     }
@@ -260,13 +299,14 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
   }
 
   // Budget: keep the amount phrase tight, not the whole sentence.
+  // Non-ASCII amount patterns (Devanagari) need the u flag for \p classes.
+  const amtMatches = (s: string) =>
+    LEXICON.amountPatterns.flatMap((p) => matches(s, p, /[^\x00-\x7F]/.test(p) ? "giu" : "gi"));
   for (const m of matches(text, "\\b(?:budget|price|cost|pay|fee)\\b")) {
     const clause = clauseAround(text, m.start, m.end);
     const seg = segmentAt(segments, m.start);
     const window = seg ?? clause;
-    const amount = LEXICON.amountPatterns
-      .flatMap((p) => matches(window.text, p))
-      .sort((a, b) => b.text.length - a.text.length)[0];
+    const amount = amtMatches(window.text).sort((a, b) => b.text.length - a.text.length)[0];
     const span = amount
       ? { start: window.start + amount.start, end: window.start + amount.end }
       : clause.text.trim().length <= 40
@@ -284,9 +324,7 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
 
   // A bare amount with no budget word is still a budget ("max $5k").
   if (!candidates.some((c) => c.id === "constraint.budget")) {
-    const amount = LEXICON.amountPatterns
-      .flatMap((p) => matches(text, p))
-      .sort((a, b) => b.text.length - a.text.length)[0];
+    const amount = amtMatches(text).sort((a, b) => b.text.length - a.text.length)[0];
     if (amount) {
       push({
         id: "constraint.budget",
