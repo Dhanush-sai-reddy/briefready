@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI-as-tester harness for BriefReady via NVIDIA NIM (Qwen3.5-35B-A3B).
+"""AI-as-tester harness for BriefReady via NVIDIA NIM (Qwen4-35B-A3B).
 
 Stdlib only. Needs a key: env NVIDIA_API_KEY, or ~/.config/nvidia/key (0600).
 Model id via env NIM_MODEL (default below — verify with --list-models once a
