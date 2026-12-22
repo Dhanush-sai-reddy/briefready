@@ -18,6 +18,9 @@ import { ExportBar } from "./components/ExportBar";
 import { SpecPanel } from "./components/SpecPanel";
 import { SourcePanel } from "./components/SourcePanel";
 import { AnswerTranscript } from "./components/AnswerTranscript";
+import { ClientView } from "./components/ClientView";
+import { ImportReply } from "./components/ImportReply";
+import { applyClientReply, decodeClientLink, encodeClientLink, parseClientReply } from "../engine/share";
 import { answerTranscript, auditView, challengeView, openQuestions } from "./honestyUi";
 import { briefToMarkdown, questionsToText } from "./exportBrief";
 
@@ -81,11 +84,30 @@ export default function App() {
   const markdown = brief ? briefToMarkdown(brief, items, state.accepted) : "";
   const questionText = brief ? questionsToText(brief) : "";
 
+  // Zero-server client answer link: questions ride in the URL fragment.
+  const clientHash = brief ? encodeClientLink(brief) : null;
+  const clientLink =
+    clientHash && typeof window !== "undefined"
+      ? `${window.location.origin}${window.location.pathname}${clientHash}`
+      : null;
+
   /** Brief including spec-injected questions, so those can be answered too. */
   const liveBrief = useMemo(
     () => (brief ? { ...brief, questions: [...brief.questions, ...extraQuestions] } : null),
     [brief, extraQuestions],
   );
+
+  /** A pasted client reply (from an answer link) flips matched labels via the Honesty Loop. */
+  const importReply = (text: string): number => {
+    if (!liveBrief) return 0;
+    const matches = parseClientReply(liveBrief, text);
+    if (matches.length === 0) return 0;
+    const next = applyClientReply(liveBrief, text, new Date().toISOString());
+    dispatch({ type: "answer", brief: next });
+    setChallenge(null);
+    setAudit(null);
+    return matches.length;
+  };
 
   /** The client (or judge) picked an answer chip: record it as a reply. */
   const answer = (questionId: string, option: string) => {
@@ -130,6 +152,11 @@ export default function App() {
     };
     setExtraQuestions((prev) => (prev.some((x) => x.id === q.id) ? prev : [...prev, q]));
   };
+
+  // Client answer-link mode: #client= fragment renders the read-only client page.
+  const clientPayload =
+    typeof window !== "undefined" ? decodeClientLink(window.location.hash) : null;
+  if (clientPayload) return <ClientView payload={clientPayload} />;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
@@ -306,6 +333,7 @@ export default function App() {
               onAnswer={answer}
             />
             {brief && <AnswerTranscript rows={answerTranscript(brief)} />}
+            <ImportReply onImport={importReply} />
           </section>
 
           <section className="mb-6" id="editable-brief">
@@ -318,7 +346,7 @@ export default function App() {
             />
           </section>
 
-          <ExportBar markdown={markdown} questions={questionText} />
+          <ExportBar markdown={markdown} questions={questionText} clientLink={clientLink} />
         </>
       )}
     </div>

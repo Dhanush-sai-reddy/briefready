@@ -5,7 +5,16 @@ function copy(text: string): Promise<void> {
   return Promise.reject(new Error("clipboard unavailable"));
 }
 
-export function ExportBar({ markdown, questions }: { markdown: string; questions: string }) {
+export function ExportBar({
+  markdown,
+  questions,
+  clientLink,
+}: {
+  markdown: string;
+  questions: string;
+  /** Zero-server #client= answer link for the client; omitted when no open questions. */
+  clientLink?: string | null;
+}) {
   const [msg, setMsg] = useState("");
 
   const doCopy = (text: string, what: string) =>
@@ -36,6 +45,16 @@ export function ExportBar({ markdown, questions }: { markdown: string; questions
       <button type="button" onClick={download} className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
         Download .md
       </button>
+      {clientLink && (
+        <button
+          type="button"
+          onClick={() => doCopy(clientLink, "Client answer link")}
+          title="Send this link to your client: they tap answers on their phone and copy back a reply you import below. The questions travel in the link itself - no server involved."
+          className="rounded bg-emerald-700 px-3 py-1.5 text-sm text-white hover:bg-emerald-800"
+        >
+          Copy client answer link
+        </button>
+      )}
       {msg && <span className="text-xs text-slate-500">{msg}</span>}
     </div>
   );
