@@ -1,85 +1,32 @@
-# BriefReady — Feature Gap Matrix
+# Feature Gap Matrix — BriefReady vs Top Live Competitors
 
-Compiled from `REPO_LANDSCAPE_ONLINE.md` and `COMPETITOR_MATRIX.md` (live sites probed 2026-12-17).
-Purpose: identify features BriefReady can claim that competitors do NOT ship, so the demo and README can lead with them.
+Compiled 22 Dec from `RESEARCH_SWEEP_22DEC.md` (GitHub API, Parallel, Exa, Firecrawl) and live-site scans. "Top competitors" = repos/sites surfaced in the Round 1 corpus scan (821 repos, 495 READMEs read) plus the two named closest peers.
 
-## Competitors surveyed (live deployed sites)
+| Feature | BriefReady | Dhakshin16/briefready ("Spec Sense") | John-Varghese-EH/BriefReady | Typical live rivals |
+|---|---|---|---|---|
+| **Requirement tree as primary view** (scope → deliverables → features → dates → decisions) | ✅ **BriefReady's core differentiator** — `BriefTree.tsx` + `graph.ts`, leads the demo | ❌ No tree (flat register) | ❌ No tree | ❌ 0 of ~495 live sites lead with tree |
+| **Depends-on / conflicts-with edges** | ✅ Paired reference badges per node | ❌ Contradiction detector exists but not tree-structured | ❌ Polarity detection only | ❌ Rarely drives questions |
+| **Per-item why-receipt** (reason + triggering span on every label) | ✅ Every Unclear/Missing has reason + span | ⚠️ Quoted-approval register, no per-item receipts | ⚠️ Exact-offset matching, no receipts | ❌ ~28 of 495 carry per-item quote (~6%) |
+| **Decision ledger** (accepted assumptions recorded, durable, exportable) | ✅ Ledger count in trust strip; R3: exportable "Decisions" section | ❌ No recorded ledger | ❌ No ledger | ❌ ~17 ledger mentions, none durable |
+| **Offset-verified quotes** (byte-for-byte at character offsets) | ✅ `demoteUnverified`; quotes rejected/demoted if not byte-match | ⚠️ Quote-verification firewall claimed | ✅ Exact-offset matching with auto-downgrade | ⚠️ ggoswami777 claims it, buried in UI |
+| **Honesty Loop** (challenge any label → watch what collapses without its evidence) | ✅ `challengeLabel` + mask-all challenge + self-audit counter | ❌ No challenge flow | ❌ No challenge flow | ❌ None found |
+| **PII masking before analysis** (same-length blanking; offsets never shift) | ✅ `pii.ts` + `chatlog.ts`; emails/phones/UPI/names masked | ❌ Addresses not masked (per threat model) | ✅ Masks addresses | ❌ Varies |
+| **Client never logs in** (zero-server `#client=` answer link via URL fragment) | ✅ Copy-only export; client taps answers on phone | ❌ Unknown | ❌ Unknown | ❌ Many require accounts |
+| **Shareable question pack** (copy/paste to client; reply import flips labels) | ✅ `ImportReply.tsx` + `share.ts`; longest byte-match option mapping | ❌ No shareable pack | ❌ No shareable pack | ⚠️ vaishnavi-codes07 has this |
+| **Deterministic, no LLM in trust path** (pure TS; no network; no clock; no randomness) | ✅ Engine never throws; same input ⇒ byte-identical brief | ❌ Hybrid LLM core | ❌ Hybrid LLM core | ❌ Most use LLM extraction |
+| **Live demo deployed** | ✅ GitHub Pages (this repo) | ✅ Deployed | ✅ Deployed | Mixed |
 
-| Repo | Stars | Stack | Live URL | Key differentiator they claim |
-|------|-------|-------|----------|-------------------------------|
-| ggoswami777/BriefReady | 11 | Next.js + TS + Postgres (LLM) | vercel | Quote-verified briefs, "nothing invented" |
-| Aman-2311/briefready-cybertron | 3 | Next.js + TS | vercel | 5-stage scope lifecycle (Audit → Clarify → Agree → Compare → Deliver) |
-| NetRunnerXD/BriefReady | 2 | TS | briefreadygo.cv | Agent emails client, loops until sign-off |
-| Utkarshbyte/BriefReady | 3 | Next.js + FastAPI + Gemini | vercel | Scope diff between versions |
-| shinchxn/BriefReady | - | - | vercel | 3 privacy modes (AI / PII mask / local offline) |
-| shubham392007/CodeAstra | 4 | Vite + TS + Supabase + Python | vercel | WhatsApp/PDF/email ingestion, CONFLICTING state |
-| vaishnavi-codes07/BriefReady_Round3 | 3 | Vanilla HTML/JS | netlify | Shareable questionnaire, PII masking, scope-creep check |
-| anand-deepankar | 0 | - | vercel | WhatsApp/.eml drop, PII masking, Hinglish, Groq AI |
-| abhiyadavj2006 | 2 | - | vercel | 192-tool suite (pricing, proposals, contracts, invoices…) |
+## The gap BriefReady owns
 
-## Feature presence matrix
+No single competitor holds the combination: **tree + per-item why-receipts + recorded decision ledger + offset-verified quotes + Honesty Loop + zero-login client flow**. Pairwise overlaps are 1–3 repos each.
 
-| Feature | BriefReady | ggoswami777 | Aman-2311 | NetRunnerXD | shinchxn | shubham392007 | vaishnavi-codes07 |
-|---------|-----------|-------------|-----------|-------------|----------|---------------|-------------------|
-| Paste → Confirmed/Unclear/Missing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Verbatim quote per item | ✅ | ✅ | - | - | - | - | - |
-| **Exact char-offset verification** | ✅ | ✅ (claimed) | - | - | - | - | - |
-| **Requirement tree/graph (primary view)** | ✅ | - | - | - | - | - | - |
-| **Conflict edges between requirements** | ✅ | - | - | - | ✅ (CONFLICTING state) | - | - |
-| **Why-receipt per label** | ✅ | - | - | - | - | - | - |
-| **Decision/assumption ledger** | ✅ | - | ✅ (baselines) | - | - | - | - |
-| **Contradiction-aware question prioritisation** (unblocks N) | ✅ | ✅ (prioritised) | ✅ | - | - | - | - |
-| Question cards with **why + suggested answers** | ✅ (shipped; corrected 22 Dec — was marked "planned") | - | ✅ (checklist JSON) | - | - | - | - |
-| **Trust strip: N items · M quotes verified · R rejected** | ✅ (shipped; corrected 22 Dec — was marked "planned") | - | - | - | - | - | - |
-| Client never logs in | ✅ | ✅ (no-login form) | ✅ | - | ✅ | - | ✅ |
-| Copy/download Markdown brief | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Offline-first (no network in core path) | ✅ | ⬜ (LLM core) | - | - | ✅ (one mode) | - | ✅ |
-| No AI invention (deterministic engine) | ✅ | ⬜ (LLM + guardrails) | - | ⬜ (LLM agent) | ✅ (one mode) | - | ✅ |
-| Multilingual / Hinglish | ⬜ | ✅ | ✅ | - | - | - | - |
-| Document ingestion (PDF/WhatsApp/.eml) | - | - | - | - | - | ✅ | - |
-| Agentic client follow-up (emails client) | - | - | - | ✅ | - | - | - |
-| Scope diff across versions | - | - | ✅ | - | - | - | - |
-| Voice notes | - | - | - | - | - | - | - |
+**Our originality budget** (per R2_SUBMISSION §4): structure and accountability, not contradiction detection or offline operation (both common in the corpus).
 
-⬜ = planned but not yet implemented
+## Where rivals are moving (22 Dec)
 
-## Gaps BriefReady can claim first
+- Dhakshin16/briefready: pushing video + card-control UI changes (presentation polish).
+- John-Varghese-EH: bug fixes + browser extension push.
+- haldkardevansh-76: UI entrance-sequence polish.
+- swiftcoder0, venkatasaiaitha: no commits since 21 Dec.
 
-### 1. Requirement tree as the primary artifact (confirmed unique)
-- **Evidence:** `REPO_LANDSCAPE_ONLINE.md` §4: "No live landing page leads with a requirement tree / graph."
-- **Demo hook:** Show the tree hero-first. Every node has `depends on` / `conflicts with` edges. Competitors show flat cards.
-
-### 2. Why-receipt + decision ledger combination (confirmed unique)
-- **Evidence:** `COMPETITOR_MATRIX.md`: triple intersection (tree + receipts + ledger) = 0 across 495 READMEs; live sites confirmed none show per-label "why".
-- **Demo hook:** Click any Unclear node → shows the exact client span + reason. Accepting an assumption logs it to the ledger ("not from client text").
-
-### 3. Contradiction-aware question pack with "unblocks N" priority
-- **Evidence:** No live site renders a question card that says "unblocks 4 items" and highlights those nodes in the tree.
-- **Demo hook:** Hover a question card → highlight dependent tree nodes.
-
-### 4. Trust strip with live verification counters
-- **Evidence:** ggoswami777 claims exact-substring lock but does not surface a visible counter strip (`N quotes verified · R rejected`).
-- **Demo hook:** Top strip reads "12 items · 7 quotes verified at exact offsets · 0 rejected · 1 assumption logged."
-
-### 5. Deterministic + offline as privacy choice (not novelty)
-- **Evidence:** shinchxn already sells "100% Local Offline"; do NOT claim novelty.
-- **Positioning:** "Client messages never leave your browser — offline by design, not as a gimmick."
-
-## What to AVOID copying (bloat traps)
-
-| Competitor bloat | Why avoid |
-|------------------|-----------|
-| ggoswami777 monorepo (turbo, 4 packages) | Heavy for a weekend build; LLM-dependent core |
-| hridaydedhia marketplace + auth + messaging | Drifts from the PS into a platform |
-| abhiyadavj2006 192-tool suite | Scope creep — cautionary example |
-| NetRunnerXD email agent + Supabase | Needs email + backend; not private/offline |
-| shubham392007 PDF/WhatsApp ingestion | Doubles UI work; not in PS scope |
-| AtlantisExoLab voice notes | Off-scope for a paste-first brief tool |
-
-## Recommendation for the demo script
-
-1. **Hero:** tree view (not cards) — real multi-sentence request, not just "modern website quickly".
-2. **Proof:** click a Confirmed node → quote highlight at exact offset + trust strip counter updates.
-3. **Accountability:** click an Unclear node → why-receipt + span; accept assumption → ledger entry appears.
-4. **Differentiation:** hover a question card → tree nodes it unblocks highlight; card shows "unblocks N items".
-5. **Close:** copy/download Markdown brief; client never logs in.
+**Our counter-assets:** live tree demo + screenshot in README + Honesty Loop differentiator + verified problem stats (Ignition 57% unbilled loss; Magesh 17–33% hallucination; freelancermap 55% unclear briefings).
