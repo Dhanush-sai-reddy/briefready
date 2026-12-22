@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { analyze, answerQuestion, challengeLabel, runSelfAudit } from "../engine";
 import type { ChallengeResult, SelfAuditResult } from "../engine/honesty";
 import type { BriefItem, Question } from "../engine/types";
@@ -37,6 +37,16 @@ const SAMPLES = [
 ];
 
 export default function App() {
+  // Track the URL fragment so a #client= link opened in an already-open tab
+  // (hash-only navigation, no reload) still switches to the client view.
+  const [locHash, setLocHash] = useState(() =>
+    typeof window !== "undefined" ? window.location.hash : "",
+  );
+  useEffect(() => {
+    const onHash = () => setLocHash(window.location.hash);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const { state, dispatch } = useBriefStore();
   const [highlighted, setHighlighted] = useState<string[]>([]);
   const [activeItem, setActiveItem] = useState<string>();
@@ -154,8 +164,7 @@ export default function App() {
   };
 
   // Client answer-link mode: #client= fragment renders the read-only client page.
-  const clientPayload =
-    typeof window !== "undefined" ? decodeClientLink(window.location.hash) : null;
+  const clientPayload = decodeClientLink(locHash);
   if (clientPayload) return <ClientView payload={clientPayload} />;
 
   return (

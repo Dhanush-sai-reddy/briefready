@@ -13,6 +13,7 @@ Live demo: https://dhanush-sai-reddy.github.io/briefready/
 5. Click **"Accept as confirmed"** on an unclear node — the assumption is logged in the decision ledger, never silent.
 6. Click **Run self-audit** — it re-runs every request-backed label without its quote and reports what collapses (the honesty check, computed live).
 7. Export with **Copy brief** / **Download .md** — the client never logs in; they receive text.
+8. Or click **Copy client answer link** and send it to the client: they tap answers on their phone (no login, the questions travel inside the link itself) and copy back a numbered reply. Paste it into **Import client reply** — matched labels flip to Confirmed with "From client reply" provenance. Client contact details (email/phone/UPI) in any pasted request are hidden on your device before analysis.
 
 ![BriefReady analysing the bakery sample: requirement tree with verified quotes, why-receipts, and the source panel](docs/bakery-demo.png)
 
