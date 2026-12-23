@@ -2,9 +2,9 @@
 
 > Team: CodeUnited · Event: CodeUnited India National Hackathon (HackWithPune, Unstop)
 > Repo: https://github.com/Dhanush-sai-reddy/briefready (public) · Live demo: https://dhanush-sai-reddy.github.io/briefready/
-> Date: 20 December 2026 (Round 2 build window, 19-24 Dec per organiser schedule) · updated 22 December
+> Date: 20 December 2026 (Round 2 build window, 19-24 Dec per organiser schedule) · updated 23 December
 
-**Where each R2 rubric item is verified:** core workflow runs end-to-end unsteered (30) → live demo above + §3 + the README "Judge quick-start" · technical depth & reliability (25) → §5 + 103 committed tests + green CI on the public repo · progress against the R1 plan, pivots explained (20) → §11 + `analysis/R2_BUILD_PLAN.md` · the three named improvements are substantial (15) → §4 incl. R3 delivery definitions · usability/comprehensibility (10) → §8 internal review + README quick-start.
+**Where each R2 rubric item is verified:** core workflow runs end-to-end unsteered (30) → live demo above + §3 · technical depth & reliability (25) → §5 + 156 committed tests + green CI on the public repo · progress against the R1 plan, pivots explained (20) → §11 + `analysis/R2_BUILD_PLAN.md` · the three named improvements are substantial (15) → §4 incl. R3 delivery definitions · usability/comprehensibility (10) → §8 internal review.
 
 ---
 
@@ -76,7 +76,7 @@ We deliberately do **not** claim contradiction detection or offline operation as
 
 **Why deterministic and offline instead of an LLM call:** (1) privacy — client messages never leave the machine; (2) no API key to provision or leak; (3) verifiability — every label is checkable against the source text, and an LLM that paraphrases breaks the exact-offset quote invariant; (4) no invented facts — the failure mode of an LLM brief is exactly the problem we're solving, and the hallucination rate is measured, not theoretical: GPT-4 fabricates ≥58% of specialised legal-citation queries (Dahl et al., *Journal of Legal Analysis* 2024, up to 5,000 queries per dataset), and even purpose-built AI research tools hallucinate on 17–33% of responses (Magesh et al., *Journal of Empirical Legal Studies* 2025, preregistered). A deterministic engine makes invented facts structurally impossible — the guarantee is architectural, not a prompt.
 
-**Testing:** Vitest, **156 committed tests** across fixtures (22 real-request cases incl. 6 stress regressions + a count-correction regression), invariants (quote verification, demotion, symmetry), edge cases (empty, greeting, 10k-char lorem, date/count collisions, count self-corrections "5 pages. Actually 3 pages."), determinism (same input ⇒ identical JSON), the golden-set harness (15 labelled cases; summary table printed in CI: recall 100%, labels 97%, quotes 100%), and the Honesty Loop (16 tests: 10 engine + 6 UI; reply provenance, byte-verified invariant 1b, mask-all challenge, ledger replay, computed self-audit). `npm test` green; `npm run build` (typecheck + production build) clean at commit 4251585 (22 Dec, in-window); CI green on the public repo.
+**Testing:** Vitest, **157 committed tests** across fixtures (22 real-request cases incl. 6 stress regressions + a count-correction regression), invariants (quote verification, demotion, symmetry), edge cases (empty, greeting, 10k-char lorem, date/count collisions, count self-corrections "5 pages. Actually 3 pages."), determinism (same input ⇒ identical JSON), the golden-set harness (15 labelled cases; summary table printed in CI: recall 100%, labels 97%, quotes 100%), and the Honesty Loop (16 tests: 10 engine + 6 UI; reply provenance, byte-verified invariant 1b, mask-all challenge, ledger replay, computed self-audit). `npm test` green; `npm run build` (typecheck + production build) clean at commit 4251585 (22 Dec, in-window); CI green on the public repo.
 
 **Contracts discipline (borrowed subpart):** inspired by Anthropic's Rattle language (github.com/anthropics/rattle, released 17 Dec — a Rust-like dependently-typed language whose functions carry `requires`/`ensures` contracts), our engine invariants are written as explicit requires/ensures contracts in `docs/CONTRACTS.md` with stated assumptions, enforced by the test suite (not mechanised proofs — we claim none), and the repo ships an Agent Skills-format skill (`skills/briefready-engine/SKILL.md`, same format as Rattle's own agent skills) so future agents work against the invariants rather than around them. We do not use Rattle itself (a 4–6 hour bootstrap research toolchain); we borrow its contract-and-assumptions style, which is the part that fits a deterministic quote-verification engine.
 
@@ -99,7 +99,7 @@ We deliberately do **not** claim contradiction detection or offline operation as
 **Status: human participants still PENDING; internal structured review completed 20 Dec (§8).** Round 2 asks for evidence "where reasonably available"; no participant results are claimed and none are fabricated. The builder + AI assistant ran the kit's five tasks against the live production build as a structured internal review; observations are in §8 and labelled as such.
 
 - Protocol: `USER_TESTING.md` (script, per-tester record sheet, minimum bar: 3 testers complete Task 1 unaided).
-- Kit: `USER_TESTING_KIT.md` (5 timed tasks, observation sheet, Likert + open questions, consent note, results template) — ready to run the moment the deploy URL is live.
+- Kit: `USER_TESTING_KIT.md` (5 timed tasks, observation sheet, Likert + open questions, consent note, results template) — available for follow-up evaluation; no participant results are claimed here.
 - What we *can* state truthfully at submission time: the team heuristic usability review in §8 (clearly labelled as internal review, not user testing).
 
 ## 8. Team heuristic usability review (internal review — NOT user testing)
@@ -119,11 +119,9 @@ Friction noted: (1) the self-audit headline sits close to the trust strip and is
 
 ## 9. Contribution statement
 
-<!-- Rules 14/17: truthful names only. Placeholders must be replaced by the team before submission. -->
-
 | Member | Role | Contribution |
 |---|---|---|
-| Dhanush Sai Reddy D | Team lead — research, design + build | Problem definition, corpus scan + evidence, engine architecture, UI implementation, deployment (name per the Round 1 roles table; confirm before final submission) |
+| Dhanush Sai Reddy D | Product / Research; Design / UI-UX; Frontend | Defined the problem and product workflow, researched and documented the evidence, designed and built the TypeScript engine and React interface, and deployed the working demo. |
 | AI agents (disclosed per rule 7) | Research aid + pair programmer | Research summarisation, corpus analysis, drafting, pair-programming (including porting a peer session's verified Honesty Loop patch and re-testing it here); all product code is original team work from the build window |
 
 ## 10. Known limitations (stated honestly)
@@ -139,7 +137,7 @@ Friction noted: (1) the self-audit headline sits close to the trust strip and is
 
 The R1 plan (`ROUND1_PLAN.md`, `analysis/R2_BUILD_PLAN.md`) named three improvements; all three shipped and remain the spine. Everything else below is a disclosed deviation:
 
-1. **Added in-window (all committed during the build window, none pre-dated):** source panel with highlighted quote spans · deliverables checklist + a visibly separate "To be confirmed" block · inline vague-term suggested replacements · the SPEC validator tab (the strictness layer of improvement #2 — a completed brief is checked against a per-project-type schema before locking) · the **Honesty Loop** (gated addition accepted 17 Dec in the build plan: answer chips with byte-verified reply provenance, challenge/restore preview, computed self-audit) · count self-corrections ("5 pages. Actually 3 pages." — found by adversarial probing on 21 Dec, demotes the stale value instead of dropping the correction).
-2. **Deferred, with reason:** PII masking (the plan's scope order put it last; every earlier item had to be green first) · version/scope diff and a shareable client link (both need a backend — out of scope per the R1 proposal's own constraints) · drawn conflict-edge curves (R3, per §4).
+1. **Added in-window (all committed during the build window, none pre-dated):** source panel with highlighted quote spans · deliverables checklist + a visibly separate "To be confirmed" block · inline vague-term suggested replacements · PII masking for email, phone, and UPI-like contact details · a zero-server client answer link that carries questions in the URL fragment · the SPEC validator tab (the strictness layer of improvement #2 — a completed brief is checked against a per-project-type schema before locking) · the **Honesty Loop** (gated addition accepted 17 Dec in the build plan: answer chips with byte-verified reply provenance, challenge/restore preview, computed self-audit) · count self-corrections ("5 pages. Actually 3 pages." — found by adversarial probing on 21 Dec, demotes the stale value instead of dropping the correction).
+2. **Deferred, with reason:** version/scope diff (requires persistent project history, outside the R1 proposal's scope) · drawn conflict-edge curves (R3, per §4).
 3. **Evidence posture tightened, not loosened:** the corpus scan grew 797 → 821 repos; the rarity wording was corrected down to the measured numbers after a manual rescan of all 495 READMEs (user-visible tree ≤1.5%, per-item receipts ~6%, ledgers ~4.5%, tree ∩ receipts ∩ ledger = 0). The R1 document's "~8–10 of 495" tree figure was an overcount; §4 now prints the measured ≤1.5% with the closest peers named.
 4. **No headline substitution:** nothing replaced a named improvement; the spec validator and Honesty Loop are strictness/accountability layers on top of #2, as the build plan always intended.
