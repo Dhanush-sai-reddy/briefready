@@ -19,6 +19,7 @@ import { SpecPanel } from "./components/SpecPanel";
 import { SourcePanel } from "./components/SourcePanel";
 import { AnswerTranscript } from "./components/AnswerTranscript";
 import { ClientView } from "./components/ClientView";
+import { MentionedPanel } from "./components/MentionedPanel";
 import { ImportReply } from "./components/ImportReply";
 import { applyClientReply, decodeClientLink, encodeClientLink, parseClientReply } from "../engine/share";
 import { answerTranscript, auditView, challengeView, openQuestions } from "./honestyUi";
@@ -303,6 +304,15 @@ export default function App() {
               </ul>
             </div>
           )}
+
+          <MentionedPanel
+            items={items}
+            accepted={state.accepted}
+            onSelect={(id) => {
+              setActiveItem(id);
+              document.getElementById(`node-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+          />
 
           <div className="mb-6">
             {state.tab === "tree" && (
