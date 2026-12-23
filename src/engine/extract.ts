@@ -125,6 +125,10 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
 
   const isNegative = (span: Span): boolean => {
     const clause = clauseAround(text, span.start, span.end);
+    // "Not just a blog — also a shop": "not just/only" scopes over what's
+    // coming in addition, it does not exclude the noun (battery2, 23 Dec).
+    const before = clause.text.slice(0, Math.max(0, span.start - clause.start));
+    if (/\bnot\s+(?:just|only)\b/i.test(before)) return false;
     return LEXICON.negativePatterns.some((p) => new RegExp(p.regex, "i").test(clause.text));
   };
 

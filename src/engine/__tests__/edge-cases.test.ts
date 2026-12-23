@@ -272,6 +272,31 @@ describe("PII masking (rival-parity, 22 Dec)", () => {
     expect(analyze(big)).toEqual(a);
   });
 
+  it("r39 ordinal and month-first dates are real deadlines", () => {
+    const a = analyze("Landing page with 4 sections. Deadline is March 15th, strict.");
+    expect(a.items.find((i) => i.id === "date.deadline")?.label).toBe("confirmed");
+    const b = analyze("Website with 3 pages. Deadline is the 20th of March.");
+    expect(b.items.find((i) => i.id === "date.deadline")?.label).toBe("confirmed");
+  });
+
+  it("r40 Hinglish relative dates and durations register as (unclear) deadlines", () => {
+    const a = analyze("Brochures chahiye, 2 page. Kal EOD tak final file chahiye, urgent hai.");
+    expect(a.items.find((i) => i.id === "date.deadline")?.label).toBe("unclear");
+    const b = analyze("Shop website chahiye, 8 pages. Budget 1,00,000. Deadline 30 din me.");
+    expect(b.items.some((i) => i.id === "date.deadline" || i.id === "decision.deadline")).toBe(true);
+  });
+
+  it("r41 'not just a blog' is not an exclusion (battery2)", () => {
+    const b = analyze("Not just a blog — a full shop with checkout too. 6 pages total.");
+    expect(b.items.find((i) => i.id === "feature.blog-exclusion")).toBeUndefined();
+    expect(b.items.some((i) => i.id === "feature.blog")).toBe(true);
+  });
+
+  it("r42 Hinglish responsibility ('content hum denge') confirms content ownership", () => {
+    const b = analyze("Website banana hai, 5 pages. Content hum denge, photos bhi hum bhej denge.");
+    expect(b.items.some((i) => i.id === "responsibility.content")).toBe(true);
+  });
+
   it("r26 a clean request is untouched (no masking, no counter)", () => {
     const req = "Landing page with 3 sections, deadline 2026-01-10, budget $2,000.";
     const b = analyze(req);

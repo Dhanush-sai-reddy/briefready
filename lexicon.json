@@ -263,6 +263,10 @@
     {
       "id": "duration.in",
       "regex": "\\b(?:in|within)\\s+(\\d{1,2})\\s+(days?|weeks?|months?)\\b"
+    },
+    {
+      "id": "duration.din",
+      "regex": "\\b(\\d{1,2})\\s+din\\b"
     }
   ],
   "relativeDatePatterns": [
@@ -277,6 +281,14 @@
     {
       "id": "date.byday",
       "regex": "\\b(?:by|before)\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b"
+    },
+    {
+      "id": "date.hinglish",
+      "regex": "\\b(?:kal|aaj)\\s+(?:eod\\s+)?(?:tak|subah|shaam|ratri)\\b"
+    },
+    {
+      "id": "date.hinglish-next",
+      "regex": "\\bagle\\s+(?:hafte|mahine|somvaar|mangalvaar|budhvaar|guruvaar|shukravaar|shanivaar|ravivaar)\\b"
     }
   ],
   "amountPatterns": [
@@ -322,7 +334,11 @@
     },
     {
       "id": "date.month",
-      "regex": "\\b(\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s*\\d{0,4})\\b"
+      "regex": "\\b(\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s*\\d{0,4})\\b"
+    },
+    {
+      "id": "date.month-first",
+      "regex": "\\b((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:st|nd|rd|th)?(?:\\s*,?\\s*\\d{4})?)\\b"
     }
   ],
   "responsibilityPatterns": [
@@ -341,6 +357,14 @@
     {
       "id": "responsibility.hosting",
       "regex": "\\b(hosting|domain|server)\\s+(?:is|will be)\\s+(?:provided|handled)\\b"
+    },
+    {
+      "id": "responsibility.content",
+      "regex": "\\bhum\\s+(?:content|copy|text|photos|images|details)?\\s*(?:denge|bhejenge|provide\\s+karenge)\\b"
+    },
+    {
+      "id": "responsibility.content",
+      "regex": "\\b(?:content|copy|text|photos|images)\\s+hum\\s+(?:denge|bhejenge)\\b"
     }
   ],
   "negativePatterns": [
