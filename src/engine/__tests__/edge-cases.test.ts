@@ -297,6 +297,13 @@ describe("PII masking (rival-parity, 22 Dec)", () => {
     expect(b.items.some((i) => i.id === "responsibility.content")).toBe(true);
   });
 
+  it("r43 grouped phone formats (2-3-5 dashes) are masked, no leak (fuzz round 3)", () => {
+    const b = analyze("Call +91 98-765-43210 or mail old@1990s-mail.co.uk — website, 3 pages, $900 budget.");
+    expect(b.request).not.toContain("98-765-43210");
+    expect(b.request).not.toContain("1990s-mail");
+    expect(b.stats.piiMasked).toBeGreaterThanOrEqual(2);
+  });
+
   it("r26 a clean request is untouched (no masking, no counter)", () => {
     const req = "Landing page with 3 sections, deadline 2026-01-10, budget $2,000.";
     const b = analyze(req);
