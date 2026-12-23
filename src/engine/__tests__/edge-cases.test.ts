@@ -247,6 +247,31 @@ describe("PII masking (rival-parity, 22 Dec)", () => {
     expect(lf?.label).not.toBe("confirmed");
   });
 
+  it("r36 chat log: freelancer words still analysed, chrome gone, Hinglish counts", () => {
+    const req =
+      "[22/12/26, 10:01 AM] Dev: Sure sir, pages?\n[22/12/26, 10:02 AM] Ramesh: 5 pages thaan, shop site. Ajanta Traders owner nan.";
+    const b = analyze(req);
+    expect(b.items.find((i) => i.id === "feature.pages")?.label).toBe("confirmed");
+    expect(b.request).not.toContain("10:01 AM");
+    expect(b.items.find((i) => i.id === "date.deadline")).toBeUndefined();
+  });
+
+  it("r37 chat log: ordinary bracketed text without speakers is kept", () => {
+    const req = "Website with 3 pages [draft v2]. Budget $2,000 for the landing page.";
+    const b = analyze(req);
+    expect(b.request).toContain("[draft v2]");
+    expect(b.items.some((i) => i.id === "feature.pages")).toBe(true);
+  });
+
+  it("r38 large input completes deterministically (bench sanity, rival parity)", () => {
+    const big = ("We need a website with 5 pages and a contact form. ".repeat(400)) + "Budget $9,000.";
+    const start = performance.now();
+    const a = analyze(big);
+    expect(performance.now() - start).toBeLessThan(5000);
+    expect(a.items.length).toBeLessThanOrEqual(60);
+    expect(analyze(big)).toEqual(a);
+  });
+
   it("r26 a clean request is untouched (no masking, no counter)", () => {
     const req = "Landing page with 3 sections, deadline 2026-01-10, budget $2,000.";
     const b = analyze(req);
