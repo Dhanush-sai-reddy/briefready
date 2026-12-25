@@ -101,3 +101,28 @@ backend/auth (against our offline promise).
 - Freeze rule: nothing new after 18:00 on 29 Dec. Revert any red commit
   within 45 minutes; a green smaller R3 beats a broken bigger one.
 - Every member files separately again (solo team: just Dhanush).
+
+## Corpus sweep — 25 Dec 22:15 IST (pre-window)
+
+- GitHub search `briefready` total: **1,065 repos** (was 908 on 21 Dec; +157 in 4 days).
+- Repos pushed on 25 Dec: 28+. Cloned and inspected the 11 most substantive
+  (snehakalyankar26-del, akash-taurus, RDG-1100, maddyleana820-spec,
+  CuratedChaos, kunalraha-ai, MohamedAli077, sanjaykumarpathak640-png,
+  Mansi-rani, premapremamavinatop-sys, rjshekhar887).
+- Result: **0 of 11** have a requirement tree, **0** have a decision ledger,
+  **0** have a challenge/self-audit loop. Closest new entrant:
+  `snehakalyankar26-del/BriefReady` (78 tests, Gemini hybrid + rule engine
+  fallback, Evidence Lock highlight, shareable `/approve` link, PDF) — no
+  tree, no ledger. `akash-taurus/BriefReady` (82 tests, Next.js + Groq/Gemini,
+  quote verification) — no tree/ledger.
+- Top-5 rivals unchanged: Dhakshin idle since 22 Dec (95 tests + 23 browser
+  e2e + video); John pushed 25 Dec 113 tests + Chrome/Opera extensions;
+  swiftcoder0 idle since 19 Dec; venkata 18 tests; haldkar 0 tests.
+- Ours: 157 tests, live 200, repo clean at `15d053f`. Combo gap holds:
+  tree ∩ receipts ∩ ledger ∩ Honesty Loop = 0 across all checked repos.
+
+### Reset note
+
+The March-to-R3 plan starts on **Sat 26 Dec 23:59 IST** — that is ~26 hours
+from now, not tonight. Use Friday night + Saturday to confirm the seat
+(₹399) and line up 3 testers for Sun 27 / Mon 28.
