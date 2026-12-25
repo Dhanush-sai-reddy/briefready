@@ -73,6 +73,31 @@ credible roadmap. Demo access mandatory (ours: open link, no login ✓).
 | Tue 29, ≤18:00 | Freeze. Final test/build/deploy, R3_SUBMISSION.md + PDF, smoke run | all green, PDF ≤7pp |
 | Tue 29, ≤21:00 | Submit (buffer 2h57m) | filed |
 
+## Rival-parity additions (from fresh clone read, 25 Dec)
+
+Rival state rechecked 25 Dec (all five cloned): Dhakshin idle since 22 Dec
+(WhatsApp speaker-attributed ingestion + client answer link + scope-creep
+check, 95 tests, tour+video); John pushed 24 Dec (preloader), 107 tests,
+Chrome+Opera extension, scope drift, proof links; haldkar idle, 0 tests,
+generative previews; swiftcoder0 idle since 19 Dec; venkata 18 tests.
+Nobody widened the gap after R2 — the plan below stays focused.
+
+Parity items worth adding *after* the named three (in this order):
+
+1. **WhatsApp speaker selection** (Dhakshin parity): parse chat-export
+   lines with speakers; UI dropdown picks whose words count as evidence;
+   other speakers blanked same-length before analysis; timeline
+   replacements ("5 pages" 12 Dec → "8 pages" 14 Dec) shown in order.
+   ~3h incl. tests. Cut if Imp 1 edges slip.
+2. **Scope-drift diff** (John + Dhakshin parity): paste a follow-up
+   message against the agreed brief → changed / new / contradicts list
+   with quotes + a copy-ready change-order reply. Engine `diffBriefs`
+   on two Briefs; ~2h. Cut first if time squeezes.
+
+Explicitly not chasing: browser extensions (store/distribution game, not
+scoring here), demo video (not required), generative previews (haldkar's
+lane, off-brief), backend/auth (against our offline promise).
+
 ## Risks / rollback
 
 - Drawn edges are the only layout-risk item: one commit, revert if it
