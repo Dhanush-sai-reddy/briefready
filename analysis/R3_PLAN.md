@@ -67,39 +67,67 @@ evidence, the straight path working repeatedly is the scored thing.
   the R3 report. Fixes from friction points beat new features here.
 - Mobile pass at 390px after edge-drawing lands (overflow check in smoke).
 
-## Schedule (IST)
+## Schedule (IST) — adopted plan, supersedes the 25 Dec "no rival features" note
 
-| When | Work | Exit check |
+Full evaluation + adoption detail: `analysis/R3_COMPETITOR_EVALUATION.md`.
+Owner reset 26 Dec: **read every rival, score us vs each on their basis, and
+adopt whatever beats us into the plan** (hours budget now open). Priority is
+still P0 named three first, then P1 adopted rival strengths, then P2 if green.
+
+### P0 — the named three (rule 21 contract): ~11h, never displaced
+| # | Item | Exit check |
 |---|---|---|
-| Fri 25 | This plan; confirm seat + ₹399 in WhatsApp/email; recruit 3 testers for 27–28 Dec | seat confirmed |
-| Sat 26, 23:59 | Window opens. Baseline: pull, `npm test`, build, live check | 157+ green |
-| Sun 27 AM | Imp 2: ledger export + lock surfacing + tests | export contains Decisions |
-| Sun 27 PM | Imp 3: date/amount value conflicts + tests; tester session 1 | r43+ tests green |
-| Mon 28 AM | Imp 1: drawn connectors (+mobile simplification); WhatsApp speaker selection if edges land early | screenshot desktop+390 |
-| Mon 28 PM | Keyboard nav; scope-drift diff if time; tester sessions 2–3; fuzz round 4 | sheets recorded |
-| Tue 29, ≤18:00 | Freeze. Final test/build/deploy, R3_SUBMISSION.md + PDF, smoke run | all green, PDF ≤7pp |
-| Tue 29, ≤21:00 | Submit (buffer 2h57m) | filed |
+| P0-1 | Imp 2 ledger export + spec lock | Decisions section iff ledger non-empty; digest changes with ledger |
+| P0-2 | Imp 3 date/amount value conflicts + live re-rank | new tests green; golden unchanged |
+| P0-3 | Imp 1 drawn connectors + keyboard nav | screenshot desktop+390; Tab/a11y intact |
 
-## Rival-parity additions (from fresh clone read, 25 Dec)
+### P1 — adopted from rivals (closes completeness/usability gaps): ~15h
+| # | Item | Taken from | Est |
+|---|---|---|---|
+| A1 | WhatsApp speaker attribution (Android+iPhone exports, client guess by ask-words, blank non-client same-length, timeline spans, media/voice/deleted flags, speaker toggle) | Dhakshin `chat.ts` | 4h |
+| A2 | Unmatched clauses tray (no clause silently dropped; mark out-of-scope) | Venkata | 2h |
+| A3 | Guided tour / 3-step onboarding (`?tour=1`, skip/Esc, first-visit hint) | Dhakshin + swift | 3h |
+| A4 | Lexicon gaps: commercial/payment-risk vague terms + relative timelines (tomorrow, this week, eod, right away) | John `scanner.ts` | 2h |
+| A5 | Normal-use browser e2e + axe a11y: full journey desktop+390, zero console errors | Dhakshin + swift | 3h |
+| A6 | "Ready to quote?" verdict box naming open price-changing decisions | Dhakshin + haldkar | 1h |
 
-Rival state rechecked 25 Dec (all five cloned): Dhakshin idle since 22 Dec
-(WhatsApp speaker-attributed ingestion + client answer link + scope-creep
-check, 95 tests, tour+video); John pushed 24 Dec (preloader), 107 tests,
-Chrome+Opera extension, scope drift, proof links; haldkar idle, 0 tests,
-generative previews; swiftcoder0 idle since 19 Dec; venkata 18 tests.
-Nobody widened the gap after R2 — the plan below stays focused.
+### P2 — only if P0+P1 are green and time remains: ~7.5h
+| # | Item | Taken from | Est |
+|---|---|---|---|
+| A7 | Scope-drift diff vs baseline → new/changed/contradicts/answered with quotes + change-order reply | John + Dhakshin | 4h |
+| A8 | Design tokens: hex/rgb/hsl colors + font families as confirmed constraints | John | 2h |
+| A9 | Typo suggestions for near-miss vague words | haldkar/Dhakshin | 1.5h |
 
-Decision (25 Dec, owner): **not chasing rival features.** WhatsApp speaker
-selection and scope-drift diff are explicitly rejected — they are rival
-headline features, not our named improvements, and R3 is measured against
-our words (rule 21). Our chat tolerance (chrome blanked, words analysed)
-already covers the paste case. Focus all 72 hours on the named three +
-reliability + human testing, done better than anyone.
+### Still not chasing (slop / breaks promise)
+Browser extensions (distribution game), voice transcription/OCR (API, breaks
+offline), server-store signed baseline + AI mode (violates zero-server offline),
+price/schedule estimation from rates (second product), native-script
+Tamil/Devanagari lexicons (unverifiable in 72h), generative visual previews
+(haldkar's lane), LLM dependencies.
 
-Explicitly not chasing: WhatsApp speaker selection, scope-drift diff,
-browser extensions (store/distribution game, not scoring here), demo
-video (not required), generative previews (haldkar's lane, off-brief),
-backend/auth (against our offline promise).
+### Window table
+| When (IST) | Work | Exit check |
+|---|---|---|
+| Sat 26 23:59–00:30 | Baseline: pull, `npm test` (157), `npm run build`, live check | green |
+| Sat 26 00:30–02:00 | P0-1 Imp 2 ledger export + spec lock | tests green |
+| Sun 27 08:00–12:00 | P0-2 Imp 3 date/amount value conflicts + re-rank | new tests green |
+| Sun 27 13:00–18:00 | P0-3 Imp 1 drawn connectors + keyboard nav | desktop+390 screenshots |
+| Sun 27 18:00–19:00 | Smoke + build + push; verify CI/Pages | live 200 |
+| Mon 28 08:00–12:00 | A1 WhatsApp speaker attribution | tests green |
+| Mon 28 12:00–14:00 | A2 unmatched clauses tray | tests green |
+| Mon 28 14:00–17:00 | A3 tour + A6 verdict box | screenshots |
+| Mon 28 17:00–19:00 | A4 lexicon + A5 e2e/a11y | all green |
+| Mon 28 evening | 3 human tester sessions | sheets recorded |
+| Tue 29 08:00–12:00 | Fix top tester friction + P2 (A7 first) if green | tests green |
+| Tue 29 12:00–14:00 | Fuzz round 4 + golden precision check | invariants hold |
+| Tue 29 14:00–16:00 | `R3_SUBMISSION.md` + PDF (mapping table for named 3) | PDF ≤7pp verified |
+| Tue 29 16:00–18:00 | Freeze: final test/build/deploy/smoke | all green |
+| Tue 29 18:00–21:00 | File R3 submission (only the user) | filed, 2h59m buffer |
+
+Guardrails: P0 never displaced by P1/P2; every commit keeps existing 157
+tests green (additive); golden totals stay recall 100% precision 58%
+labels 97% quotes 100% unless improved deliberately; revert red deploy
+within 45 minutes.
 
 ## Risks / rollback
 
