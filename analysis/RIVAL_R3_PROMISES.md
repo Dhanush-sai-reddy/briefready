@@ -64,16 +64,32 @@ From our R2 submission §4 "R3 delivery definitions" (the words pasted into the 
 | Category | Us | Dhakshin | John |
 |---|---|---|---|
 | Completeness 25 | 23 | 24 | 24 |
-| Named improvements 20 | 19 | 17 | 17 |
+| Named improvements 20 | 19 | 15 | 17 |
 | Reliability 20 | 20 | 18 | 19 |
 | Usability 20 | 16 | 19 | 17 |
 | Docs/roadmap 15 | 14 | 13 | 14 |
-| **Total** | **92** | **91** | **91** |
+| **Total** | **92** | **89** | **91** |
 
-Key: our three named improvements are **smaller and more deterministic** than
-Dhakshin's server-store + audio-transcription + script-lexicon promises, so our
-execution risk is lower. Their promise #1/#2 depend on a shared store they do
-not have today; #3 depends on audio APIs. We own the differentiable engine
-(tree + receipts + ledger + honesty loop) and 157 tests (most in the field).
+Revision (owner call, 26 Dec): Dhakshin's R3 promises are **out-of-scope slop**,
+not a threat:
+- a server-side shared brief store (contradicts our zero-server offline promise
+  and adds infra risk; his own R2 was offline-only),
+- price/schedule estimation from rates (a second product, not a brief improvement),
+- audio transcription + Tamil/Devanagari lexicons (new speech API + new lexicons,
+  can't be verified inside 72h with his setup),
+- and #1/#2 were "built early on 22 Dec (F18, F20)" — rule 01 says pre-window work
+  does not count; he must extend, not repackage.
 
-**Verdict: #1 is realistic if we land the named three clean + zero demo breakage.**
+His promised work is larger and vaguer than ours, needs three new stacks, and is
+solo-dev in 72h. Our three named improvements are small, deterministic, verifiable
+in tests (connectors, ledger export in spec lock, date/amount value conflicts).
+
+**Verdict: #1 is realistic if we land the named three clean + zero demo breakage.
+We do not chase any rival feature; we deliver our own three better.**
+
+## Local sweep folder (not in git)
+
+All rival clones live in `sweep/` at the repo root and `sweep/` is in `.gitignore`
+(never committed). Re-clone command for later sweeps:
+`git clone --depth 1 https://github.com/<owner>/<repo>.git sweep/<owner>-<repo>`
+
