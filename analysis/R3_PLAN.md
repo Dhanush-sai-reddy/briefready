@@ -6,11 +6,14 @@ submission (rule 21) — wording is in `R2_SUBMISSION.md` §4 "R3 delivery
 definitions". This plan is pre-window planning (allowed: "Thinking is not
 building"); all code below lands after 26 Dec 23:59 IST.
 
-## R3 rubric (from organiser page via strategy research; re-verify in WhatsApp pack)
+## R3 rubric (verbatim from the problem-statement PDF, re-read 26 Dec)
 
-25 completeness · 20 improvements delivered exactly as named · 20 reliability
-under bad input/empty states · 20 usability without walkthrough · 15 docs +
-credible roadmap. Demo access mandatory (ours: open link, no login ✓).
+25 completeness of the product · 20 the three improvements delivered · 20
+reliability under normal use · 20 usability and real-world fit · 15
+documentation and roadmap. Demo access mandatory (ours: open link, no login ✓).
+Full analysis + exact named-improvement wording: `analysis/R3_REQUIREMENTS_ANALYSIS.md`.
+Note: the 20 reliability points are "under normal use" — fuzz is supporting
+evidence, the straight path working repeatedly is the scored thing.
 
 ## The three named improvements — delivery checklist
 
@@ -43,11 +46,15 @@ credible roadmap. Demo access mandatory (ours: open link, no login ✓).
       answered; verify ordering + test with import path).
 - [ ] Conflict question for value pairs offers both values explicitly.
 
-## Reliability (20 pts) — fuzz round 4 targets
+## Reliability under normal use (20 pts) — straight path first, then fuzz
 
+- Normal-use journey: paste → tree → mention panel → answer chip → reply
+  import → accept assumption → check/edit → spec tab + lock → client link →
+  export .md → clear → reload. Run in `smoke.mjs` against the live URL at
+  desktop + 390px; zero console errors.
 - Golden precision 58%: inspect worst cases (g12/g14), suppress the
   loudest spurious decision items if a safe rule exists; else document.
-- New hostile classes to probe: Devanagari prose (not just digits),
+- New hostile classes to probe (supporting evidence): Devanagari prose,
   emoji ZWJ sequences, RTL text, 100k-char input timing, budget words
   ("grand", "lakh" variants), correction without cue (document, don't fake).
 - Empty/whitespace/greeting states already covered; add UI-level empty
