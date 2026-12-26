@@ -81,29 +81,31 @@ still P0 named three first, then P1 adopted rival strengths, then P2 if green.
 | P0-2 | Imp 3 date/amount value conflicts + live re-rank | new tests green; golden unchanged |
 | P0-3 | Imp 1 drawn connectors + keyboard nav | screenshot desktop+390; Tab/a11y intact |
 
-### P1 — adopted from rivals (closes completeness/usability gaps): ~15h
+### P1 — adopted, rubric-mapped only (closes real completeness/usability/reliability gaps): ~10h
 | # | Item | Taken from | Est |
 |---|---|---|---|
-| A1 | WhatsApp speaker attribution (Android+iPhone exports, client guess by ask-words, blank non-client same-length, timeline spans, media/voice/deleted flags, speaker toggle) | Dhakshin `chat.ts` | 4h |
 | A2 | Unmatched clauses tray (no clause silently dropped; mark out-of-scope) | Venkata | 2h |
 | A3 | Guided tour / 3-step onboarding (`?tour=1`, skip/Esc, first-visit hint) | Dhakshin + swift | 3h |
 | A4 | Lexicon gaps: commercial/payment-risk vague terms + relative timelines (tomorrow, this week, eod, right away) | John `scanner.ts` | 2h |
 | A5 | Normal-use browser e2e + axe a11y: full journey desktop+390, zero console errors | Dhakshin + swift | 3h |
-| A6 | "Ready to quote?" verdict box naming open price-changing decisions | Dhakshin + haldkar | 1h |
+| A6 | "Ready to quote?" verdict box naming open price-changing decisions (**optional, last, ≤1h**) | Dhakshin + haldkar | 1h |
 
-### P2 — only if P0+P1 are green and time remains: ~7.5h
-| # | Item | Taken from | Est |
-|---|---|---|---|
-| A7 | Scope-drift diff vs baseline → new/changed/contradicts/answered with quotes + change-order reply | John + Dhakshin | 4h |
-| A8 | Design tokens: hex/rgb/hsl colors + font families as confirmed constraints | John | 2h |
-| A9 | Typo suggestions for near-miss vague words | haldkar/Dhakshin | 1.5h |
+Rubric audit (§2b of `R3_COMPETITOR_EVALUATION.md`): **A1 WhatsApp speaker
+attribution CUT** — PS asks for one pasted request, "No integrations are
+required", our `chatlog.ts` already blanks header/timestamp chrome; not tied
+to any rubric line, and not Dhakshin's named R3 promise either. **A7 scope
+drift, A8 design tokens, A9 typo suggestions CUT** — no PS wording, no rubric
+line. Competitor parity alone is not a score.
+
+### P2 — cut; spare time goes to testers, fuzz/golden precision, report quality.
 
 ### Still not chasing (slop / breaks promise)
-Browser extensions (distribution game), voice transcription/OCR (API, breaks
-offline), server-store signed baseline + AI mode (violates zero-server offline),
-price/schedule estimation from rates (second product), native-script
-Tamil/Devanagari lexicons (unverifiable in 72h), generative visual previews
-(haldkar's lane), LLM dependencies.
+WhatsApp speaker attribution (cut), browser extensions (distribution game),
+voice transcription/OCR (API, breaks offline), server-store signed baseline +
+AI mode (violates zero-server offline), price/schedule estimation from rates
+(second product), native-script Tamil/Devanagari lexicons (unverifiable in
+72h), generative visual previews (haldkar's lane), scope drift / design
+tokens / typo suggestions (cut), LLM dependencies.
 
 ### Window table
 | When (IST) | Work | Exit check |
@@ -113,12 +115,12 @@ Tamil/Devanagari lexicons (unverifiable in 72h), generative visual previews
 | Sun 27 08:00–12:00 | P0-2 Imp 3 date/amount value conflicts + re-rank | new tests green |
 | Sun 27 13:00–18:00 | P0-3 Imp 1 drawn connectors + keyboard nav | desktop+390 screenshots |
 | Sun 27 18:00–19:00 | Smoke + build + push; verify CI/Pages | live 200 |
-| Mon 28 08:00–12:00 | A1 WhatsApp speaker attribution | tests green |
-| Mon 28 12:00–14:00 | A2 unmatched clauses tray | tests green |
-| Mon 28 14:00–17:00 | A3 tour + A6 verdict box | screenshots |
-| Mon 28 17:00–19:00 | A4 lexicon + A5 e2e/a11y | all green |
+| Mon 28 08:00–10:00 | A2 unmatched clauses tray | tests green |
+| Mon 28 10:00–13:00 | A3 guided tour (+A6 verdict only if free) | screenshots |
+| Mon 28 14:00–16:00 | A4 lexicon gaps | golden unchanged |
+| Mon 28 16:00–19:00 | A5 normal-use e2e + axe a11y | all green |
 | Mon 28 evening | 3 human tester sessions | sheets recorded |
-| Tue 29 08:00–12:00 | Fix top tester friction + P2 (A7 first) if green | tests green |
+| Tue 29 08:00–12:00 | Fix top tester friction + spare buffer (no new features) | tests green |
 | Tue 29 12:00–14:00 | Fuzz round 4 + golden precision check | invariants hold |
 | Tue 29 14:00–16:00 | `R3_SUBMISSION.md` + PDF (mapping table for named 3) | PDF ≤7pp verified |
 | Tue 29 16:00–18:00 | Freeze: final test/build/deploy/smoke | all green |

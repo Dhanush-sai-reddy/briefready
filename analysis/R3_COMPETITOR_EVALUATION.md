@@ -54,8 +54,26 @@ Why:
   completed human study (Dhakshin "not yet run"; Venkata "Open — not yet
   conducted") — this is winnable with 3 real testers.
 - **Completeness:** ours has the unique spec validator + lock + Honesty Loop +
-  mentioned panel; missing WA speaker attribution, unmatched-clause tray,
-  scope-drift diff (adopted below).
+  mentioned panel; missing unmatched-clause tray (adopted A2). WhatsApp speaker
+  attribution is NOT a completeness gap: the PS asks for one pasted request,
+  no integrations, and our chrome-blanking already accepts chat exports.
+
+## 2b. Rubric audit of adopted items (26 Dec, after owner challenge)
+
+Rule: if an item cannot be tied to a rubric line or PS wording, it is slop and
+is cut — competitor parity alone is not a score.
+
+| Item | Rubric line it can move | Verdict |
+|---|---|---|
+| A1 WhatsApp speaker attribution | none directly. PS core input is one pasted request; "No integrations are required"; our `chatlog.ts` already blanks header/timestamp chrome so quotes verify. Not even Dhakshin's named R3 promise (shipped R2/F18) → rule 01 gives him no R3 credit either. | **CUT** |
+| A2 unmatched clauses tray | Completeness 25 + PS "without silently inventing" / no clause dropped | Keep (2h) |
+| A3 guided tour | Usability + real-world fit 20 (judge finds the 3 improvements in <60s without walkthrough) | Keep, trim (2–3h) |
+| A4 lexicon gaps (risk terms + relative timelines) | Completeness/Reliability: vague deadline words like "eod/right away" are exactly PS's "'quickly' means" case | Keep (2h) |
+| A5 normal-use e2e + axe a11y | Reliability under normal use 20 + accessibility is an explicit R3 submission requirement | Keep (3h) |
+| A6 "ready to quote?" verdict box | Usability 20 (plain-language summary of open price-changing decisions) | Optional (≤1h, last) |
+| A7 scope-drift diff | none: not named in R2, not in PS | **CUT** |
+| A8 design tokens | none: off-brief niche | **CUT** |
+| A9 typo suggestions | none: cosmetic | **CUT** |
 
 ## 3. Feature matrix (what they have vs us)
 
@@ -74,7 +92,7 @@ Legend: ✅ ours, 🔶 partial, ❌ missing, — not applicable.
 | Value conflicts (dates/amounts) | ❌ → R3 P0 | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Question pack prioritised by unblocks | ✅ | ✅ | ✅ P0/P1 | ✅ categories | ✅ checklist | ✅ |
 | Client answer link (zero-server) | ✅ | ✅ | ✅ `#brief=` proof link | ❌ | ❌ | 🔶 Supabase links |
-| WhatsApp chat export: speaker attribution, client-only | ❌ → adopt A1 | ✅ headline | ✅ import | ❌ | ❌ | ❌ |
+| WhatsApp chat export: speaker attribution, client-only | ❌ cut — not required by PS/rubric | ✅ headline | ✅ import | ❌ | ❌ | ❌ |
 | Chat chrome blanking (offsets safe) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Hinglish/Tanglish + Devanagari digits | ✅ | ✅ + gloss; R3 native scripts | ❌ | ❌ | ❌ | ❌ |
 | PII masking (same-length) | ✅ email/phone/UPI/names | ✅ | ✅ email/phone/link/address | ❌ | local only | ❌ |
@@ -105,13 +123,11 @@ schedule estimation, audio transcription + Tamil/Devanagari lexicons); his own
 deployed static build has "AI mode unavailable" and his study kit says "not yet
 run"; F18/F20 were 22 Dec pre-window.
 **Take from him:**
-- **A1 WhatsApp speaker attribution** — his `chat.ts`: Android
-  `12/12/24, 10:15 pm - Ramesh: hi` + iPhone `[12/12/24, 10:15:32 PM] Ramesh: hi`,
-  speaker guess by ask-words (`need|want|chahiye|venum|website|budget|...`),
-  blank non-client message bodies to same-length spaces (offsets stay valid),
-  timeline spans with both dates, media/voice/deleted flags.
 - **A3 guided tour** (`?tour=1` + first-run steps).
 - **A5 axe/Playwright e2e** (a11y scan + mobile 390px).
+- ~~A1 WhatsApp speaker attribution~~ — **CUT** (audit §2b): PS asks for one
+  pasted request, no integrations; our chrome-blanking already handles pasted
+  exports; not scored and not his named R3 promise either.
 
 ### John-Varghese-EH — No Receipt No Fact (87): distribution-heavy, LLM-first
 Built: Next.js 16 hybrid dual engine (LLM + deterministic scanner), exact
@@ -126,10 +142,8 @@ needs keys (fails offline without scanner fallback); huge surface.
   commercial_risk (`revenue share`, `free mockup`, `unlimited revisions`,
   `after we raise`) and relative timelines (`tomorrow`, `this week`, `eod`,
   `end of day`, `right away`). Add as lexicon data.
-- **A7 scope drift** (P2) — diff follow-up message vs baseline → new / changed /
-  contradicts / answered with quotes + copy-ready change-order reply.
-- **A8 design tokens** (P2) — hex/rgb/hsl colors + font families as confirmed
-  constraints (website briefs).
+- ~~A7 scope drift~~, ~~A8 design tokens~~ — **CUT** (audit §2b): not named in
+  R2, not in the PS, no rubric line.
 
 ### venkatasaiaitha-dotcom — Problem Solvers (75)
 Built: rule engine 10 decisions, side-by-side verbatim review with toggleable
@@ -154,8 +168,8 @@ variants), X-ray highlight incl. typo suggestions, readiness "38/100 — don't
 start" score, checklist tabs, corrected prompt with `[TO BE CONFIRMED]`,
 answers loop, 5 themes. 0 tests. No R3 list.
 **Take:** **A6 verdict box** phrasing ("which price-changing decisions are
-open" → "not ready to quote yet" done via existing stats/decisions, cheap),
-and optionally **A9 typo suggestions** (P2) if time.
+open" → "not ready to quote yet" done via existing stats/decisions, cheap,
+optional last). ~~A9 typo suggestions~~ — **CUT** (cosmetic, no rubric line).
 
 ## 5. Adoption plan → build inside window (hours estimates)
 
@@ -166,30 +180,29 @@ and optionally **A9 typo suggestions** (P2) if time.
 | P0-2 | **Imp 3:** date & amount value conflicts + live re-rank. Two different dates/amounts for the same slot without correction cue → both values quoted, first demoted ambiguous (mirror count logic r33). Conflict question offers both values explicitly; answering a conflict drops/reranks answered cards live (verify import + answer paths). Tests incl. golden unchanged check. | `src/engine/extract.ts`, `src/engine/contradictions.ts`, `src/engine/questions.ts`, `src/engine/analyze.ts`, tests | 4h |
 | P0-3 | **Imp 1:** drawn connectors + keyboard nav. SVG overlay between node DOM rects for conflict (rose, solid) and dependsOn (slate, dashed) edges; recompute on resize/scroll/layout; simplify or hide under 390px horizontal scroll; roving tabindex + ArrowUp/Down move nodes, Enter selects/pins (reuse `onSelect`); all existing buttons stay Tab-reachable. Screenshot desktop+390. | `src/engine/graph.ts` (connector helper), `src/ui/components/BriefTree.tsx`, `TreeNode.tsx`, `styles.css`, tests | 5h |
 
-### P1 — adopt to close rival losses (completeness / usability / reliability): ~15h
+### P1 — adopted, rubric-mapped only (completeness / usability / reliability): ~10h
 | # | Item | Source rival | Files | Est |
 |---|---|---|---|---|
-| A1 | WhatsApp speaker attribution: parse Android+iPhone exports, guess client by ask-words, blank other speakers same-length, timeline with both dates, media/voice/deleted flags; speaker toggle in UI. | Dhakshin `chat.ts` | `src/engine/chatlog.ts`, `analyze.ts`, UI, tests | 4h |
 | A2 | Unmatched clauses tray: clauses with no candidate stay visible + mark out-of-scope; nothing silently dropped. | Venkata | `src/engine/extract.ts`/`unmatched.ts`, `types.ts`, UI panel, tests | 2h |
 | A3 | Guided tour / 3-step onboarding: `?tour=1`, step overlay on real UI, skip/Esc, first-visit hint; sample chips stay. | Dhakshin/swift | `src/ui/components/Tour.tsx`, `App.tsx`, `styles.css` | 3h |
-| A4 | Lexicon gaps: commercial/payment-risk vague terms (`unlimited revisions`, `free mockup`, `revenue share`, `after we raise`, `and more`, `etc.`), relative timeline words (`tomorrow`, `this week`, `eod`, `end of day`, `right away`), maybe `mordern`-style typo map. Verify golden unchanged. | John `scanner.ts` | `lexicon.json`, tests | 2h |
+| A4 | Lexicon gaps: commercial/payment-risk vague terms (`unlimited revisions`, `free mockup`, `revenue share`, `after we raise`, `and more`, `etc.`), relative timeline words (`tomorrow`, `this week`, `eod`, `end of day`, `right away`). Verify golden unchanged. | John `scanner.ts` | `lexicon.json`, tests | 2h |
 | A5 | A11y + normal-use browser e2e: extend `scripts/smoke.mjs` to full journey (paste→tree→accept→reply→export→clear→reload) at 1280 and 390, zero console errors; automatic a11y checks via axe-core (dev-only) or equivalent; record results in `testing/a11y.md`. | Dhakshin/swift | `scripts/smoke.mjs`, `testing/a11y.md`, package.json | 3h |
-| A6 | "Ready to quote?" verdict box: name the open price-changing decisions (from existing items/stats) in plain words; no engine change. | Dhakshin/haldkar | `src/ui/components/*`, `App.tsx`, test | 1h |
+| A6 | "Ready to quote?" verdict box: name the open price-changing decisions (from existing items/stats) in plain words; no engine change. **Optional, last, ≤1h.** | Dhakshin/haldkar | `src/ui/components/*`, `App.tsx`, test | 1h |
 
-### P2 — only if P0+P1 are green and time remains: ~7.5h
-| # | Item | Source | Est |
-|---|---|---|---|
-| A7 | Scope-drift diff: follow-up message vs baseline brief → new/changed/contradicts/answered with verbatim quotes + copy-ready change-order reply. | John + Dhakshin | 4h |
-| A8 | Design tokens: hex/rgb/hsl colors + font families as confirmed constraints with quotes (website requests). | John | 2h |
-| A9 | Typo suggestions for near-miss vague words inline. | haldkar/Dhakshin | 1.5h |
+### P2 — cut (no rubric line; do not build even if time remains)
+~~A7 scope-drift diff~~, ~~A8 design tokens~~, ~~A9 typo suggestions~~ — all cut
+by the rubric audit (§2b). Instead-use of spare time: more tester sessions,
+fuzz/golden precision, report quality.
 
 ### Not chasing (out of scope / slop for us)
+- WhatsApp speaker attribution (A1 cut: not required by PS/rubric; chrome already blanked).
 - Browser extensions (4 stores) — distribution game, not in rubric.
 - Voice transcription / OCR — needs API, breaks offline promise.
 - Server-store signed baseline / AI mode — violates zero-server offline promise.
 - Price/schedule estimates from rates — second product.
 - Native-script Tamil/Devanagari lexicons — can't verify in 72h; keep Hinglish/digits.
 - Generative visual preview mockups — haldkar's lane, off-brief.
+- Scope drift, design tokens, typo suggestions (cut by §2b).
 - LLM dependencies.
 
 ## 6. 72-hour execution schedule (window opens Sat 26 Dec 23:59 IST)
@@ -201,12 +214,12 @@ and optionally **A9 typo suggestions** (P2) if time.
 | Sun 27 08:00–12:00 | P0-2 Imp 3 date/amount value conflicts + re-rank | new tests green |
 | Sun 27 13:00–18:00 | P0-3 Imp 1 drawn connectors + keyboard nav | desktop+390 screenshots |
 | Sun 27 18:00–19:00 | Smoke + build + push; verify CI/Pages | live 200 |
-| Mon 28 08:00–12:00 | A1 WhatsApp speaker attribution | tests green |
-| Mon 28 12:00–14:00 | A2 unmatched clauses tray | tests green |
-| Mon 28 14:00–17:00 | A3 tour + A6 verdict box | screenshots |
-| Mon 28 17:00–19:00 | A4 lexicon + A5 e2e/a11y | all green |
+| Mon 28 08:00–10:00 | A2 unmatched clauses tray | tests green |
+| Mon 28 10:00–13:00 | A3 guided tour (+A6 verdict only if free) | screenshots |
+| Mon 28 14:00–16:00 | A4 lexicon gaps | golden unchanged |
+| Mon 28 16:00–19:00 | A5 normal-use e2e + axe a11y | all green |
 | Mon 28 evening | 3 human tester sessions | sheets recorded |
-| Tue 29 08:00–12:00 | Fix top tester friction + P2 (A7 first) if green | tests green |
+| Tue 29 08:00–12:00 | Fix top tester friction + spare buffer (no new features) | tests green |
 | Tue 29 12:00–14:00 | Fuzz round 4 + golden precision check | invariants hold |
 | Tue 29 14:00–16:00 | `R3_SUBMISSION.md` + PDF (mapping table for named 3) | PDF ≤7pp verified |
 | Tue 29 16:00–18:00 | Freeze: final test/build/deploy/smoke | all green |
