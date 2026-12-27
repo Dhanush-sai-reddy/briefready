@@ -6,10 +6,11 @@ export interface ConflictPair {
 }
 
 function baseId(id: string): string {
-  return id.replace(/-exclusion$/, "");
+  return id.replace(/(-exclusion|-alt(?:-\d+)?)$/, "");
 }
 
-/** Two items about the same thing where one is an exclusion of the other. */
+/** Two items about the same thing where one is an exclusion of the other, or
+ * two different stated values for the same field (base + `-alt`). */
 export function findConflicts(items: BriefItem[]): ConflictPair[] {
   const pairs: ConflictPair[] = [];
   const seen = new Set<string>();

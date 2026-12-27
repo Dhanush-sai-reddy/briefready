@@ -200,12 +200,20 @@ export function deriveInstance(
     if (edits[item.id]) return "edit";
     return null;
   };
-  const valueFor = (item: BriefItem): string =>
-    edits[item.id] ??
-    accepted.find((a) => a.itemId === item.id)?.value ??
-    (item.provenance?.source === "reply" ? item.provenance.evidence?.text : undefined) ??
-    item.quote?.text ??
-    item.title;
+  const valueFor = (item: BriefItem): string => {
+    if (edits[item.id] !== undefined) return edits[item.id];
+    const assumed = accepted.find((a) => a.itemId === item.id)?.value;
+    if (assumed !== undefined) return assumed;
+    if (item.provenance?.source === "reply") {
+      // A contradiction answer keeps one of the quoted statements: the value
+      // is that statement, not the chip text ("Keep the second statement").
+      if (/^reply:q\.conflict/.test(item.provenance.replyId ?? "") && item.quote) {
+        return item.quote.text;
+      }
+      return item.provenance.evidence?.text ?? item.quote?.text ?? item.title;
+    }
+    return item.quote?.text ?? item.title;
+  };
 
   put("project.type", type, typeOverride ? "edit" : "quote");
 
@@ -232,8 +240,22 @@ export function deriveInstance(
     put("project.goal", firstDeliverable.title, goalSource, firstDeliverable);
   }
 
+  // Value conflicts keep both statements (`base` + `-alt`): prefer whichever
+  // one the client confirmed, in either slot.
+  const pickConfirmed = (...ids: string[]): BriefItem | undefined => {
+    for (const id of ids) {
+      const hit = brief.items.find((i) => i.id === id && i.label === "confirmed");
+      if (hit) return hit;
+    }
+    for (const id of ids) {
+      const hit = brief.items.find((i) => i.id === id);
+      if (hit) return hit;
+    }
+    return undefined;
+  };
+
   const date =
-    brief.items.find((i) => i.id === "date.deadline") ??
+    pickConfirmed("date.deadline", "date.deadline-alt") ??
     brief.items.find((i) => i.id === "decision.deadline");
   if (date) {
     const src = sourceFor(date);
@@ -250,7 +272,9 @@ export function deriveInstance(
     if (kind) put("deadline.kind", kind[1].toLowerCase(), requestKind ? "quote" : "reply");
   }
 
-  const budget = brief.items.find((i) => i.id === "constraint.budget" || i.id === "decision.budget");
+  const budget =
+    pickConfirmed("constraint.budget", "constraint.budget-alt") ??
+    brief.items.find((i) => i.id === "decision.budget");
   if (budget) {
     const src = sourceFor(budget);
     if (src) {
@@ -271,9 +295,9 @@ export function deriveInstance(
     put("acceptance[0]", valueFor(acceptance), sourceFor(acceptance)!, acceptance);
   }
 
-  const pages = brief.items.find(
-    (i) => /^feature\.(pages|sections|screens)$/.test(i.id) || i.id === "decision.pages",
-  );
+  const pages =
+    pickConfirmed("feature.pages", "feature.pages-alt", "feature.sections", "feature.sections-alt", "feature.screens", "feature.screens-alt") ??
+    brief.items.find((i) => i.id === "decision.pages");
   if (pages && sourceFor(pages)) put("pages[0]", valueFor(pages), sourceFor(pages)!, pages);
 
   const owner = brief.items.find(

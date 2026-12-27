@@ -2,6 +2,7 @@ import { analyze } from "./analyze";
 import { computeStats } from "./coverage";
 import { LEXICON } from "./lexicon";
 import { foldText } from "./normalize";
+import { rerankQuestions } from "./questions";
 import type {
   Brief,
   BriefItem,
@@ -194,9 +195,12 @@ export function answerQuestion(
     }
   }
 
-  const questions: Question[] = brief.questions.map((q) =>
+  const marked: Question[] = brief.questions.map((q) =>
     q.id === question.id ? { ...q, answered: true } : q,
   );
+  // R3 Imp 3: live re-rank - confirmed items stop counting toward priority and
+  // the answered card sinks below the open pack.
+  const questions = rerankQuestions(marked, items);
   const entry: LedgerEntry = {
     id: entryId,
     questionId: question.id,

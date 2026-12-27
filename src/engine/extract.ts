@@ -1,5 +1,5 @@
 import { LEXICON } from "./lexicon";
-import { clauseAround, segment, segmentAt } from "./segment";import type { ItemKind, Segment } from "./types";
+import { clauseAround, segment } from "./segment";import type { ItemKind, Segment } from "./types";
 
 export interface Span {
   start: number;
@@ -83,6 +83,91 @@ function overlaps(a: Span, b: Span): boolean {
   return a.start < b.end && b.start < a.end;
 }
 
+/** Canonical key for a date phrase so equal dates in another format don't conflict. */
+const MONTH_NUM: Record<string, string> = {
+  jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+  jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12",
+};
+
+function dateKey(raw: string): string {
+  const s = raw
+    .toLowerCase()
+    .replace(/\b(\d{1,2})(st|nd|rd|th)\b/g, "$1")
+    .replace(/,/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{1,2}) (?:of )?([a-z]+) (\d{4})?$/);
+  if (m && MONTH_NUM[m[2].slice(0, 3)]) {
+    return `${m[3] ?? ""}-${MONTH_NUM[m[2].slice(0, 3)]}-${m[1].padStart(2, "0")}`;
+  }
+  m = s.match(/^([a-z]+) (\d{1,2}) (\d{4})?$/);
+  if (m && MONTH_NUM[m[1].slice(0, 3)]) {
+    return `${m[3] ?? ""}-${MONTH_NUM[m[1].slice(0, 3)]}-${m[2].padStart(2, "0")}`;
+  }
+  return s;
+}
+
+const NUM_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8,
+  nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
+  fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70,
+  eighty: 80, ninety: 90,
+  ek: 1, do: 2, tin: 3, teen: 3, char: 4, chaar: 4, paanch: 5, chhah: 6,
+  saat: 7, aath: 8, nau: 9, dus: 10, das: 10, pandrah: 15, bees: 20,
+  tees: 30, chaalees: 40, pachaas: 50, saath: 60, assi: 70, nabbe: 80,
+};
+const MULT_WORDS: Record<string, number> = {
+  thousand: 1000, hazaar: 1000, hazar: 1000, lakh: 100000, lakhs: 100000,
+  million: 1000000, m: 1000000,
+};
+
+function wordAmount(tokens: string[]): number | null {
+  let value = 0;
+  let current = 0;
+  for (const t of tokens) {
+    if (t in NUM_WORDS) current += NUM_WORDS[t];
+    else if (t in MULT_WORDS) {
+      value += (current || 1) * MULT_WORDS[t];
+      current = 0;
+    } else return null;
+  }
+  return value + current;
+}
+
+/** Canonical key for an amount phrase so "$2,000", "$2000" and "2000 usd" compare equal. */
+function amountKey(raw: string): string {
+  const s = raw
+    .toLowerCase()
+    .replace(/,/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(?:\$|₹|€|£)\s?/, "")
+    .replace(/\s?(?:usd|inr|eur|gbp|rupees?|dollars?)$/, "")
+    .trim();
+  // Number + multiplier ("2k", "15 hazaar", "2 lakh").
+  let m = s.match(/^(\d+(?:\.\d+)?)\s*(k|lakh|lakhs|million|m)?$/);
+  if (m) {
+    let n = parseFloat(m[1]);
+    const mult = m[2] ? MULT_WORDS[m[2]] ?? 1000 : 1;
+    n *= mult;
+    return String(n);
+  }
+  // Word amounts ("ten thousand", "pandrah hazaar").
+  const words = wordAmount(s.split(" "));
+  if (words !== null && words > 0) return String(words);
+  return s;
+}
+
+function countKey(title: string): string {
+  const m = title.match(/^(\S+)\s+(.*)$/);
+  if (!m) return title.toLowerCase();
+  const word = NUM_WORDS[m[1].toLowerCase()];
+  return `${word ?? m[1].toLowerCase()} ${m[2].toLowerCase()}`;
+}
+
 /** P9: include a directly preceding noun/adjective: "booking form" not "form". */
 function expandStart(text: string, start: number): number {
   const before = text.slice(Math.max(0, start - 24), start);
@@ -109,6 +194,14 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     accepted.push(c.span);
     candidates.push(c);
     return candidates.length - 1;
+  };
+
+  /** First free id for a value slot: base, then base-alt, base-alt-2, ... */
+  const allocId = (base: string): string => {
+    if (!seen.has(base)) return base;
+    let n = 1;
+    while (seen.has(n === 1 ? `${base}-alt` : `${base}-alt-${n}`)) n++;
+    return n === 1 ? `${base}-alt` : `${base}-alt-${n}`;
   };
 
   /** Rename a stale candidate to a unique `-superseded` id (or -2, -3, ...). */
@@ -139,25 +232,43 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
       || /\bi\s+saw\s+\w+\b/i.test(clause.text);
   };
   // Dates first: counts must not read the digits of a date. A correction cue
-  // ("Deadline 15 March. Actually 20 March.") supersedes the earlier date —
-  // same rule as counts below; without a cue the first date still wins.
+  // ("Deadline 15 March. Actually 20 March.") supersedes the earlier date.
+  // Without a cue, a second DIFFERENT date is a value conflict: both values
+  // are kept (primary + `-alt`), quoted, and paired by findConflicts so the
+  // question pack asks which one is right. Same date restated is not a conflict.
+  const dateHits: { m: { start: number; end: number; text: string }; hint?: "unclear" }[] = [];
+  for (const p of LEXICON.datePatterns) {
+    for (const m of matches(text, p.regex)) dateHits.push({ m });
+  }
+  for (const p of LEXICON.durationPatterns) {
+    for (const m of matches(text, p.regex)) dateHits.push({ m });
+  }
+  for (const p of LEXICON.relativeDatePatterns) {
+    for (const m of matches(text, p.regex)) dateHits.push({ m, hint: "unclear" });
+  }
+  dateHits.sort((a, b) => a.m.start - b.m.start || b.m.end - b.m.start - (a.m.end - a.m.start));
+  const dateMatches = dateHits.map((h) => h.m);
+
   let lastDateIdx: number | undefined;
   const pushDate = (m: { start: number; end: number; text: string }, labelHint?: "unclear"): void => {
+    if (accepted.some((s) => overlaps(s, m))) return;
     if (lastDateIdx !== undefined) {
       const prev = candidates[lastDateIdx];
       const gap = text.slice(prev.span.end, m.start);
-      if (
+      const cue =
         gap.length > 0 &&
         gap.length <= 60 &&
-        (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap))
-      ) {
+        (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap));
+      if (cue) {
         prev.superseded = true;
         supersede(lastDateIdx);
         lastDateIdx = undefined;
+      } else if (dateKey(prev.evidence) === dateKey(m.text)) {
+        return; // same date restated: keep the single item
       }
     }
     const idx = push({
-      id: "date.deadline",
+      id: allocId("date.deadline"),
       kind: "date",
       title: `Deadline: ${m.text}`,
       span: { start: m.start, end: m.end },
@@ -165,25 +276,10 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
       ...(labelHint ? { labelHint } : {}),
       meta: { date: m.text },
     });
-    if (idx !== null && lastDateIdx === undefined) lastDateIdx = idx;
+    if (idx !== null) lastDateIdx = idx;
   };
 
-  const dateMatches = LEXICON.datePatterns.flatMap((p) => matches(text, p.regex));
-  for (const m of dateMatches) pushDate(m);
-
-  // Durations ("3 weeks") are usable deadlines; relative dates keep their year uncertainty.
-  for (const p of LEXICON.durationPatterns) {
-    for (const m of matches(text, p.regex)) {
-      if (accepted.some((s) => overlaps(s, m))) continue;
-      pushDate(m);
-    }
-  }
-  for (const p of LEXICON.relativeDatePatterns) {
-    for (const m of matches(text, p.regex)) {
-      if (accepted.some((s) => overlaps(s, m))) continue;
-      pushDate(m, "unclear");
-    }
-  }
+  for (const h of dateHits) pushDate(h.m, h.hint);
 
   // Named deliverables / features. Longest phrase wins on overlap.
   const nounMatches: { id: string; text: string; start: number; end: number }[] = [];
@@ -228,9 +324,9 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
 
   // Counts attached to a known noun: "3 sections", or hyphenated "5-page".
   // A same-noun count preceded by a correction cue supersedes the earlier one
-  // ("5 pages. Actually 3 pages."): the stale value is demoted and kept
-  // visible, never silently dropped.
-  const lastCount = new Map<string, number>();
+  // ("5 pages. Actually 3 pages."). Without a cue, two different counts are a
+  // value conflict: both values are kept (base + `-alt`), quoted, and paired.
+  const countHits: { m: { start: number; end: number; text: string }; approx: boolean; noun: string; end: number }[] = [];
   for (const p of LEXICON.countPatterns) {
     for (const m of matches(text, p.regex)) {
       if (dateMatches.some((d) => overlaps(d, m))) continue;
@@ -255,39 +351,51 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
         end = m.end + next[0].length;
       }
       if (!LEXICON.countNouns.includes(noun)) continue;
-      const digits = m.text.match(/^\d+/);
-      const title = `${digits ? digits[0] : m.text} ${noun}`;
-      // "Around 10 pages": a hedge immediately before the count makes it approximate.
-      const hedged = /\b(around|about|roughly|approximately|lagbhag|karib|takreeban)\s*$/i.test(
-        text.slice(Math.max(0, m.start - 16), m.start),
-      );
-      const prevIdx = lastCount.get(noun);
-      if (prevIdx !== undefined) {
-        const prev = candidates[prevIdx];
-        const gap = text.slice(prev.span.end, m.start);
-        const cue =
-          gap.length > 0 &&
-          gap.length <= 60 &&
-          (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap));
-        if (cue) {
-          prev.superseded = true;
-          supersede(prevIdx);
-        } else if (prev.title !== title && !prev.ambiguous) {
-          // Two different values, no correction cue ("Around 10 pages, illa 6 pages"):
-          // keep the first visible but demote it as ambiguous — never confirm either.
-          prev.ambiguous = title;
-        }
-      }
-      const idx = push({
-        id: `feature.${noun}`,
-        kind: "feature",
-        title,
-        span: { start: m.start, end },
-        evidence: text.slice(m.start, end),
-        approx: Boolean(p.approx) || hedged,
-      });
-      if (idx !== null) lastCount.set(noun, idx);
+      countHits.push({ m, approx: Boolean(p.approx), noun, end });
     }
+  }
+  countHits.sort((a, b) => a.m.start - b.m.start || b.end - a.end);
+  const lastCount = new Map<string, number>();
+  for (const hit of countHits) {
+    const { m, noun, end } = hit;
+    if (accepted.some((s) => overlaps(s, m))) continue;
+    const digits = m.text.match(/^\d+/);
+    const title = `${digits ? digits[0] : m.text} ${noun}`;
+    // "Around 10 pages": a hedge immediately before the count makes it approximate.
+    const hedged = /\b(around|about|roughly|approximately|lagbhag|karib|takreeban)\s*$/i.test(
+      text.slice(Math.max(0, m.start - 16), m.start),
+    );
+    const prevIdx = lastCount.get(noun);
+    if (prevIdx !== undefined) {
+      const prev = candidates[prevIdx];
+      const gap = text.slice(prev.span.end, m.start);
+      const cue =
+        gap.length > 0 &&
+        gap.length <= 60 &&
+        (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap));
+      if (cue) {
+        prev.superseded = true;
+        supersede(prevIdx);
+      } else if (
+        candidates.some(
+          (c) =>
+            (c.id === `feature.${noun}` || c.id.startsWith(`feature.${noun}-alt`)) &&
+            !c.superseded &&
+            countKey(c.title) === countKey(title),
+        )
+      ) {
+        continue; // same value restated, not a conflict
+      }
+    }
+    const idx = push({
+      id: allocId(`feature.${noun}`),
+      kind: "feature",
+      title,
+      span: { start: m.start, end },
+      evidence: text.slice(m.start, end),
+      approx: hit.approx || hedged,
+    });
+    if (idx !== null) lastCount.set(noun, idx);
   }
 
   // Responsibilities ("we provide copy", "we'll send photos").
@@ -304,19 +412,59 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
   }
 
   // Budget: keep the amount phrase tight, not the whole sentence.
+  // Two different amounts without a correction cue are a value conflict
+  // (base + `-alt`, both quoted); a correction cue supersedes the earlier one.
   // Non-ASCII amount patterns (Devanagari) need the u flag for \p classes.
+  const budgetWord = "\\b(?:budget|price|cost|pay|fee)\\b";
   const amtMatches = (s: string) =>
     LEXICON.amountPatterns.flatMap((p) => matches(s, p, /[^\x00-\x7F]/.test(p) ? "giu" : "gi"));
-  for (const m of matches(text, "\\b(?:budget|price|cost|pay|fee)\\b")) {
-    const clause = clauseAround(text, m.start, m.end);
-    const seg = segmentAt(segments, m.start);
-    const window = seg ?? clause;
-    const amount = amtMatches(window.text).sort((a, b) => b.text.length - a.text.length)[0];
-    const span = amount
-      ? { start: window.start + amount.start, end: window.start + amount.end }
-      : clause.text.trim().length <= 40
+  const hasBudgetWord = new RegExp(budgetWord, "i").test(text);
+  const rawAmounts = amtMatches(text).sort((a, b) => a.start - b.start || b.end - a.end);
+  const allAmounts: typeof rawAmounts = [];
+  for (const a of rawAmounts) {
+    if (accepted.some((s) => overlaps(s, a))) continue;
+    if (allAmounts.some((x) => overlaps(x, a))) continue;
+    allAmounts.push(a);
+  }
+  const chosenAmounts = hasBudgetWord
+    ? allAmounts.filter((a) => new RegExp(budgetWord, "i").test(clauseAround(text, a.start, a.end).text))
+    : allAmounts;
+
+  if (chosenAmounts.length > 0) {
+    let lastBudgetIdx: number | undefined;
+    for (const m of chosenAmounts) {
+      if (lastBudgetIdx !== undefined) {
+        const prev = candidates[lastBudgetIdx];
+        const gap = text.slice(prev.span.end, m.start);
+        const cue =
+          gap.length > 0 &&
+          gap.length <= 60 &&
+          (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap));
+        if (cue) {
+          prev.superseded = true;
+          supersede(lastBudgetIdx);
+          lastBudgetIdx = undefined;
+        } else if (amountKey(prev.evidence) === amountKey(m.text)) {
+          continue; // same amount restated, not a conflict
+        }
+      }
+      const id = allocId("constraint.budget");
+      const idx = push({
+        id,
+        kind: "constraint",
+        title: id === "constraint.budget" ? "Budget" : `Budget: ${m.text}`,
+        span: { start: m.start, end: m.end },
+        evidence: m.text,
+      });
+      if (idx !== null) lastBudgetIdx = idx;
+    }
+  } else if (hasBudgetWord) {
+    const m = new RegExp(budgetWord, "i").exec(text)!;
+    const clause = clauseAround(text, m.index, m.index + m[0].length);
+    const span =
+      clause.text.trim().length <= 40
         ? { start: clause.start + (clause.text.length - clause.text.trimStart().length), end: clause.start + clause.text.trimEnd().length }
-        : { start: m.start, end: m.end };
+        : { start: m.index, end: m.index + m[0].length };
     push({
       id: "constraint.budget",
       kind: "constraint",
@@ -324,21 +472,6 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
       span,
       evidence: text.slice(span.start, span.end),
     });
-    break;
-  }
-
-  // A bare amount with no budget word is still a budget ("max $5k").
-  if (!candidates.some((c) => c.id === "constraint.budget")) {
-    const amount = amtMatches(text).sort((a, b) => b.text.length - a.text.length)[0];
-    if (amount) {
-      push({
-        id: "constraint.budget",
-        kind: "constraint",
-        title: "Budget",
-        span: { start: amount.start, end: amount.end },
-        evidence: amount.text,
-      });
-    }
   }
 
   return { candidates, segments };

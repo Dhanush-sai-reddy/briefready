@@ -70,13 +70,16 @@ export function buildQuestions(items: BriefItem[], request: string): Question[] 
       seenPairs.add(key);
       const other = byId.get(otherId);
       if (!other) continue;
+      const valuePair = /-alt(?:-\d+)?$/.test(item.id) || /-alt(?:-\d+)?$/.test(other.id);
       const text = LEXICON.questionTemplates.contradiction
         .replace("{quoteA}", item.quote?.text ?? item.title)
         .replace("{quoteB}", other.quote?.text ?? other.title);
       questions.push({
         id: `q.conflict.${slug(key)}`,
         text,
-        why: "The two statements cannot both be true, so one of them is wrong.",
+        why: valuePair
+          ? "The request states two different values for the same thing - confirm which is right."
+          : "The two statements cannot both be true, so one of them is wrong.",
         options: ["Keep the first statement", "Keep the second statement", "Neither - decide together"],
         priority: 2,
         unblocks: [item.id, otherId],
@@ -117,4 +120,41 @@ export function buildQuestions(items: BriefItem[], request: string): Question[] 
     if (best) item.questionId = best.id;
   }
   return questions;
+}
+
+/**
+ * R3 Imp 3: re-rank the pack from the current item labels. A question's
+ * priority is how many items it still has to unblock (confirmed items no
+ * longer count); answered questions sink below open ones. Pure.
+ */
+export function rerankQuestions(questions: Question[], items: BriefItem[]): Question[] {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const next = questions.map((q) => {
+    if (q.answered) return q;
+    if (q.source === "contradiction") {
+      const open = q.unblocks.filter((id) => {
+        const it = byId.get(id);
+        return it && it.label !== "confirmed";
+      }).length;
+      return { ...q, priority: open };
+    }
+    if (q.source === "vague-term" || q.source === "missing") {
+      const open = q.unblocks.filter((id) => byId.get(id)?.label !== "confirmed").length;
+      return { ...q, priority: open };
+    }
+    return q;
+  });
+  next.sort(
+    (a, b) =>
+      Number(Boolean(a.answered)) - Number(Boolean(b.answered)) ||
+      b.priority - a.priority ||
+      SOURCE_RANK[a.source] - SOURCE_RANK[b.source] ||
+      a.id.localeCompare(b.id),
+  );
+  for (const item of items) item.questionId = undefined;
+  for (const item of items) {
+    const best = next.find((q) => !q.answered && q.unblocks.includes(item.id));
+    if (best) item.questionId = best.id;
+  }
+  return next;
 }

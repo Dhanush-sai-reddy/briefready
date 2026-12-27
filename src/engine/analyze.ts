@@ -143,19 +143,26 @@ export function analyze(request: string): Brief {
       // folded to digits): an amount phrase is an amount, digits or words.
       const hasAmount =
         /\d/.test(c.evidence) || /\b(thousand|lakh|hazaar|hazar|हजार)\b/i.test(c.evidence);
-      const label = vague.length > 0 || !hasAmount ? "unclear" : "confirmed";
+      const label = c.superseded || vague.length > 0 || !hasAmount ? "unclear" : "confirmed";
       items.push({
         ...base,
         label,
-        detail: label === "confirmed" ? c.title : `${c.title} - amount to be confirmed`,
+        detail:
+          label === "confirmed"
+            ? c.title
+            : c.superseded
+              ? `${c.title} - superseded by a later correction`
+              : `${c.title} - amount to be confirmed`,
         reason:
-          vague.length > 0 && hasAmount
-            ? "Only an approximate amount is given."
-            : vague.length > 0
-              ? "No amount is given - only a vague word."
-              : !hasAmount
-                ? "No amount is given."
-                : "Amount stated.",
+          c.superseded
+            ? "Superseded by a later correction in the request."
+            : vague.length > 0 && hasAmount
+              ? "Only an approximate amount is given."
+              : vague.length > 0
+                ? "No amount is given - only a vague word."
+                : !hasAmount
+                  ? "No amount is given."
+                  : "Amount stated.",
       });
     } else if (c.kind === "date") {
       const label = c.superseded ? "unclear" : (c.labelHint ?? "confirmed");
@@ -273,16 +280,24 @@ export function analyze(request: string): Brief {
     if (item && !item.vagueTerms.includes(h.term)) item.vagueTerms.push(h.term);
   }
 
-  // Contradictions demote both sides.
+  // Contradictions demote both sides. A value conflict (base + `-alt`) names
+  // both stated values instead of calling one a contradiction of the other.
   const pairs = findConflicts(items);
+  const isValueId = (id: string) => /-alt(?:-\d+)?$/.test(id);
   for (const { a, b } of pairs) {
     const ia = items.find((i) => i.id === a);
     const ib = items.find((i) => i.id === b);
     if (!ia || !ib) continue;
+    const valuePair = isValueId(a) || isValueId(b);
     for (const [x, y] of [[ia, ib], [ib, ia]] as const) {
       x.label = "unclear";
-      x.detail = `${x.title} - details to be confirmed`;
-      x.reason = `Contradicts "${y.quote?.text ?? y.title}".`;
+      if (valuePair) {
+        x.detail = `${x.title} - two values stated, confirm which`;
+        x.reason = `Two different values are stated ("${x.quote?.text ?? x.title}" and "${y.quote?.text ?? y.title}") - confirm which.`;
+      } else {
+        x.detail = `${x.title} - details to be confirmed`;
+        x.reason = `Contradicts "${y.quote?.text ?? y.title}".`;
+      }
     }
   }
   linkGraph(items, pairs);
