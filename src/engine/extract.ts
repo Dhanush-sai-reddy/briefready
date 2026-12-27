@@ -261,6 +261,18 @@ export function extract(text: string): { candidates: Candidate[] } {
   let lastDateIdx: number | undefined;
   const pushDate = (m: { start: number; end: number; text: string }, labelHint?: "unclear"): void => {
     if (accepted.some((s) => overlaps(s, m))) return;
+    // Employment durations in pasted job-ad text ("6 months fixed-term
+    // contract", "2 weeks vacation", "12 month support contract") are not
+    // delivery deadlines: skip a bare duration when an employment noun
+    // follows it inside the same sentence.
+    const trimmed = m.text.trim();
+    if (
+      /^\d{1,2}\s+(?:days?|weeks?|months?|din)$/i.test(trimmed) ||
+      /^(?:in|within)\s+\d{1,2}\s+(?:days?|weeks?|months?)$/i.test(trimmed)
+    ) {
+      const after = text.slice(m.end, m.end + 32).split(/[.!?;\n]/)[0];
+      if (/\b(?:contract|traineeship|vacation|leave|probation|internship|apprenticeship)\b/i.test(after)) return;
+    }
     // "Call me tomorrow" is scheduling talk, not a project deadline.
     if (labelHint && isSchedulingTalk(text, m.start, m.end)) return;
     if (lastDateIdx !== undefined) {

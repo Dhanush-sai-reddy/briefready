@@ -120,4 +120,14 @@ describe("engine probe regressions (27 Dec)", () => {
     expect(deadlineQs).toHaveLength(1);
     expect(deadlineQs[0].id).toBe("q.vague.jaldi-chahiye");
   });
+
+  it("employment durations are not deadlines; delivery durations still are", () => {
+    const ad = analyze(
+      "We are hiring a developer on a 6 months fixed-term contract. Meanwhile we need a contact form page for our site, budget 10k dollars.",
+    );
+    expect(ad.items.some((i) => i.id === "date.deadline")).toBe(false);
+
+    const brief = analyze("We need a website with a contact form, delivery in 6 weeks, budget 10k dollars.");
+    expect(brief.items.find((i) => i.id === "date.deadline")?.label).toBe("confirmed");
+  });
 });
