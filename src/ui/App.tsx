@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { analyze, answerQuestion, challengeLabel, runSelfAudit } from "../engine";
 import type { ChallengeResult, SelfAuditResult } from "../engine/honesty";
 import type { BriefItem, Question } from "../engine/types";
@@ -22,6 +22,8 @@ import { ClientView } from "./components/ClientView";
 import { MentionedPanel } from "./components/MentionedPanel";
 import { UnmatchedClauses } from "./components/UnmatchedClauses";
 import { ImportReply } from "./components/ImportReply";
+import { Tour } from "./components/Tour";
+import { isTourRequested } from "./tour";
 import { applyClientReply, decodeClientLink, encodeClientLink, parseClientReply } from "../engine/share";
 import { answerTranscript, auditView, challengeView, openQuestions } from "./honestyUi";
 import { briefToMarkdown, questionsToText } from "./exportBrief";
@@ -56,6 +58,16 @@ export default function App() {
   const [extraQuestions, setExtraQuestions] = useState<Question[]>([]);
   const [challenge, setChallenge] = useState<{ itemId: string; result: ChallengeResult } | null>(null);
   const [audit, setAudit] = useState<SelfAuditResult | null>(null);
+  const [tourOpen, setTourOpen] = useState(
+    () => typeof window !== "undefined" && isTourRequested(window.location.search),
+  );
+  const [tourSeen, setTourSeen] = useState(() => {
+    try {
+      return localStorage.getItem("briefready.tourSeen") === "1";
+    } catch {
+      return false;
+    }
+  });
   const brief = state.brief;
 
   const items = useMemo<BriefItem[]>(() => {
@@ -171,6 +183,32 @@ export default function App() {
     setExtraQuestions((prev) => (prev.some((x) => x.id === q.id) ? prev : [...prev, q]));
   };
 
+  // P1-A3: ?tour=1 opens the guided tour; with no brief yet, load the Bakery
+  // sample so every tour step spotlights real product output.
+  const autoTour = useRef(false);
+  useEffect(() => {
+    if (!tourOpen || autoTour.current) return;
+    autoTour.current = true;
+    if (!state.brief) review(SAMPLES[0].text);
+  }, [tourOpen, state.brief]);
+
+  const markTourSeen = () => {
+    setTourSeen(true);
+    try {
+      localStorage.setItem("briefready.tourSeen", "1");
+    } catch {
+      // storage unavailable: hint just shows again next visit
+    }
+  };
+  const openTour = () => {
+    markTourSeen();
+    setTourOpen(true);
+  };
+  const closeTour = () => {
+    markTourSeen();
+    setTourOpen(false);
+  };
+
   // Client answer-link mode: #client= fragment renders the read-only client page.
   const clientPayload = decodeClientLink(locHash);
   if (clientPayload) return <ClientView payload={clientPayload} />;
@@ -178,10 +216,21 @@ export default function App() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
       <header className="mb-6 border-b-2 border-stone-900 pb-4">
-        <h1 className="font-serif text-3xl tracking-tight text-stone-900">BriefReady</h1>
-        <p className="mt-1 text-base text-stone-700">
-          Not a card list. A requirement tree where every line quotes your client.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="font-serif text-3xl tracking-tight text-stone-900">BriefReady</h1>
+            <p className="mt-1 text-base text-stone-700">
+              Not a card list. A requirement tree where every line quotes your client.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={openTour}
+            className="rounded-[3px] border border-sky-700 bg-white px-2.5 py-1 text-xs font-medium text-sky-900 hover:bg-sky-50"
+          >
+            Take the 60s tour
+          </button>
+        </div>
         <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-stone-500">
           Tree with conflict edges · Why-receipt + decision ledger · Exact-offset quote verification
         </p>
@@ -190,7 +239,30 @@ export default function App() {
         </p>
       </header>
 
-      <section className="mb-4">
+      {!tourSeen && !tourOpen && (
+        <div
+          data-tour-hint="true"
+          className="mb-4 flex flex-wrap items-center gap-2 rounded-[3px] border border-sky-300 bg-sky-50 px-3 py-2 text-sm text-sky-900"
+        >
+          <span>First visit? Take the 60-second tour, or click a sample below.</span>
+          <button
+            type="button"
+            onClick={openTour}
+            className="rounded-[3px] bg-sky-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-800"
+          >
+            Start tour
+          </button>
+          <button
+            type="button"
+            onClick={markTourSeen}
+            className="ml-auto text-xs text-sky-700 underline hover:text-sky-900"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      <section className="mb-4" data-tour="request">
         <textarea
           value={state.request}
           onChange={(e) => dispatch({ type: "request", request: e.target.value })}
@@ -312,24 +384,29 @@ export default function App() {
             </div>
           )}
 
-          <MentionedPanel
-            items={items}
-            accepted={state.accepted}
-            onSelect={(id) => {
-              setActiveItem(id);
-              document.getElementById(`node-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-            }}
-          />
-
-          {brief.unmatched && brief.unmatched.length > 0 && (
-            <UnmatchedClauses
-              clauses={brief.unmatched}
-              outOfScope={state.outOfScope ?? []}
-              onToggle={(id) => dispatch({ type: "outOfScope", id })}
+          <div data-tour="checklist">
+            <MentionedPanel
+              items={items}
+              accepted={state.accepted}
+              onSelect={(id) => {
+                setActiveItem(id);
+                document.getElementById(`node-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
             />
-          )}
 
-          <div className="mb-6">
+            {brief.unmatched && brief.unmatched.length > 0 && (
+              <UnmatchedClauses
+                clauses={brief.unmatched}
+                outOfScope={state.outOfScope ?? []}
+                onToggle={(id) => dispatch({ type: "outOfScope", id })}
+              />
+            )}
+          </div>
+
+          <div
+            className="mb-6"
+            data-tour={state.tab === "tree" ? "tree" : state.tab === "spec" ? "spec" : "list"}
+          >
             {state.tab === "tree" && (
               <BriefTree
                 items={items}
@@ -359,7 +436,7 @@ export default function App() {
             )}
           </div>
 
-          <section className="mb-6">
+          <section className="mb-6" data-tour="questions">
             <h2 className="mb-2 text-lg font-semibold text-slate-800">Questions for the client</h2>
             <QuestionPack
               questions={liveBrief ? openQuestions(liveBrief) : []}
@@ -380,8 +457,18 @@ export default function App() {
             />
           </section>
 
-          <ExportBar markdown={markdown} questions={questionText} clientLink={clientLink} />
+          <div data-tour="export" className="mb-2">
+            <ExportBar markdown={markdown} questions={questionText} clientLink={clientLink} />
+          </div>
         </>
+      )}
+
+      {tourOpen && (
+        <Tour
+          onClose={closeTour}
+          onTab={(tab) => dispatch({ type: "tab", tab })}
+          layoutKey={`${items.length}:${state.tab}`}
+        />
       )}
     </div>
   );
