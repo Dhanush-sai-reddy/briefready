@@ -152,6 +152,26 @@ export function buildQuestions(items: BriefItem[], request: string): Question[] 
     });
   }
 
+  // 3d. An approximate/hedged count ("About 10 pages") is unclear but often
+  // has no vague-term question (about/around are extract-level hedges, not
+  // vague terms). Ask once so the pack can settle it like any other decision.
+  for (const item of items) {
+    if (item.kind !== "feature" || item.label !== "unclear") continue;
+    if (item.conflictsWith.length > 0 || !/approximate|hedges/i.test(item.reason)) continue;
+    if (questions.some((q) => q.unblocks.includes(item.id))) continue;
+    const pagesCategory = LEXICON.decisionCategories.find((c) => c.id === "decision.pages");
+    const isPageish = /^feature\.(pages|sections|screens)$/.test(item.id);
+    questions.push({
+      id: `q.approx.${slug(item.id)}`,
+      text: `You said "${item.title}". Is that number right, or will you give an exact count?`,
+      why: "An approximate count moves the price - confirm it or replace it with an exact number.",
+      options: isPageish && pagesCategory ? pagesCategory.options : ["Yes, use this number"],
+      priority: 1,
+      unblocks: [item.id],
+      source: "missing",
+    });
+  }
+
   questions.sort(
     (a, b) =>
       b.priority - a.priority ||

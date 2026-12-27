@@ -154,6 +154,11 @@ export function answerQuestion(
       // budget question settles that item instead (no conflicted budget).
       const budget = byId.get("constraint.budget");
       if (budget && budget.label !== "confirmed" && budget.conflictsWith.length === 0) confirm(budget);
+    } else {
+      // Category-less missing questions (approx-count §3d): settle the item
+      // the question unblocks, if it is still open and unconflicted.
+      const item = byId.get(question.unblocks[0] ?? "");
+      if (item && item.label !== "confirmed" && item.conflictsWith.length === 0) confirm(item);
     }
   } else if (question.source === "vague-term") {
     const dateQuestion = question.id.startsWith("q.date.");

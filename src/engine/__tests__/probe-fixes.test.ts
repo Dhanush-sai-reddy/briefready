@@ -237,4 +237,30 @@ describe("engine probe regressions (27 Dec)", () => {
     );
     expect(rebuilding.items.some((i) => i.id === "deliverable.website-exclusion")).toBe(false);
   });
+
+  it("approximate counts get a question and answering settles the count item", () => {
+    const b = analyze("About 10 pages, roughly. Maybe 8-10 sections total. Simple clean design for our bakery site.");
+    const pages = b.items.find((i) => i.id === "feature.pages");
+    expect(pages?.label).toBe("unclear");
+    const q = b.questions.find((x) => x.unblocks.includes("feature.pages"));
+    expect(q, "approx pages question").toBeTruthy();
+    const option = q!.options[0];
+    const after = answerQuestion(b, q!.id, option, option, undefined, "2026-12-27T00:00:00.000Z");
+    expect(after.items.find((i) => i.id === "feature.pages")?.label).toBe("confirmed");
+    expect(after.items.find((i) => i.id === "feature.pages")?.provenance?.source).toBe("reply");
+  });
+
+  it("long-tail deliverables from real briefs (component/theme/server/indicator) are found", () => {
+    const comp = analyze("Custom Adalo Component: two columns of pictures, user drags pictures into order, state stored per pair.");
+    expect(comp.items.some((i) => i.id === "deliverable.component")).toBe(true);
+
+    const theme = analyze("Looking for a developer to customize an existing WordPress theme designed for hotels, with tiered discounts and tourist tax calculation.");
+    expect(theme.items.some((i) => i.id === "deliverable.theme")).toBe(true);
+
+    const server = analyze("I need help to set up an independent server that would host 3-4 domains for email outreach. What will be the total price?");
+    expect(server.items.some((i) => i.id === "deliverable.server")).toBe(true);
+
+    const ind = analyze("We need a Pine Script programmer who can create an order block indicator for TradingView with volume metrics.");
+    expect(ind.items.some((i) => i.id === "feature.indicator")).toBe(true);
+  });
 });

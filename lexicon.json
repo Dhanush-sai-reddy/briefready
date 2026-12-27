@@ -471,6 +471,40 @@
       ]
     },
     {
+      "id": "deliverable.component",
+      "match": [
+        "component",
+        "custom component"
+      ]
+    },
+    {
+      "id": "deliverable.theme",
+      "match": [
+        "wordpress theme",
+        "website theme",
+        "theme customization",
+        "theme customisation"
+      ]
+    },
+    {
+      "id": "deliverable.server",
+      "match": [
+        "server setup",
+        "server set up",
+        "set up a server",
+        "set up an independent server",
+        "server installation",
+        "dedicated server"
+      ]
+    },
+    {
+      "id": "feature.indicator",
+      "match": [
+        "tradingview indicator",
+        "order block indicator"
+      ]
+    },
+    {
       "id": "feature.chat",
       "match": [
         "chat widget",
