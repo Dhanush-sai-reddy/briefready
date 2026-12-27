@@ -389,7 +389,7 @@ export default function App() {
               <ul className="mt-1 space-y-0.5">
                 {auditView(audit).entries.map((e) => (
                   <li key={e.itemId}>
-                    {e.itemId}: {e.verdict}
+                    {items.find((i) => i.id === e.itemId)?.title ?? e.itemId}: {e.verdict}
                     {e.quote ? ` (rested on "${e.quote}")` : ""}
                   </li>
                 ))}

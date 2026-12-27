@@ -57,7 +57,7 @@ export function EditableBrief({
             return (
               <label key={i.id} className="block">
                 <span className="text-xs font-medium text-slate-600">
-                  {i.title} <span className="text-slate-600">({i.id})</span>{" "}
+                  {i.title}{" "}
                   {!settled && (
                     <em className="rounded-[3px] bg-rose-50 px-1 text-[11px] not-italic text-rose-700">
                       To be confirmed
