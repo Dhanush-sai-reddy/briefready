@@ -8,6 +8,7 @@ export function TreeNode({
   onAccept,
   highlighted = false,
   active = false,
+  tabbable = false,
   onSelect,
   challenge = null,
   onChallenge,
@@ -17,6 +18,8 @@ export function TreeNode({
   onAccept: (id: string) => void;
   highlighted?: boolean;
   active?: boolean;
+  /** Roving tabindex: exactly one tree node is reachable by Tab at a time. */
+  tabbable?: boolean;
   onSelect?: (id: string) => void;
   /** Preview of a challenge result for this item; the live brief is never mutated. */
   challenge?: { itemId: string; view: ChallengeView } | null;
@@ -30,8 +33,10 @@ export function TreeNode({
   return (
     <div
       id={`node-${item.id}`}
+      data-node-id={item.id}
+      tabIndex={tabbable ? 0 : -1}
       onClick={() => onSelect?.(item.id)}
-      className={`cursor-pointer rounded-[3px] border bg-white p-3 transition-shadow ${
+      className={`cursor-pointer rounded-[3px] border bg-white p-3 transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
         conflicted ? "border-rose-300" : "border-slate-200"
       } ${highlighted ? "ring-2 ring-sky-400" : ""} ${active ? "ring-2 ring-sky-600" : ""}`}
     >
