@@ -8,3 +8,4 @@ sweep/
 __pycache__/
 *.pyc
 .playwright-mcp/
+archive/
