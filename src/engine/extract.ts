@@ -248,7 +248,10 @@ export function extract(text: string): { candidates: Candidate[] } {
     // Otherwise the negator must sit next to the noun ("no login", "not a
     // blog", "without login"). A negator by the verb ("won't use the
     // existing site", "is not working") does not exclude the noun.
-    const tail = before.trim().split(/\s+/).filter(Boolean).slice(-3).join(" ");
+    // "without rebuilding the site": a gerund after "without" describes
+    // manner, not scope exclusion.
+    if (/\bwithout\s+\w+ing\s+(?:the|a|an)?\s*$/i.test(before.trim())) return false;
+    const tail = before.trim().split(/\s+/).filter(Boolean).slice(-2).join(" ");
     return /\b(?:no|not|without|never)\b/i.test(tail);
   };
 
@@ -458,6 +461,9 @@ export function extract(text: string): { candidates: Candidate[] } {
   for (const a of rawAmounts) {
     if (accepted.some((s) => overlaps(s, a))) continue;
     if (allAmounts.some((x) => overlaps(x, a))) continue;
+    // "25% commission", "₹500 commission per lead", "commission: €600" are payouts, not budgets.
+    if (/^\s*(%|percent\b|commission\b)/i.test(text.slice(a.end, a.end + 16))) continue;
+    if (/\bcommission\s*[:\-]?\s*$/i.test(text.slice(Math.max(0, a.start - 24), a.start))) continue;
     allAmounts.push(a);
   }
   // Budget word may sit in an earlier comma-clause of the same sentence
@@ -477,6 +483,13 @@ export function extract(text: string): { candidates: Candidate[] } {
     for (const m of chosenAmounts) {
       if (lastBudgetIdx !== undefined) {
         const prev = candidates[lastBudgetIdx];
+        const gapText = text.slice(prev.span.end, m.start);
+        // A range ("$2k - $3k", "₹12,500 – ₹37,500") is one budget, not a conflict.
+        if (/^[\s\-–—~]{1,6}$/.test(gapText) || /^\s+to\s+$/i.test(gapText)) {
+          prev.span = { start: prev.span.start, end: m.end };
+          prev.evidence = text.slice(prev.span.start, prev.span.end);
+          continue;
+        }
         const cue = hasCorrectionCue(text, prev.span.end, m.start);
         if (cue) {
           prev.superseded = true;

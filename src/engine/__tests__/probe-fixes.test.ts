@@ -207,4 +207,34 @@ describe("engine probe regressions (27 Dec)", () => {
     const email = analyze("We need to code numerous HTML email templates and upload them to our Shopify store.");
     expect(email.items.some((i) => i.id === "deliverable.email")).toBe(true);
   });
+
+  it("a budget range is one budget, not a conflict (real-brief read-through)", () => {
+    const r = analyze("We need a website with a contact form. Budget is $2,000 - $3,000.");
+    expect(r.items.filter((i) => /^constraint\.budget/.test(i.id))).toHaveLength(1);
+    expect(r.items.find((i) => i.id === "constraint.budget")?.quote?.text).toContain("$2,000");
+    expect(r.questions.some((q) => q.source === "contradiction")).toBe(false);
+
+    const inr = analyze("Project Budget ₹12,500 – ₹37,500 INR for a website with 5 pages.");
+    expect(inr.items.filter((i) => /^constraint\.budget/.test(i.id))).toHaveLength(1);
+  });
+
+  it("commission amounts are payouts, not project budgets", () => {
+    const b = analyze("We need a website with 5 pages. Earn ₹500 commission per lead brought in, paid weekly.");
+    expect(b.items.some((i) => /^constraint\.budget/.test(i.id))).toBe(false);
+    expect(b.items.some((i) => i.id === "deliverable.website")).toBe(true);
+
+    const c = analyze("We need a website with 5 pages. Freelancer commission: €600 upon successful sale of the site.");
+    expect(c.items.some((i) => /^constraint\.budget/.test(i.id))).toBe(false);
+  });
+
+  it("negators governing verbs/adjectives do not exclude the noun", () => {
+    const generic = analyze("Unique branding, not a generic template website for our bakery with 5 pages.");
+    expect(generic.items.some((i) => i.id === "deliverable.website")).toBe(true);
+    expect(generic.items.some((i) => i.id === "deliverable.website-exclusion")).toBe(false);
+
+    const rebuilding = analyze(
+      "We need a website with 5 pages, updates should be easy without rebuilding the site from scratch.",
+    );
+    expect(rebuilding.items.some((i) => i.id === "deliverable.website-exclusion")).toBe(false);
+  });
 });
