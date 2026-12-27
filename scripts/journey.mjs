@@ -84,6 +84,8 @@ for (const [name, width, height] of [["desktop", 1280, 900], ["mobile", 390, 844
   await page.waitForTimeout(500);
   const body = await page.locator("body").textContent();
   check(body.includes("quotes verified at exact offsets"), "trust strip missing");
+  check((await page.locator('[data-verdict]').count()) === 1, "ready-to-quote verdict box missing");
+  check(body.includes("Not ready to quote yet"), "verdict should be open for the unanswered request");
   r.nodes = await page.locator("[data-node-id]").count();
   check(r.nodes >= 6, `expected >= 6 tree nodes, got ${r.nodes}`);
   r.tabbable = await page.locator('[data-node-id][tabindex="0"]').count();

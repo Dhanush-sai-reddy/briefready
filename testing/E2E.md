@@ -8,7 +8,8 @@ The script drives the product the way a freelancer would, not the test ids:
 
 1. Fresh visit: load, dismiss the first-visit hint, no horizontal overflow.
 2. Paste a request with a real value conflict and a relative deadline, click
-   **Review request**.
+   **Review request**. The "Not ready to quote yet" verdict box names the
+   open price-changing decisions.
 3. Requirement tree: 11 nodes, one roving `tabindex=0`, 1 red conflict edge
    and 5 dashed depends-on edges drawn inside the container.
 4. Keyboard: `ArrowDown` moves focus to the next node; `Enter` pins the quoted

@@ -23,7 +23,9 @@ import { MentionedPanel } from "./components/MentionedPanel";
 import { UnmatchedClauses } from "./components/UnmatchedClauses";
 import { ImportReply } from "./components/ImportReply";
 import { Tour } from "./components/Tour";
+import { VerdictBox } from "./components/VerdictBox";
 import { isTourRequested } from "./tour";
+import { quoteVerdict } from "./verdict";
 import { applyClientReply, decodeClientLink, encodeClientLink, parseClientReply } from "../engine/share";
 import { answerTranscript, auditView, challengeView, openQuestions } from "./honestyUi";
 import { briefToMarkdown, questionsToText } from "./exportBrief";
@@ -332,6 +334,7 @@ export default function App() {
               <> · {brief.stats.piiMasked} private detail{brief.stats.piiMasked === 1 ? "" : "s"} hidden on your device</>
             )}
           </div>
+          <VerdictBox verdict={quoteVerdict(items)} />
           <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-slate-600">
             <span className="rounded-[3px] border border-emerald-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-emerald-900">Confirmed {brief.stats.confirmed}</span>
             <span className="rounded-[3px] border border-amber-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-900">Unclear {brief.stats.unclear}</span>
