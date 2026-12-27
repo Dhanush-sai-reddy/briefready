@@ -5,6 +5,8 @@
  * Requires playwright-core + a chromium binary; skips loudly if absent.
  * Usage: BASE_URL=http://localhost:4173 npm run smoke
  */
+import { existsSync } from "node:fs";
+
 const url = process.env.BASE_URL ?? "https://dhanush-sai-reddy.github.io/briefready/";
 
 let chromium;
@@ -15,7 +17,11 @@ try {
   process.exit(0);
 }
 
-const exe = process.env.CHROME_EXE ?? undefined;
+const exe =
+  process.env.CHROME_EXE ??
+  (process.platform === "linux" && existsSync("/usr/bin/google-chrome-stable")
+    ? "/usr/bin/google-chrome-stable"
+    : undefined);
 const browser = await chromium.launch({
   ...(exe ? { executablePath: exe } : {}),
   args: ["--no-sandbox"],
