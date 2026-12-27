@@ -19,8 +19,8 @@ export function segment(text: string): Segment[] {
   return segments;
 }
 
-export function segmentAt(segments: Segment[], offset: number): Segment | undefined {
-  return segments.find((s) => offset >= s.start && offset < s.end);
+export function overlaps(a: { start: number; end: number }, b: { start: number; end: number }): boolean {
+  return a.start < b.end && b.start < a.end;
 }
 
 /** The clause around a span: bounded by , . ; ! ? newline and and/but/instead. */

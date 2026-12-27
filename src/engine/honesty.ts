@@ -2,7 +2,7 @@ import { analyze } from "./analyze";
 import { computeStats } from "./coverage";
 import { LEXICON } from "./lexicon";
 import { foldText } from "./normalize";
-import { rerankQuestions } from "./questions";
+import { rerankQuestions, slug } from "./questions";
 import type {
   Brief,
   BriefItem,
@@ -50,13 +50,6 @@ export interface SelfAuditResult {
   independent: number;
   /** Computed from the entries, e.g. "3 of 8 request-backed labels collapsed without their quote; 1 independent". */
   summary: string;
-}
-
-function slug(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 
 function normEntity(s: string): string {

@@ -3,7 +3,7 @@ import websiteJson from "../../specs/website.json";
 import ecommerceJson from "../../specs/ecommerce.json";
 import webAppJson from "../../specs/web_app.json";
 import brandingJson from "../../specs/branding.json";
-import { foldText } from "./normalize";
+import { escapeRegExp, foldText } from "./normalize";
 import { sha256 } from "./sha256";
 import type { Brief, BriefItem, Evidence, LedgerEntry } from "./types";
 
@@ -91,7 +91,7 @@ function normaliseLiteral(v: string): string {
 }
 
 function pathRegex(path: string): RegExp {
-  const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\[\\\]/g, "\\[\\d+\\]");
+  const escaped = escapeRegExp(path).replace(/\\\[\\\]/g, "\\[\\d+\\]");
   return new RegExp(`^${escaped}$`);
 }
 

@@ -48,6 +48,10 @@ export function foldText(s: string): string {
   return out;
 }
 
+export function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /**
  * Fold typographic variants (NFC, curly quotes, dashes, zero-width) and
  * collapse whitespace, keeping a map back to the untouched original string.

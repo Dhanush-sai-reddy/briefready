@@ -70,7 +70,3 @@ for (const source of regexSources) {
   }
 }
 
-export function priorityOf(decisionId: string): number {
-  const i = LEXICON.priorityOrder.indexOf(decisionId);
-  return i === -1 ? LEXICON.priorityOrder.length : i;
-}

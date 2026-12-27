@@ -1,20 +1,15 @@
 import { LEXICON, type VagueTermDef } from "./lexicon";
-import { isSchedulingTalk, segmentAt } from "./segment";
-import type { Segment } from "./types";
+import { escapeRegExp } from "./normalize";
+import { isSchedulingTalk } from "./segment";
 import type { Span } from "./extract";
 
 export interface VagueHit {
   term: string;
   def: VagueTermDef;
   span: Span;
-  segment?: Segment;
 }
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-export function findVagueTerms(text: string, segments: Segment[]): VagueHit[] {
+export function findVagueTerms(text: string): VagueHit[] {
   const hits: VagueHit[] = [];
   const seen = new Set<string>();
   for (const def of LEXICON.vagueTerms) {
@@ -33,7 +28,6 @@ export function findVagueTerms(text: string, segments: Segment[]): VagueHit[] {
           term: m[0],
           def,
           span: { start: m.index, end: m.index + m[0].length },
-          segment: segmentAt(segments, m.index),
         });
       }
     }
@@ -41,7 +35,3 @@ export function findVagueTerms(text: string, segments: Segment[]): VagueHit[] {
   return hits.sort((a, b) => a.span.start - b.span.start);
 }
 
-export function vagueTermsInSegment(hits: VagueHit[], seg: Segment | undefined): VagueHit[] {
-  if (!seg) return [];
-  return hits.filter((h) => h.span.start >= seg.start && h.span.end <= seg.end);
-}

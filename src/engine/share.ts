@@ -1,5 +1,5 @@
 import { answerQuestion } from "./honesty";
-import type { Brief, Question } from "./types";
+import type { Brief } from "./types";
 
 /**
  * Zero-server client answer link (pattern pioneered by rival builds, our
@@ -110,5 +110,3 @@ export function formatClientReply(
     .filter((line): line is string => line !== null)
     .join("\n");
 }
-
-export type { Question };

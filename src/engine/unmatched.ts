@@ -1,9 +1,5 @@
-import { segment } from "./segment";
+import { overlaps, segment } from "./segment";
 import type { BriefItem, UnmatchedClause } from "./types";
-
-function overlaps(a: { start: number; end: number }, b: { start: number; end: number }): boolean {
-  return a.start < b.end && b.start < a.end;
-}
 
 /**
  * P1-A2: every sentence/clause with no item quote and no surfaced vague term

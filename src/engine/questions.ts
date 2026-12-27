@@ -7,7 +7,7 @@ const SOURCE_RANK: Record<QuestionSource, number> = {
   missing: 2,
 };
 
-function slug(s: string): string {
+export function slug(s: string): string {
   return s
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -148,18 +148,8 @@ export function rerankQuestions(questions: Question[], items: BriefItem[]): Ques
   const byId = new Map(items.map((i) => [i.id, i]));
   const next = questions.map((q) => {
     if (q.answered) return q;
-    if (q.source === "contradiction") {
-      const open = q.unblocks.filter((id) => {
-        const it = byId.get(id);
-        return it && it.label !== "confirmed";
-      }).length;
-      return { ...q, priority: open };
-    }
-    if (q.source === "vague-term" || q.source === "missing") {
-      const open = q.unblocks.filter((id) => byId.get(id)?.label !== "confirmed").length;
-      return { ...q, priority: open };
-    }
-    return q;
+    const open = q.unblocks.filter((id) => byId.get(id)?.label !== "confirmed").length;
+    return { ...q, priority: open };
   });
   next.sort(
     (a, b) =>

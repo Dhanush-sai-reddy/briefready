@@ -1,6 +1,7 @@
 import { LEXICON } from "./lexicon";
-import { clauseAround, isSchedulingTalk, segment } from "./segment";
-import type { ItemKind, Segment } from "./types";
+import { escapeRegExp } from "./normalize";
+import { clauseAround, isSchedulingTalk, overlaps } from "./segment";
+import type { ItemKind } from "./types";
 
 export interface Span {
   start: number;
@@ -17,10 +18,7 @@ export interface Candidate {
   approx?: boolean;
   /** A later correction in the request replaced this value ("5 pages. Actually 3 pages."). */
   superseded?: boolean;
-  /** A second, different value for the same noun was stated with no correction cue. */
-  ambiguous?: string;
   labelHint?: "unclear";
-  meta?: Record<string, string>;
 }
 
 const CORRECTION_WORDS = "(?:actually|instead|correction|i mean|rather|scratch that|no,\\s|sorry,\\s)";
@@ -36,6 +34,16 @@ const CORRECTION_WORDS = "(?:actually|instead|correction|i mean|rather|scratch t
  */
 const CORRECTION_CUE_HEAD = new RegExp(`^\\W{0,3}${CORRECTION_WORDS}`, "i");
 const CORRECTION_CUE_TAIL = new RegExp(`${CORRECTION_WORDS}[\\s\\W]*$`, "i");
+
+/** True when the gap before a restated value carries a correction cue. */
+function hasCorrectionCue(text: string, prevEnd: number, start: number): boolean {
+  const gap = text.slice(prevEnd, start);
+  return (
+    gap.length > 0 &&
+    gap.length <= 60 &&
+    (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap))
+  );
+}
 
 /** Singular count nouns (and Devanagari equivalents) -> canonical plural id/title. */
 const SINGULAR_NOUN: Record<string, string> = {
@@ -58,10 +66,6 @@ const STOPWORDS = new Set([
   "is", "are", "it", "its", "should", "must", "will", "can", "also", "just", "new",
 ]);
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function matches(
   text: string,
   source: string,
@@ -78,10 +82,6 @@ function matches(
     out.push({ start: m.index, end: m.index + m[0].length, text: m[0] });
   }
   return out;
-}
-
-function overlaps(a: Span, b: Span): boolean {
-  return a.start < b.end && b.start < a.end;
 }
 
 /** Canonical key for a date phrase so equal dates in another format don't conflict. */
@@ -191,8 +191,7 @@ function expandStart(text: string, start: number): number {
   return start - m[0].length;
 }
 
-export function extract(text: string): { candidates: Candidate[]; segments: Segment[] } {
-  const segments = segment(text);
+export function extract(text: string): { candidates: Candidate[] } {
   const candidates: Candidate[] = [];
   const seen = new Set<string>();
   const accepted: Span[] = [];
@@ -266,11 +265,7 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     if (labelHint && isSchedulingTalk(text, m.start, m.end)) return;
     if (lastDateIdx !== undefined) {
       const prev = candidates[lastDateIdx];
-      const gap = text.slice(prev.span.end, m.start);
-      const cue =
-        gap.length > 0 &&
-        gap.length <= 60 &&
-        (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap));
+      const cue = hasCorrectionCue(text, prev.span.end, m.start);
       if (cue) {
         prev.superseded = true;
         supersede(lastDateIdx);
@@ -286,7 +281,6 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
       span: { start: m.start, end: m.end },
       evidence: m.text,
       ...(labelHint ? { labelHint } : {}),
-      meta: { date: m.text },
     });
     if (idx !== null) lastDateIdx = idx;
   };
@@ -359,7 +353,6 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
         noun = next[1].toLowerCase();
         // Singular -> canonical plural ("4 page ka" -> feature.pages).
         noun = SINGULAR_NOUN[noun] ?? noun;
-        if (!LEXICON.countNouns.includes(noun)) continue;
         end = m.end + next[0].length;
       }
       if (!LEXICON.countNouns.includes(noun)) continue;
@@ -380,11 +373,7 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     const prevIdx = lastCount.get(noun);
     if (prevIdx !== undefined) {
       const prev = candidates[prevIdx];
-      const gap = text.slice(prev.span.end, m.start);
-      const cue =
-        gap.length > 0 &&
-        gap.length <= 60 &&
-        (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap));
+      const cue = hasCorrectionCue(text, prev.span.end, m.start);
       if (cue) {
         prev.superseded = true;
         supersede(prevIdx);
@@ -428,9 +417,10 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
   // (base + `-alt`, both quoted); a correction cue supersedes the earlier one.
   // Non-ASCII amount patterns (Devanagari) need the u flag for \p classes.
   const budgetWord = "\\b(?:budget|price|cost|pay|fee)\\b";
+  const budgetWordRe = new RegExp(budgetWord, "i");
   const amtMatches = (s: string) =>
     LEXICON.amountPatterns.flatMap((p) => matches(s, p, /[^\x00-\x7F]/.test(p) ? "giu" : "gi"));
-  const hasBudgetWord = new RegExp(budgetWord, "i").test(text);
+  const hasBudgetWord = budgetWordRe.test(text);
   const rawAmounts = amtMatches(text).sort((a, b) => a.start - b.start || b.end - a.end);
   const allAmounts: typeof rawAmounts = [];
   for (const a of rawAmounts) {
@@ -439,7 +429,7 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     allAmounts.push(a);
   }
   const chosenAmounts = hasBudgetWord
-    ? allAmounts.filter((a) => new RegExp(budgetWord, "i").test(clauseAround(text, a.start, a.end).text))
+    ? allAmounts.filter((a) => budgetWordRe.test(clauseAround(text, a.start, a.end).text))
     : allAmounts;
 
   if (chosenAmounts.length > 0) {
@@ -447,11 +437,7 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     for (const m of chosenAmounts) {
       if (lastBudgetIdx !== undefined) {
         const prev = candidates[lastBudgetIdx];
-        const gap = text.slice(prev.span.end, m.start);
-        const cue =
-          gap.length > 0 &&
-          gap.length <= 60 &&
-          (CORRECTION_CUE_HEAD.test(gap) || CORRECTION_CUE_TAIL.test(gap));
+        const cue = hasCorrectionCue(text, prev.span.end, m.start);
         if (cue) {
           prev.superseded = true;
           supersede(lastBudgetIdx);
@@ -471,7 +457,7 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
       if (idx !== null) lastBudgetIdx = idx;
     }
   } else if (hasBudgetWord) {
-    const m = new RegExp(budgetWord, "i").exec(text)!;
+    const m = budgetWordRe.exec(text)!;
     const clause = clauseAround(text, m.index, m.index + m[0].length);
     const span =
       clause.text.trim().length <= 40
@@ -486,5 +472,5 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
     });
   }
 
-  return { candidates, segments };
+  return { candidates };
 }

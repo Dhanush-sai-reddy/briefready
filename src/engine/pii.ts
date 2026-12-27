@@ -7,6 +7,8 @@
  * Bare names are never guessed; only self-introduced names ("I am Priya",
  * "main Priya hoon") and their exact repeats are masked.
  */
+import { escapeRegExp } from "./normalize";
+
 export interface PiiMaskResult {
   text: string;
   count: number;
@@ -64,7 +66,7 @@ export function maskPII(input: string): PiiMaskResult {
     names.add(name);
   }
   for (const name of names) {
-    const re = new RegExp(`(?<![A-Za-z0-9])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`, "g");
+    const re = new RegExp(`(?<![A-Za-z0-9])${escapeRegExp(name)}(?![A-Za-z0-9])`, "g");
     for (const m of input.matchAll(re)) spans.push({ start: m.index, end: m.index + m[0].length, kind: "name" });
   }
 

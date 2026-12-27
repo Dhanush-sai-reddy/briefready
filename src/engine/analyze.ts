@@ -1,6 +1,6 @@
 import { LEXICON } from "./lexicon";
 import { normalize } from "./normalize";
-import { clauseAround } from "./segment";
+import { clauseAround, isSchedulingTalk } from "./segment";
 import { extract } from "./extract";
 import { findVagueTerms } from "./vague";
 import { findConflicts } from "./contradictions";
@@ -55,8 +55,8 @@ export function analyze(request: string): Brief {
   const sourceText = privacy.text;
   const normalized = normalize(sourceText);
   const { text, toOriginal } = normalized;
-  const { candidates, segments } = extract(text);
-  const vagueHits = findVagueTerms(text, segments);
+  const { candidates } = extract(text);
+  const vagueHits = findVagueTerms(text);
   // Only non-negated, non-preexisting deliverable/feature candidates count
   const hasDeliverable = candidates.some(
     (c) =>
@@ -115,7 +115,7 @@ export function analyze(request: string): Brief {
     } else if (c.kind === "feature") {
       const hedged = vague.some((t) => vagueDefOf(t)?.id === HEDGE_ID);
       const label =
-        c.negative || c.approx || hedged || c.superseded || c.ambiguous ? "unclear" : "confirmed";
+        c.negative || c.approx || hedged || c.superseded ? "unclear" : "confirmed";
       items.push({
         ...base,
         label,
@@ -124,16 +124,12 @@ export function analyze(request: string): Brief {
             ? c.title
             : c.superseded
               ? `${c.title} - superseded by a later correction`
-              : c.ambiguous
-                ? `${c.title} - two values stated, confirm which`
-                : `${c.title} - details to be confirmed`,
+              : `${c.title} - details to be confirmed`,
         reason: c.negative
           ? "The request says it is not wanted."
           : c.superseded
             ? "Superseded by a later correction in the request."
-            : c.ambiguous
-              ? `Two different values are stated ("${c.title}" and "${c.ambiguous}") - confirm which.`
-              : c.approx
+            : c.approx
                 ? "Only an approximate amount is stated."
                 : hedged
                   ? "The request hedges on it."
@@ -218,7 +214,7 @@ export function analyze(request: string): Brief {
       const categoryKey = cat.id.replace("decision.", "");
       const relatedVague = vagueHits
         .filter((h) => h.def.category === categoryKey)
-        .filter((h) => !/\b(call|chat|meeting)\b/i.test(clauseAround(text, h.span.start, h.span.end).text))
+        .filter((h) => !isSchedulingTalk(text, h.span.start, h.span.end))
         .map((h) => h.term);
       const value = firstMatch(text, cat.valuePatterns);
       const mention = value ?? firstMatch(text, cat.patterns);
