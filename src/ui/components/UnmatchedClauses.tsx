@@ -25,7 +25,7 @@ export function UnmatchedClauses({
       <h2 className="text-sm font-semibold text-stone-900">
         Not captured as items ({open} open of {clauses.length})
       </h2>
-      <p className="mt-1 text-xs text-stone-500">
+      <p className="mt-1 text-xs text-stone-600">
         These clauses matched no item and no vague term. Nothing is silently dropped - mark each out of
         scope or edit the request.
       </p>
@@ -37,13 +37,13 @@ export function UnmatchedClauses({
               <span
                 className={
                   isOff
-                    ? "line-through text-stone-400"
+                    ? "line-through text-stone-600"
                     : "text-stone-800"
                 }
               >
                 &ldquo;{c.text}&rdquo;
               </span>
-              <span className="font-mono text-[11px] text-stone-400">
+              <span className="font-mono text-[11px] text-stone-600">
                 [{c.start}-{c.end}]
               </span>
               <button

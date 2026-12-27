@@ -55,7 +55,7 @@ export function ExportBar({
           Copy client answer link
         </button>
       )}
-      {msg && <span className="text-xs text-slate-500">{msg}</span>}
+      {msg && <span className="text-xs text-slate-600">{msg}</span>}
     </div>
   );
 }

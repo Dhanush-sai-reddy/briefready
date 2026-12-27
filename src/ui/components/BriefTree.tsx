@@ -53,7 +53,7 @@ function Group({
   return (
     <section>
       <h3 className="text-sm font-semibold text-slate-700">
-        {title} ({items.length}){hint && <span className="font-normal text-slate-400"> - {hint}</span>}
+        {title} ({items.length}){hint && <span className="font-normal text-slate-600"> - {hint}</span>}
       </h3>
       <div className="mt-2 space-y-2 border-l-2 border-slate-200 pl-3">
         {items.map((i) => (
@@ -195,9 +195,9 @@ export function BriefTree({
       onKeyDown={onKeyDown}
       className="relative space-y-5 pr-6 pl-3"
     >
-      <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-stone-500">
+      <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-stone-600">
         <span className="text-rose-700">&mdash; conflict</span> &middot;{" "}
-        <span className="text-stone-500">- - depends on</span> &middot; Arrows move between nodes
+        <span className="text-stone-600">- - depends on</span> &middot; Arrows move between nodes
         &middot; Enter pins the source span
       </p>
 

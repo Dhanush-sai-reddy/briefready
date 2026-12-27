@@ -81,11 +81,11 @@ export function SpecPanel({
         >
           {result.ok ? "Spec valid" : `Spec: INVALID (${result.errors.length} undefined)`}
         </span>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-600">
           Detected: <b>{detection.id}</b>
           {detection.reasons.length > 0 ? ` (from: ${detection.reasons.join(", ")})` : " (no strong signal)"}
         </span>
-        <label className="ml-auto text-xs text-slate-500">
+        <label className="ml-auto text-xs text-slate-600">
           Type override{" "}
           <select
             value={override}
@@ -111,7 +111,7 @@ export function SpecPanel({
               <li key={e.path} className="rounded-[3px] border border-rose-200 bg-white p-2.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-semibold text-rose-700">x {e.path}</span>
-                  <span className="text-xs text-slate-500">{e.message}</span>
+                  <span className="text-xs text-slate-600">{e.message}</span>
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {e.suggestion && (
@@ -153,12 +153,12 @@ export function SpecPanel({
             <li key={path} className="flex flex-wrap items-center gap-2 rounded-[3px] border border-slate-200 bg-white px-2 py-1">
               <span className="text-emerald-700">✓</span>
               <span className="font-mono text-slate-700">{path}</span>
-              <span className="text-slate-500">= {v.value}</span>
+              <span className="text-slate-600">= {v.value}</span>
               <span className={`rounded-[3px] px-1.5 py-0.5 text-[10px] uppercase ${SOURCE_STYLE[v.source] ?? "bg-slate-100"}`}>
                 {v.source}
               </span>
               {v.quote && (
-                <span className="text-slate-400">
+                <span className="text-slate-600">
                   chars {v.quote.start}-{v.quote.end}
                 </span>
               )}
@@ -170,13 +170,13 @@ export function SpecPanel({
       <section>
         <h3 className="text-sm font-semibold text-slate-700">Assumption ledger ({assumptions.length})</h3>
         {assumptions.length === 0 ? (
-          <p className="mt-1 text-xs text-slate-500">No assumptions accepted.</p>
+          <p className="mt-1 text-xs text-slate-600">No assumptions accepted.</p>
         ) : (
           <ul className="mt-1 space-y-1 text-xs text-slate-600">
             {assumptions.map((a) => (
               <li key={a.path} className="rounded-[3px] border border-slate-200 bg-white px-2 py-1">
                 <span className="font-mono">{a.path}</span> = {a.value}{" "}
-                <span className="text-slate-400">
+                <span className="text-slate-600">
                   (assumption, not from client text, {new Date(a.at).toLocaleString()})
                 </span>
               </li>
@@ -210,7 +210,7 @@ export function SpecPanel({
           Download draft (never locked)
         </button>
         {!lock && <span className="text-xs text-rose-600">Lock export needs a valid spec.</span>}
-        {msg && <span className="text-xs text-slate-500">{msg}</span>}
+        {msg && <span className="text-xs text-slate-600">{msg}</span>}
       </div>
     </div>
   );

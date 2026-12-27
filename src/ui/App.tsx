@@ -231,10 +231,10 @@ export default function App() {
             Take the 60s tour
           </button>
         </div>
-        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-stone-500">
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-stone-600">
           Tree with conflict edges · Why-receipt + decision ledger · Exact-offset quote verification
         </p>
-        <p className="mt-1 text-xs text-stone-500">
+        <p className="mt-1 text-xs text-stone-600">
           Runs entirely in your browser — a privacy choice: your client messages never leave this machine.
         </p>
       </header>
@@ -288,7 +288,7 @@ export default function App() {
           >
             Clear
           </button>
-          <span className="text-xs text-slate-400">Try a sample:</span>
+          <span className="text-xs text-slate-600">Try a sample:</span>
           {SAMPLES.map((s) => (
             <button
               key={s.label}
@@ -332,7 +332,7 @@ export default function App() {
               <> · {brief.stats.piiMasked} private detail{brief.stats.piiMasked === 1 ? "" : "s"} hidden on your device</>
             )}
           </div>
-          <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+          <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-slate-600">
             <span className="rounded-[3px] border border-emerald-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-emerald-900">Confirmed {brief.stats.confirmed}</span>
             <span className="rounded-[3px] border border-amber-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-900">Unclear {brief.stats.unclear}</span>
             <span className="rounded-[3px] border border-rose-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-rose-900">Missing {brief.stats.missing}</span>

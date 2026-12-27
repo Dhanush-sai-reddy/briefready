@@ -21,10 +21,10 @@ export function EditableBrief({
     <div className="space-y-5">
       <section>
         <h3 className="text-sm font-semibold text-slate-700">
-          Deliverables checklist <span className="font-normal text-slate-400">- confirmed items only</span>
+          Deliverables checklist <span className="font-normal text-slate-600">- confirmed items only</span>
         </h3>
         {checklist.length === 0 ? (
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600">
             No confirmed deliverables yet - resolve the open items first.
           </p>
         ) : (
@@ -39,7 +39,7 @@ export function EditableBrief({
                     className="mt-1"
                   />
                   <span>
-                    {i.title} <span className="text-xs text-slate-400">{i.detail}</span>
+                    {i.title} <span className="text-xs text-slate-600">{i.detail}</span>
                   </span>
                 </label>
               </li>
@@ -57,7 +57,7 @@ export function EditableBrief({
             return (
               <label key={i.id} className="block">
                 <span className="text-xs font-medium text-slate-600">
-                  {i.title} <span className="text-slate-400">({i.id})</span>{" "}
+                  {i.title} <span className="text-slate-600">({i.id})</span>{" "}
                   {!settled && (
                     <em className="rounded-[3px] bg-rose-50 px-1 text-[11px] not-italic text-rose-700">
                       To be confirmed
@@ -72,7 +72,7 @@ export function EditableBrief({
                   className="mt-1 w-full rounded-[3px] border border-slate-300 bg-white p-2 text-sm focus:border-slate-500 focus:outline-none"
                 />
                 {!settled && (
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-600">
                     Why open: {i.reason}
                     {i.quote ? ` (quoted: "${i.quote.text}")` : ""}
                   </span>
@@ -86,7 +86,7 @@ export function EditableBrief({
       <div className="rounded-[3px] border border-slate-200 bg-slate-50 p-3">
         <h4 className="text-sm font-semibold text-slate-700">Decision ledger</h4>
         {accepted.length === 0 ? (
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600">
             No assumptions accepted. Accepting one re-labels it as confirmed and records it here.
           </p>
         ) : (

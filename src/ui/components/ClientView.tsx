@@ -39,7 +39,7 @@ export function ClientView({ payload }: { payload: ClientLinkPayload }) {
             <p className="text-sm font-medium text-slate-800">
               {i + 1}. {q.text}
             </p>
-            {q.why && <p className="mt-0.5 text-xs text-slate-500">Why: {q.why}</p>}
+            {q.why && <p className="mt-0.5 text-xs text-slate-600">Why: {q.why}</p>}
             {q.options.length > 0 ? (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {q.options.map((o) => (
@@ -61,7 +61,7 @@ export function ClientView({ payload }: { payload: ClientLinkPayload }) {
                 ))}
               </div>
             ) : (
-              <p className="mt-1 text-xs text-slate-400">Your developer will ask this one in chat.</p>
+              <p className="mt-1 text-xs text-slate-600">Your developer will ask this one in chat.</p>
             )}
           </li>
         ))}
@@ -85,8 +85,8 @@ export function ClientView({ payload }: { payload: ClientLinkPayload }) {
         >
           Copy my reply
         </button>
-        {msg && <span className="ml-2 text-xs text-slate-500">{msg}</span>}
-        <p className="mt-2 text-xs text-slate-400">Built with BriefReady — no login, nothing stored.</p>
+        {msg && <span className="ml-2 text-xs text-slate-600">{msg}</span>}
+        <p className="mt-2 text-xs text-slate-600">Built with BriefReady — no login, nothing stored.</p>
       </div>
     </div>
   );

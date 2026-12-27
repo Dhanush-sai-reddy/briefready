@@ -58,7 +58,7 @@ export function SourcePanel({
     <section className="rounded-[3px] border border-slate-200 bg-white p-3">
       <h2 className="text-sm font-semibold text-slate-700">
         Original request{" "}
-        <span className="font-normal text-slate-400">- click a quoted span to pin its item</span>
+        <span className="font-normal text-slate-600">- click a quoted span to pin its item</span>
       </h2>
       <p className="mt-2 whitespace-pre-wrap font-mono text-sm leading-relaxed text-slate-700">
         {pieces.map((p, idx) =>
@@ -78,7 +78,7 @@ export function SourcePanel({
           ),
         )}
       </p>
-      <p className="mt-2 text-xs text-slate-400">
+      <p className="mt-2 text-xs text-slate-600">
         <span className="rounded-[3px] bg-emerald-100 px-1">confirmed</span>{" "}
         <span className="rounded-[3px] bg-amber-100 px-1">unclear</span> - every highlight is a verbatim quote at its exact offsets.
       </p>

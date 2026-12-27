@@ -7,7 +7,7 @@ export function ImportReply({ onImport }: { onImport: (text: string) => number }
   return (
     <div className="mt-3 rounded-[3px] border border-slate-200 bg-white p-3">
       <p className="text-sm font-medium text-slate-800">Import a client reply</p>
-      <p className="mt-0.5 text-xs text-slate-500">
+      <p className="mt-0.5 text-xs text-slate-600">
         Paste the numbered reply your client copied from their answer link. Matching options
         flip their labels to Confirmed with "From client reply" provenance — free text never maps.
       </p>
@@ -34,7 +34,7 @@ export function ImportReply({ onImport }: { onImport: (text: string) => number }
       >
         Import reply
       </button>
-      {msg && <span className="ml-2 text-xs text-slate-500">{msg}</span>}
+      {msg && <span className="ml-2 text-xs text-slate-600">{msg}</span>}
     </div>
   );
 }

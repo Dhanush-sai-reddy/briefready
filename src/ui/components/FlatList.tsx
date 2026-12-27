@@ -5,7 +5,7 @@ export function FlatList({ items }: { items: BriefItem[] }) {
   return (
     <table className="w-full text-left text-sm">
       <thead>
-        <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+        <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-600">
           <th className="py-2 pr-3">Status</th>
           <th className="py-2 pr-3">Item</th>
           <th className="py-2 pr-3">Detail</th>
@@ -22,7 +22,7 @@ export function FlatList({ items }: { items: BriefItem[] }) {
             </td>
             <td className="py-2 pr-3 font-medium text-slate-800">{i.title}</td>
             <td className="py-2 pr-3 text-slate-600">{i.detail}</td>
-            <td className="py-2 text-xs text-slate-500">{i.reason}</td>
+            <td className="py-2 text-xs text-slate-600">{i.reason}</td>
           </tr>
         ))}
       </tbody>

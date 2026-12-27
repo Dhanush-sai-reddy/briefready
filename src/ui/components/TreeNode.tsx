@@ -64,7 +64,7 @@ export function TreeNode({
       {item.quote && (
         <blockquote className="mt-2 border-l-2 border-stone-900 pl-2 font-mono text-[13px] leading-relaxed text-stone-700">
           &ldquo;{item.quote.text}&rdquo;{" "}
-          <span className="text-[11px] text-stone-400">
+          <span className="text-[11px] text-stone-600">
             [{item.quote.start}-{item.quote.end}]
           </span>
         </blockquote>
@@ -75,7 +75,7 @@ export function TreeNode({
           {item.quoteSpans.map((s) => `[${s.start}-${s.end}]`).join(", ")}
         </p>
       )}
-      <p className="mt-1 text-xs text-slate-500">Why: {item.reason}</p>
+      <p className="mt-1 text-xs text-slate-600">Why: {item.reason}</p>
       {item.vagueTerms.length > 0 && (
         <ul className="mt-1 space-y-0.5 text-xs text-amber-700">
           {item.vagueTerms.map((t) => {
@@ -95,7 +95,7 @@ export function TreeNode({
         <p className="mt-1 text-xs text-rose-700">Conflicts with: {item.conflictsWith.join(", ")}</p>
       )}
       {item.dependsOn.length > 0 && (
-        <p className="mt-1 text-xs text-slate-500">Depends on: {item.dependsOn.join(", ")}</p>
+        <p className="mt-1 text-xs text-slate-600">Depends on: {item.dependsOn.join(", ")}</p>
       )}
       {item.label !== "confirmed" && (
         <button

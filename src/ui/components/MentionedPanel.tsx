@@ -51,12 +51,12 @@ export function MentionedPanel({
               </span>
               <span className="font-medium text-stone-800">{s.label}</span>
               {s.evidence && (
-                <span className="truncate font-mono text-xs text-stone-500">
+                <span className="truncate font-mono text-xs text-stone-600">
                   “{s.evidence.length > 48 ? s.evidence.slice(0, 48) + "…" : s.evidence}”
                 </span>
               )}
               {s.status === "not-mentioned" && (
-                <span className="text-xs text-stone-400">— never stated in the request</span>
+                <span className="text-xs text-stone-600">— never stated in the request</span>
               )}
             </button>
           </li>

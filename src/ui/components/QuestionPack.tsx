@@ -24,7 +24,7 @@ export function QuestionPack({
 }) {
   const [copied, setCopied] = useState<string>();
   if (questions.length === 0) {
-    return <p className="text-sm text-slate-500">No questions - nothing is unresolved.</p>;
+    return <p className="text-sm text-slate-600">No questions - nothing is unresolved.</p>;
   }
   return (
     <ol className="space-y-3">
@@ -56,10 +56,10 @@ export function QuestionPack({
             </button>
           </div>
           <p className="mt-2 text-sm text-slate-800">{q.text}</p>
-          <p className="mt-1 text-xs text-slate-500">Why: {q.why}</p>
+          <p className="mt-1 text-xs text-slate-600">Why: {q.why}</p>
           {q.options.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
-              <span className="text-xs text-slate-400">Suggested answers:</span>
+              <span className="text-xs text-slate-600">Suggested answers:</span>
               {q.options.map((o) => (
                 <button
                   key={o}

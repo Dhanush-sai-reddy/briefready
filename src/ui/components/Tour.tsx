@@ -107,7 +107,7 @@ export function Tour({
         tabIndex={-1}
         className="pointer-events-auto fixed bottom-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 rounded-[3px] border-2 border-stone-900 bg-[#FAF6EF] p-4 shadow-xl focus:outline-none"
       >
-        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-stone-500">
+        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-stone-600">
           Step {index + 1} of {TOUR_STEPS.length} · guided tour
         </p>
         <h2 className="mt-1 font-serif text-xl text-stone-900">{step.title}</h2>
@@ -132,7 +132,7 @@ export function Tour({
           <button
             type="button"
             onClick={onClose}
-            className="ml-auto rounded-[3px] border border-transparent px-2 py-1 text-xs text-stone-500 underline hover:text-stone-800"
+            className="ml-auto rounded-[3px] border border-transparent px-2 py-1 text-xs text-stone-600 underline hover:text-stone-800"
           >
             Skip tour (Esc)
           </button>
