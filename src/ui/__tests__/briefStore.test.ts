@@ -18,6 +18,7 @@ describe("briefStore answer action", () => {
       specAssumptions: [
         { path: "deadline.kind", value: "flexible", at: "2026-12-19T10:00:00.000Z" },
       ],
+      outOfScope: [],
       tab: "tree",
     };
 
@@ -39,6 +40,7 @@ describe("briefStore answer action", () => {
       edits: {},
       accepted: [],
       specAssumptions: [],
+      outOfScope: [],
       tab: "tree",
     };
     const next = briefReducer(state, { type: "answer", brief: answered });

@@ -20,6 +20,7 @@ import { SourcePanel } from "./components/SourcePanel";
 import { AnswerTranscript } from "./components/AnswerTranscript";
 import { ClientView } from "./components/ClientView";
 import { MentionedPanel } from "./components/MentionedPanel";
+import { UnmatchedClauses } from "./components/UnmatchedClauses";
 import { ImportReply } from "./components/ImportReply";
 import { applyClientReply, decodeClientLink, encodeClientLink, parseClientReply } from "../engine/share";
 import { answerTranscript, auditView, challengeView, openQuestions } from "./honestyUi";
@@ -96,6 +97,7 @@ export default function App() {
     ? briefToMarkdown(brief, items, state.accepted, {
         specAssumptions: state.specAssumptions,
         edits: state.edits,
+        outOfScope: state.outOfScope ?? [],
       })
     : "";
   const questionText = brief ? questionsToText(brief) : "";
@@ -318,6 +320,14 @@ export default function App() {
               document.getElementById(`node-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
             }}
           />
+
+          {brief.unmatched && brief.unmatched.length > 0 && (
+            <UnmatchedClauses
+              clauses={brief.unmatched}
+              outOfScope={state.outOfScope ?? []}
+              onToggle={(id) => dispatch({ type: "outOfScope", id })}
+            />
+          )}
 
           <div className="mb-6">
             {state.tab === "tree" && (

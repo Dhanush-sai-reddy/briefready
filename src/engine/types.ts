@@ -96,6 +96,13 @@ export interface BriefStats {
   piiMasked?: number;
 }
 
+export interface UnmatchedClause {
+  id: string;
+  text: string;
+  start: number;
+  end: number;
+}
+
 export interface Brief {
   request: string;
   items: BriefItem[];
@@ -104,6 +111,8 @@ export interface Brief {
   message?: string;
   /** Client answers that flipped labels. Empty/absent before any reply. */
   ledger?: LedgerEntry[];
+  /** Clauses that matched no item and no vague term (never silently dropped). */
+  unmatched?: UnmatchedClause[];
 }
 
 export interface Segment {

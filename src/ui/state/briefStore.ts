@@ -15,6 +15,8 @@ export interface BriefState {
   edits: Record<string, string>;
   accepted: string[];
   specAssumptions: SpecAssumption[];
+  /** Unmatched clause ids the user marked out of scope (P1-A2). */
+  outOfScope: string[];
   tab: Tab;
 }
 
@@ -26,6 +28,7 @@ export type BriefAction =
   | { type: "edit"; id: string; detail: string }
   | { type: "accept"; id: string }
   | { type: "assume"; path: string; value: string }
+  | { type: "outOfScope"; id: string }
   | { type: "tab"; tab: Tab }
   | { type: "clear" };
 
@@ -35,6 +38,7 @@ const initialState: BriefState = {
   edits: {},
   accepted: [],
   specAssumptions: [],
+  outOfScope: [],
   tab: "tree",
 };
 
@@ -45,7 +49,14 @@ export function briefReducer(state: BriefState, action: BriefAction): BriefState
     case "request":
       return { ...state, request: action.request };
     case "analyzed":
-      return { ...state, brief: action.brief, edits: {}, accepted: [], specAssumptions: [] };
+      return {
+        ...state,
+        brief: action.brief,
+        edits: {},
+        accepted: [],
+        specAssumptions: [],
+        outOfScope: [],
+      };
     case "answer":
       // Keep the request, edits, accepted assumptions and spec assumptions: only the
       // brief changes (labels flipped by the client's reply).
@@ -67,6 +78,10 @@ export function briefReducer(state: BriefState, action: BriefAction): BriefState
         ],
       };
     }
+    case "outOfScope":
+      return (state.outOfScope ?? []).includes(action.id)
+        ? { ...state, outOfScope: (state.outOfScope ?? []).filter((x) => x !== action.id) }
+        : { ...state, outOfScope: [...(state.outOfScope ?? []), action.id] };
     case "tab":
       return { ...state, tab: action.tab };
     case "clear":
@@ -80,7 +95,12 @@ export function useBriefStore() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return init;
       const parsed = JSON.parse(raw) as Partial<BriefState>;
-      return { ...init, ...parsed, specAssumptions: parsed.specAssumptions ?? [] };
+      return {
+        ...init,
+        ...parsed,
+        specAssumptions: parsed.specAssumptions ?? [],
+        outOfScope: parsed.outOfScope ?? [],
+      };
     } catch {
       return init;
     }

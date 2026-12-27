@@ -8,6 +8,7 @@ import { linkGraph } from "./graph";
 import { buildQuestions } from "./questions";
 import { blankChatPrefixes } from "./chatlog";
 import { computeStats } from "./coverage";
+import { findUnmatchedClauses } from "./unmatched";
 import { maskPII } from "./pii";
 import { demoteUnverified } from "./verify";
 import type { Brief, BriefItem } from "./types";
@@ -309,6 +310,7 @@ export function analyze(request: string): Brief {
   const questions = buildQuestions(verified, sourceText);
   const stats = computeStats(verified);
   if (privacy.count > 0) stats.piiMasked = privacy.count;
+  const unmatched = findUnmatchedClauses(sourceText, verified);
 
   const trimmed = sourceText.trim();
   const message =
@@ -318,5 +320,12 @@ export function analyze(request: string): Brief {
         ? "This does not look like a project request yet - paste the client's message."
         : undefined;
 
-  return { request: sourceText, items: verified, questions, stats, message };
+  return {
+    request: sourceText,
+    items: verified,
+    questions,
+    stats,
+    message,
+    ...(unmatched.length > 0 ? { unmatched } : {}),
+  };
 }

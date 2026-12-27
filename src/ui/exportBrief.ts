@@ -12,6 +12,8 @@ function esc(s: string): string {
 export interface ExportLedgerOptions {
   specAssumptions?: { path: string; value: string; at?: string }[];
   edits?: Record<string, string>;
+  /** Unmatched clause ids the user marked out of scope (P1-A2). */
+  outOfScope?: string[];
 }
 
 export function briefToMarkdown(
@@ -29,6 +31,18 @@ export function briefToMarkdown(
   }
   lines.push("", "## Questions for the client", "");
   brief.questions.forEach((q, n) => lines.push(`${n + 1}. ${esc(q.text)}`));
+
+  // P1-A2: clauses that matched no item are never silently dropped from the export.
+  const unmatched = brief.unmatched ?? [];
+  if (unmatched.length > 0) {
+    const off = new Set(options.outOfScope ?? []);
+    lines.push("", "## Clauses not captured", "");
+    for (const c of unmatched) {
+      lines.push(
+        `- "${esc(c.text)}" [${c.start}-${c.end}] - ${off.has(c.id) ? "out of scope (marked by you)" : "open - review or mark out of scope"}`,
+      );
+    }
+  }
 
   // R3 Imp 2: the decision ledger travels with the brief. Client answers,
   // accepted assumptions, spec assumptions and edits are decisions made on
