@@ -46,6 +46,8 @@ Everything runs with **no network call**; state lives in one localStorage key; C
 | `fda2414` | P1-A3: guided tour `?tour=1`, 6 steps, Esc/Done/Skip, header re-open, first-visit hint |
 | `594d9c3` | P1-A4: lexicon gaps — relative timelines get exact-date questions; commercial/elastic-scope terms; orphan vague terms attach to same-sentence/nearest items |
 | `2590f33` | P1-A5: normal-use browser journey at 1280/390 + axe-core WCAG 2.1 A/AA audit (0 violations after fixing 43 contrast failures + favicon 404) |
+| `7d3419c` | R3 report (Markdown + PDF), README refresh, smoke script Chrome default |
+| `b60c85c` | P1-A5 completion: 44x44 touch targets on coarse pointers (64 undersized → 0 at 390px), `prefers-reduced-motion` neutralises transitions + smooth scroll (both asserted in the journey) |
 | `55c108c` | P1-A6: "Ready to quote?" verdict box |
 
 P1 items were adopted after a rubric audit of rival builds (`analysis/R3_COMPETITOR_EVALUATION.md` §2b): only items tied to a rubric line or PS wording were kept; WhatsApp speaker attribution, scope-drift diff, design tokens, typo suggestions, extensions, voice/OCR, server store, rate-based estimates, Tamil/Devanagari lexicons and generative previews were cut. No R2 promise was displaced.
@@ -66,7 +68,7 @@ Run on 27 Dec 2026 against the built app and source: `npm test` → **21 test fi
 
 - **Golden set unchanged:** `TOTAL recall=100% precision=58% labels=97% quotes=100%` — no regression from the lexicon or question changes; golden output printed by `golden.test.ts` in CI.
 - **Invariants:** every confirmed item's quote slices the request byte-for-byte (`quoteSlices`); reply provenance evidence === option text and slices the reply (invariant 1b); honesty sweep over all fixtures; determinism (same input ⇒ identical JSON); security suite (9 tests: forged share payloads cannot inject labels, oversized/hostile inputs stay graceful and deterministic); 34 edge-case tests; 22 fixture cases with stress regressions; spec tests (10); share tests; journey tests.
-- **Normal-use browser journey (`npm run journey`, `scripts/journey.mjs`, Playwright + Chromium):** full path at **1280x900 and 390x844** — fresh load → dismiss hint → paste a request with a real $2,000/$5,000 value conflict and a relative deadline → Review → verdict box open → 11 tree nodes, 1 roving tabindex, 1 conflict + 5 depends connectors inside bounds, no horizontal overflow → ArrowDown moves focus, Enter pins the source span → answer "Keep the first statement" + "Give a calendar date for delivery" → transcript shows 2 answers → edit a field → Download `.md` contains `## Decisions`, `### Client answers`, both answers, the edit and both conflicting amounts → Copy client answer link opens `#client=…` view with no errors → reload keeps answers + edit → Clear, reload clean. **All checks pass, 0 console/page errors, 0 axe violations** (see `testing/E2E.md`).
+- **Normal-use browser journey (`npm run journey`, `scripts/journey.mjs`, Playwright + Chromium):** full path at **1280x900 and 390x844** — fresh load → dismiss hint → paste a request with a real $2,000/$5,000 value conflict and a relative deadline → Review → verdict box open → 11 tree nodes, 1 roving tabindex, 1 conflict + 5 depends connectors inside bounds, no horizontal overflow → ArrowDown moves focus, Enter pins the source span → answer "Keep the first statement" + "Give a calendar date for delivery" → transcript shows 2 answers → edit a field → Download `.md` contains `## Decisions`, `### Client answers`, both answers, the edit and both conflicting amounts → Copy client answer link opens `#client=…` view with no errors → reload keeps answers + edit → Clear, reload clean → mobile touch-target pass (0 controls under 44px) → reduced-motion pass. **All checks pass, 0 console/page errors, 0 axe violations** (see `testing/E2E.md`).
 - **Accessibility — axe-core 4.14.1, WCAG 2.1 A/AA tags:** first run found 43 colour-contrast failures (muted text 2.3–4.44:1 on paper/white/tinted chips) and a favicon 404. Fixed: muted classes moved to `text-slate-600` / `text-stone-600`, inline SVG favicon, meta description. Re-run: **0 violations** on the loaded workspace and on the client view, desktop and mobile. Details + still-manual items in `testing/a11y.md`.
 - **Browser smoke (`npm run smoke`):** live URL renders trust strip, spec chip, tree nodes, client-link button; screenshot `docs/smoke.png`.
 
@@ -74,7 +76,7 @@ Run on 27 Dec 2026 against the built app and source: `npm test` → **21 test fi
 
 - **Privacy:** zero network calls; PII masked on-device before analysis (emails, Indian phone formats, UPI handles, self-introduced names) with same-length tokens so offsets stay byte-exact; state only in one localStorage key; Clear wipes it; no accounts, no telemetry, no third-party scripts.
 - **Security:** client text is untrusted — Markdown export escapes `& < >`; `#client=` share payloads are validated (forged payloads cannot inject labels; tested); oversized/hostile inputs degrade gracefully and deterministically (9 security tests); no API keys or server to leak.
-- **Accessibility:** semantic buttons/labels, visible focus ring on tree nodes and controls, roving-tabindex keyboard tree navigation (Arrow/Home/End/Enter), text status chips (not colour alone), contrast fixed to >= 4.5:1, 390px no horizontal overflow; axe 0 violations. Still pending manual checks (not claimed): screen-reader announcement order, 44px touch-target pass, `prefers-reduced-motion` audit.
+- **Accessibility:** semantic buttons/labels, visible focus ring on tree nodes and controls, roving-tabindex keyboard tree navigation (Arrow/Home/End/Enter), text status chips (not colour alone), contrast fixed to >= 4.5:1, 390px no horizontal overflow; axe 0 violations. Touch targets: on coarse pointers every visible control is at least 44x44 (WCAG 2.5.5) — 0 undersized targets measured in the journey after the fix (64 before). `prefers-reduced-motion: reduce` neutralises transitions in CSS and switches smooth scrolling to instant (asserted in the journey). Still pending manual check (not claimed): screen-reader announcement order.
 - **Responsible design:** deterministic engine, no LLM: invented facts are structurally impossible because every label is checkable against the source text; "Brief completeness" is explicitly not "project success"; assumptions are logged decisions, never silent; client-rejected values are marked rejected in the verdict; unmatched clauses stay visible instead of being dropped; no dark patterns or fake urgency.
 
 ## 8. Usability and real-world fit
@@ -95,17 +97,17 @@ Run on 27 Dec 2026 against the built app and source: `npm test` → **21 test fi
 
 **Known limitations (stated honestly):**
 
-1. **No human tester sessions yet.** Automated evidence only (202 tests, browser journey, axe); manual screen-reader and reduced-motion checks are not yet run.
+1. **No human tester sessions yet.** Automated evidence only (202 tests, browser journey, axe); the manual screen-reader announcement-order pass has not been run.
 2. **Lexicon is a rules/data layer, English-first** with limited Hinglish/Devanagari patterns; unseen phrasings fall to asks/missing (never to invented facts); golden precision is **58%** (recall 100%) — extra decision items are intentionally shown rather than hidden.
 3. **Value-conflict detection is deterministic pattern matching**, not semantic reasoning: same-base value pairs only; it can miss paraphrased conflicts or flag a genuine re-statement if values differ in form.
 4. **Spec lock is a SHA-256 digest of local content** (values + decision ledger), not a qualified e-signature and not server-timestamped; blockchain/notary anchoring is out of scope.
 5. **Single-browser local state only:** no accounts, team sharing, project history or version diffs; multiple devices do not sync; Markdown is the only export format.
-6. **Mobile polish:** no horizontal overflow at 390px, but some touch targets are under 44px; comparison drag/thumb ergonomics not tuned.
-7. **Accessibility manual audit pending** (screen-reader order, 44px targets, reduced motion); automated axe is clean but not a substitute.
+6. **Mobile polish:** no horizontal overflow at 390px and touch targets meet 44x44 on coarse pointers, but mobile layout is single-column and hand-held ergonomics have not been tested with people.
+7. **Accessibility manual audit partly pending** (screen-reader announcement order); automated axe, touch-target and reduced-motion checks are clean but not a substitute for a screen-reader pass.
 
 **Realistic roadmap:**
 
-- **Next 2 weeks:** run 3 human tester sessions with the kit and fix the top friction; complete the manual a11y pass (screen-reader order, 44px targets, reduced motion); add labelled examples to lift golden precision toward 70% without losing recall.
+- **Next 2 weeks:** run 3 human tester sessions with the kit and fix the top friction; complete the manual screen-reader pass; add labelled examples to lift golden precision toward 70% without losing recall.
 - **Next 1–2 months:** versioned briefs + scope-drift diff built on the existing ledger; opt-in LLM-assisted extraction *behind* the deterministic quote-verification gate (verification never delegated); native-speaker-reviewed Hindi/Hinglish lexicon expansion.
 - **3–6 months:** optional end-to-end-encrypted sync for teams (server store only when users ask), contract/invoice export templates from the same confirmed items, and integrations (e.g. email/WhatsApp paste) only after tester evidence shows they are the bottleneck.
 
