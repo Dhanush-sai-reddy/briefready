@@ -396,6 +396,14 @@
       ]
     },
     {
+      "id": "feature.payment",
+      "match": [
+        "online payments",
+        "online payment",
+        "payment gateway"
+      ]
+    },
+    {
       "id": "feature.chat",
       "match": [
         "chat widget",
@@ -490,16 +498,16 @@
     }
   ],
   "amountPatterns": [
-    "(?:\\$|₹|€|£)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|lakhs?|lacs?|crores?|cr|million|m|thousand|hazaar|hazar))?",
-    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:USD|INR|EUR|GBP|k|lakhs?|lacs?|crores?|cr|million|thousand|hazaar|hazar)\\b",
+    "(?:\\$|₹|€|£)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|lakhs?|lacs?|crores?|cr|million|m|thousand|hazaar|hazar))?(?![A-Za-z])",
+    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:USD|INR|EUR|GBP|dollars?|k|lakhs?|lacs?|crores?|cr|million|thousand|hazaar|hazar)\\b",
     "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:\\$|₹|€|£)",
     "\\b\\d[\\d,]*\\s*(?:hazaar|hazar|crore)\\b",
     "\\d[\\d,]*\\s*हजार(?![\\p{L}\\p{M}])",
     "\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?\\s+(?:thousand|lakhs?|crores?)\\b",
     "\\b(?:pandrah|dus|das|do|tin|teen|char|chaar|paanch|chhah|saat|aath|nau|bees|tees|chaalees|pachaas|saath|assi|nabbe|ek)\\s+(?:hazaar|hazar|crore)\\b",
-    "\\b(?:rs\\.?|inr)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|lakhs?|lacs?|crores?|cr|million|m|thousand|hazaar|hazar))?",
+    "\\b(?:rs\\.?|inr)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|lakhs?|lacs?|crores?|cr|million|m|thousand|hazaar|hazar))?(?![A-Za-z])",
     "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:k|lakhs?|lacs?|crores?|cr|thousand|hazaar|hazar|million)\\b",
-    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s+(?:rupees?|rupaye|rupay)\\b",
+    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s+(?:rupees?|rupaye|rupay|dollars?)\\b",
     "\\b(?:dedh|dhai|dhaai)\\s+(?:lakhs?|lacs?|crores?)\\b"
   ],
   "countPatterns": [
@@ -536,11 +544,11 @@
     },
     {
       "id": "date.month",
-      "regex": "\\b(\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s*\\d{0,4})\\b"
+      "regex": "\\b(\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s*\\d{0,4})\\b"
     },
     {
       "id": "date.month-first",
-      "regex": "\\b((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:st|nd|rd|th)?(?:\\s*,?\\s*\\d{4})?)\\b"
+      "regex": "\\b((?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+\\d{1,2}(?:st|nd|rd|th)?(?:\\s*,?\\s*\\d{4})?)\\b"
     },
     {
       "id": "date.dash",
@@ -718,7 +726,7 @@
       },
       "valuePatterns": [
         "(?:\\$|₹|€|£)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|m|lakh|million))?",
-        "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
+        "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:USD|INR|EUR|GBP|dollars?|k|lakh|million)\\b",
         "\\b(?:hourly|fixed price|fixed)\\b"
       ],
       "why": "Without a range, every quote is a guess.",

@@ -32,6 +32,15 @@ export function findVagueTerms(text: string): VagueHit[] {
       }
     }
   }
-  return hits.sort((a, b) => a.span.start - b.span.start);
+  // Overlapping hits (a short term inside a longer one, e.g. "jaldi" inside
+  // "jaldi chahiye") would ask the same question twice: longest span wins.
+  const byLength = [...hits].sort(
+    (a, b) => b.span.end - b.span.start - (a.span.end - a.span.start) || a.span.start - b.span.start,
+  );
+  const kept: VagueHit[] = [];
+  for (const h of byLength) {
+    if (!kept.some((k) => h.span.start < k.span.end && k.span.start < h.span.end)) kept.push(h);
+  }
+  return kept.sort((a, b) => a.span.start - b.span.start);
 }
 

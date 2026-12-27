@@ -88,12 +88,16 @@ export function buildQuestions(items: BriefItem[], request: string): Question[] 
     }
   }
 
-  // 3. One question per missing decision.
+  // 3. One question per missing (or mentioned-but-unsettled) decision.
   for (const item of items) {
-    if (item.kind !== "decision" || item.label !== "missing") continue;
+    if (item.kind !== "decision" || item.label === "confirmed") continue;
+    // A vague/conflict card may already ask about this decision; a missing
+    // card for another decision listing it as a dependent must not block its own.
+    if (questions.some((q) => q.source !== "missing" && q.unblocks.includes(item.id))) continue;
     const category = LEXICON.decisionCategories.find((c) => c.id === item.id);
     if (!category) continue;
-    const unblocks = items.filter((i) => i.dependsOn.includes(item.id)).map((i) => i.id);
+    const dependents = items.filter((i) => i.dependsOn.includes(item.id)).map((i) => i.id);
+    const unblocks = [item.id, ...dependents];
     const text = LEXICON.questionTemplates.missing
       .replace("{label}", category.label.toLowerCase())
       .replace("{question}", category.question.text);
@@ -122,6 +126,29 @@ export function buildQuestions(items: BriefItem[], request: string): Question[] 
       priority: 1,
       unblocks: [item.id],
       source: "vague-term",
+    });
+  }
+
+  // 3c. An unclear concrete budget item ("budget zyada nahi hai", no amount
+  // stated) has no missing-decision question: decision.budget is covered by
+  // the budget item itself. Give the item the budget category question.
+  for (const item of items) {
+    if (item.id !== "constraint.budget" || item.label === "confirmed") continue;
+    if (item.conflictsWith.length > 0 || /^Superseded/.test(item.reason)) continue;
+    if (questions.some((q) => q.unblocks.includes(item.id))) continue;
+    const category = LEXICON.decisionCategories.find((c) => c.id === "decision.budget");
+    if (!category || questions.some((q) => q.id === category.question.id)) continue;
+    const text = LEXICON.questionTemplates.missing
+      .replace("{label}", category.label.toLowerCase())
+      .replace("{question}", category.question.text);
+    questions.push({
+      id: category.question.id,
+      text,
+      why: category.why,
+      options: category.options,
+      priority: 1,
+      unblocks: [item.id],
+      source: "missing",
     });
   }
 

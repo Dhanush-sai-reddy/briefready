@@ -149,6 +149,12 @@ export function answerQuestion(
     const category = LEXICON.decisionCategories.find((c) => c.question.id === question.id);
     const target = category ? byId.get(category.id) : undefined;
     if (target && target.label !== "confirmed") confirm(target);
+    else if (category?.id === "decision.budget") {
+      // decision.budget is covered by the concrete budget item, so the
+      // budget question settles that item instead (no conflicted budget).
+      const budget = byId.get("constraint.budget");
+      if (budget && budget.label !== "confirmed" && budget.conflictsWith.length === 0) confirm(budget);
+    }
   } else if (question.source === "vague-term") {
     const dateQuestion = question.id.startsWith("q.date.");
     const suffix = question.id.startsWith("q.vague.") ? question.id.slice("q.vague.".length) : "";

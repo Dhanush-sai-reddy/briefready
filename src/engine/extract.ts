@@ -1,6 +1,6 @@
 import { LEXICON } from "./lexicon";
 import { escapeRegExp } from "./normalize";
-import { clauseAround, isSchedulingTalk, overlaps } from "./segment";
+import { clauseAround, isSchedulingTalk, overlaps, segment } from "./segment";
 import type { ItemKind } from "./types";
 
 export interface Span {
@@ -428,8 +428,16 @@ export function extract(text: string): { candidates: Candidate[] } {
     if (allAmounts.some((x) => overlaps(x, a))) continue;
     allAmounts.push(a);
   }
+  // Budget word may sit in an earlier comma-clause of the same sentence
+  // ("Budget is tight, somewhere around 60 hazaar, ..."): test the sentence.
+  const sentences = segment(text);
   const chosenAmounts = hasBudgetWord
-    ? allAmounts.filter((a) => budgetWordRe.test(clauseAround(text, a.start, a.end).text))
+    ? allAmounts.filter((a) => {
+        const sent = sentences.find((x) => a.start >= x.start && a.end <= x.end);
+        return sent
+          ? budgetWordRe.test(sent.text)
+          : budgetWordRe.test(clauseAround(text, a.start, a.end).text);
+      })
     : allAmounts;
 
   if (chosenAmounts.length > 0) {
