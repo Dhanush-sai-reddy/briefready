@@ -35,7 +35,6 @@ export interface Lexicon {
   relativeDatePatterns: { id: string; regex: string }[];
   amountPatterns: string[];
   responsibilityPatterns: { id: string; regex: string }[];
-  negativePatterns: { id: string; regex: string }[];
   decisionCategories: DecisionCategory[];
   questionTemplates: { missing: string; vague: string; contradiction: string };
   priorityOrder: string[];
@@ -59,7 +58,6 @@ const regexSources = [
   ...LEXICON.relativeDatePatterns.map((p) => p.regex),
   ...LEXICON.amountPatterns,
   ...LEXICON.responsibilityPatterns.map((p) => p.regex),
-  ...LEXICON.negativePatterns.map((p) => p.regex),
   ...LEXICON.decisionCategories.flatMap((d) => [...d.patterns, ...d.valuePatterns]),
 ];
 for (const source of regexSources) {

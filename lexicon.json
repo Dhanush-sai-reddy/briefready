@@ -448,7 +448,26 @@
       "match": [
         "online payments",
         "online payment",
-        "payment gateway"
+        "payment gateway",
+        "payment processor"
+      ]
+    },
+    {
+      "id": "deliverable.marketplace",
+      "match": [
+        "marketplace",
+        "classifieds site",
+        "classified site"
+      ]
+    },
+    {
+      "id": "deliverable.email",
+      "match": [
+        "html email",
+        "email template",
+        "email templates",
+        "email design",
+        "marketing emails"
       ]
     },
     {
@@ -627,16 +646,6 @@
     {
       "id": "responsibility.content",
       "regex": "\\b(?:content|copy|text|photos|images)\\s+hum\\s+(?:denge|bhejenge)\\b"
-    }
-  ],
-  "negativePatterns": [
-    {
-      "id": "neg.no",
-      "regex": "\\b(?:no|not|without|exclude|excluded|out of scope)\\b"
-    },
-    {
-      "id": "neg.contraction",
-      "regex": "\\b(?:don't|doesn't|didn't|won't|can't|cannot)\\b"
     }
   ],
   "decisionCategories": [

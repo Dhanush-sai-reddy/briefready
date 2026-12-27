@@ -231,7 +231,25 @@ export function extract(text: string): { candidates: Candidate[] } {
     // coming in addition, it does not exclude the noun (battery2, 23 Dec).
     const before = clause.text.slice(0, Math.max(0, span.start - clause.start));
     if (/\bnot\s+(?:just|only)\b/i.test(before)) return false;
-    return LEXICON.negativePatterns.some((p) => new RegExp(p.regex, "i").test(clause.text));
+    // Inability is a bug report about the noun, not an exclusion of it:
+    // "users can not seem to login" (broken login) must not exclude login.
+    if (/(?:can\s*not|cannot|can't|unable\s+to|fails?\s+to|failed\s+to)\b[^,;]{0,24}$/i.test(before)) return false;
+    const after = clause.text.slice(span.end - clause.start);
+    if (/^\W{0,20}\b(?:is|are|was|were|be)\s+(?:not|never)\s+(?:needed|wanted|required|included|necessary)\b/i.test(after)) return true;
+    if (/\b(?:exclude|excluded|excluding|out\s+of\s+scope)\b/i.test(clause.text)) return true;
+    // Otherwise the negator must sit within six words before the noun
+    // ("no login needed", "don't want online payments"). A negator later
+    // in the clause ("won't use the existing site", "plugin is not
+    // working", "log in without your password") does not exclude it.
+    // Negated wanting/needing governs the noun however far away it sits:
+    // "we do not want online payments", "no need for a login".
+    if (/\b(?:don't|doesn't|didn't|won't|do\s+not|does\s+not|did\s+not|never)\s+(?:want|need|require|include)\b/i.test(before)) return true;
+    if (/\bno\s+(?:need|use)\s+for\b/i.test(before)) return true;
+    // Otherwise the negator must sit next to the noun ("no login", "not a
+    // blog", "without login"). A negator by the verb ("won't use the
+    // existing site", "is not working") does not exclude the noun.
+    const tail = before.trim().split(/\s+/).filter(Boolean).slice(-3).join(" ");
+    return /\b(?:no|not|without|never)\b/i.test(tail);
   };
 
   const isPreexisting = (span: Span): boolean => {
@@ -306,8 +324,8 @@ export function extract(text: string): { candidates: Candidate[] } {
     // letter-boundary lookarounds instead of \b.
     const nonAscii = d.match.some((t) => /[^\x00-\x7F]/.test(t));
     const source = nonAscii
-      ? `(?<![\\p{L}0-9])(?:${d.match.map(escapeRegExp).join("|")})(?![\\p{L}\\p{M}0-9])`
-      : `\\b(?:${d.match.map(escapeRegExp).join("|")})\\b`;
+      ? `(?<![\\p{L}0-9])(?:${d.match.map((t) => escapeRegExp(t) + (/^[\x00-\x7F]+$/.test(t) && !/s$/i.test(t) ? "s?" : "")).join("|")})(?![\\p{L}\\p{M}0-9])`
+      : `\\b(?:${d.match.map((t) => escapeRegExp(t) + (/s$/i.test(t) ? "" : "s?")).join("|")})\\b`;
     for (const m of matches(text, source, nonAscii ? "giu" : "gi")) {
       nounMatches.push({ id: d.id, text: m.text, start: expandStart(text, m.start), end: m.end });
     }
@@ -315,6 +333,8 @@ export function extract(text: string): { candidates: Candidate[] } {
   nounMatches.sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start));
   for (const m of nounMatches) {
     if (isPreexisting(m)) continue;
+    // "the login info/credentials" is sharing access, not a login feature.
+    if (m.id === "feature.login" && /^\W{0,3}(info|details|credentials)\b/i.test(text.slice(m.end, m.end + 24))) continue;
     const negative = isNegative(m);
     const id = negative ? `${m.id}-exclusion` : m.id;
     const kind: ItemKind = m.id.startsWith("feature.") ? "feature" : "deliverable";

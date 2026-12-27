@@ -150,4 +150,61 @@ describe("engine probe regressions (27 Dec)", () => {
     const hair = analyze("We sell hair extensions online, need a catalogue page with photos.");
     expect(hair.items.some((i) => i.id === "deliverable.extension")).toBe(false);
   });
+
+  it("plural-only mentions match nouns (Dashboards, logos)", () => {
+    const dash = analyze("Need someone who has experience creating complex POWER BI Dashboards like drill down and summary reports.");
+    expect(dash.items.some((i) => i.id === "deliverable.dashboard")).toBe(true);
+    expect(dash.message).toBeUndefined();
+
+    const logos = analyze("Build a funnel website with logos and trust badges for our agency, budget 10k dollars.");
+    expect(logos.items.some((i) => i.id === "deliverable.logo")).toBe(true);
+  });
+
+  it("inability and later-clause negators do not exclude nouns", () => {
+    const broken = analyze(
+      "We have a forum which has a crashed database, users can not seem to login through the admin panel. We need someone to fix the database so we can log in again.",
+    );
+    expect(broken.items.some((i) => i.id === "feature.login-exclusion")).toBe(false);
+
+    const redesign = analyze(
+      "It is a complete redesign of the existing website so we won't use the existing site for inspiration but we will reference the content and controls.",
+    );
+    expect(redesign.items.some((i) => i.id === "deliverable.website")).toBe(true);
+    expect(redesign.items.some((i) => i.id === "deliverable.website-exclusion")).toBe(false);
+
+    const plugin = analyze(
+      "I have an OBS plugin and its installer. The plugin is not working after the update, need someone to fix the library linking issue.",
+    );
+    expect(plugin.items.some((i) => i.id === "deliverable.plugin")).toBe(true);
+    expect(plugin.items.some((i) => i.id === "deliverable.plugin-exclusion")).toBe(false);
+  });
+
+  it("real exclusions still exclude, before- and after-shaped", () => {
+    const before = analyze("We need a website with a contact form. No login needed at all.");
+    expect(before.items.some((i) => i.id === "feature.login-exclusion")).toBe(true);
+
+    const after = analyze("We need a website for our bakery. A blog is not needed, just home and contact pages.");
+    expect(after.items.some((i) => i.id === "feature.blog-exclusion")).toBe(true);
+  });
+
+  it("'login info' shared for access is not a login feature", () => {
+    const b = analyze(
+      "I will give you the login info for the account and you can update the SEO settings on my Webflow website.",
+    );
+    expect(b.items.some((i) => i.id === "feature.login")).toBe(false);
+    expect(b.items.some((i) => i.id === "deliverable.website")).toBe(true);
+  });
+
+  it("marketplace, payment processor and HTML email briefs find their deliverable", () => {
+    const mkt = analyze(
+      "Design and build an online marketplace that connects suppliers and buyers of a niche product, with checkout and payment processing.",
+    );
+    expect(mkt.items.some((i) => i.id === "deliverable.marketplace")).toBe(true);
+
+    const pay = analyze("I am looking for someone to create a custom payment processor for our prop firm company.");
+    expect(pay.items.some((i) => i.id === "feature.payment")).toBe(true);
+
+    const email = analyze("We need to code numerous HTML email templates and upload them to our Shopify store.");
+    expect(email.items.some((i) => i.id === "deliverable.email")).toBe(true);
+  });
 });
