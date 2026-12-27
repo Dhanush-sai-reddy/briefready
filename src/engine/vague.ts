@@ -1,5 +1,5 @@
 import { LEXICON, type VagueTermDef } from "./lexicon";
-import { segmentAt } from "./segment";
+import { isSchedulingTalk, segmentAt } from "./segment";
 import type { Segment } from "./types";
 import type { Span } from "./extract";
 
@@ -24,6 +24,10 @@ export function findVagueTerms(text: string, segments: Segment[]): VagueHit[] {
       while ((m = re.exec(text)) !== null) {
         const key = `${term}:${m.index}`;
         if (seen.has(key)) continue;
+        // "Call me tomorrow" is scheduling talk, not a delivery deadline.
+        if (def.id === "vague.relative" && isSchedulingTalk(text, m.index, m.index + m[0].length)) {
+          continue;
+        }
         seen.add(key);
         hits.push({
           term: m[0],

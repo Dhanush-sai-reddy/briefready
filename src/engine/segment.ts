@@ -38,3 +38,11 @@ export function clauseAround(text: string, start: number, end: number): { start:
 
   return { start: s, end: e, text: text.slice(s, e) };
 }
+
+const SCHEDULE_TALK =
+  /\b(?:call|meet|meeting|zoom|catch\s+up|talk|chat|discuss|availability|huddle|standup)\b/i;
+
+/** True when the clause schedules a conversation, not a delivery ("call me tomorrow"). */
+export function isSchedulingTalk(text: string, start: number, end: number): boolean {
+  return SCHEDULE_TALK.test(clauseAround(text, start, end).text);
+}

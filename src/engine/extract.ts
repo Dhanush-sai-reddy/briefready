@@ -1,5 +1,6 @@
 import { LEXICON } from "./lexicon";
-import { clauseAround, segment } from "./segment";import type { ItemKind, Segment } from "./types";
+import { clauseAround, isSchedulingTalk, segment } from "./segment";
+import type { ItemKind, Segment } from "./types";
 
 export interface Span {
   start: number;
@@ -252,6 +253,8 @@ export function extract(text: string): { candidates: Candidate[]; segments: Segm
   let lastDateIdx: number | undefined;
   const pushDate = (m: { start: number; end: number; text: string }, labelHint?: "unclear"): void => {
     if (accepted.some((s) => overlaps(s, m))) return;
+    // "Call me tomorrow" is scheduling talk, not a project deadline.
+    if (labelHint && isSchedulingTalk(text, m.start, m.end)) return;
     if (lastDateIdx !== undefined) {
       const prev = candidates[lastDateIdx];
       const gap = text.slice(prev.span.end, m.start);

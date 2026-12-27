@@ -96,6 +96,64 @@
       "category": "deadline",
       "replacement": "Give a calendar date for delivery",
       "reason": "A speed word is not a deadline; it hides the real date."
+    },
+    {
+      "id": "vague.relative",
+      "terms": [
+        "tomorrow",
+        "this week",
+        "this weekend",
+        "this month",
+        "eod",
+        "eow",
+        "end of day",
+        "end of week",
+        "right away",
+        "immediately",
+        "next week",
+        "next month"
+      ],
+      "category": "deadline",
+      "replacement": "Give a calendar date for delivery",
+      "reason": "A relative timeline is not a calendar date; it hides the real deadline."
+    },
+    {
+      "id": "vague.commercial",
+      "terms": [
+        "unlimited revisions",
+        "free mockup",
+        "free prototype",
+        "free demo",
+        "revenue share",
+        "rev share",
+        "profit share",
+        "after we raise",
+        "pay after launch",
+        "pay when it launches",
+        "deferred payment",
+        "portfolio piece",
+        "discount for portfolio",
+        "lots of future work",
+        "promise more work",
+        "unpaid trial"
+      ],
+      "category": "budget",
+      "replacement": "Cap revisions (e.g. 2 rounds) and put payment terms in writing",
+      "reason": "Payment, revision or commercial terms that shift delivery risk onto you without guaranteed pay."
+    },
+    {
+      "id": "vague.elastic",
+      "terms": [
+        "etc",
+        "and more",
+        "and so on",
+        "or similar",
+        "and stuff",
+        "something like"
+      ],
+      "category": "features",
+      "replacement": "List every page and feature that is in scope",
+      "reason": "Open-ended phrasing can hide unpriced pages, states or edge cases."
     }
   ],
   "deliverableNouns": [
@@ -289,6 +347,18 @@
     {
       "id": "date.hinglish-next",
       "regex": "\\bagle\\s+(?:hafte|mahine|somvaar|mangalvaar|budhvaar|guruvaar|shukravaar|shanivaar|ravivaar)\\b"
+    },
+    {
+      "id": "date.tomorrow",
+      "regex": "\\btomorrow\\b"
+    },
+    {
+      "id": "date.thisweek",
+      "regex": "\\bthis\\s+(?:week|weekend|month)\\b"
+    },
+    {
+      "id": "date.eod",
+      "regex": "\\b(?:eod|eow|end\\s+of\\s+(?:day|week)|right\\s+away|immediately)\\b"
     }
   ],
   "amountPatterns": [

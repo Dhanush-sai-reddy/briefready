@@ -108,6 +108,23 @@ export function buildQuestions(items: BriefItem[], request: string): Question[] 
     });
   }
 
+  // 3b. One question per unclear date that no vague word already asks about
+  // ("before Christmas", "by Friday", "next week"): the client must name a day.
+  for (const item of items) {
+    if (item.kind !== "date" || item.label !== "unclear") continue;
+    if (item.conflictsWith.length > 0 || /^Superseded/.test(item.reason)) continue;
+    if (questions.some((q) => q.unblocks.includes(item.id))) continue;
+    questions.push({
+      id: `q.date.${slug(item.id)}`,
+      text: `You said "${item.quote?.text ?? item.title}". What calendar date is that?`,
+      why: "A relative or partial date has no confirmed day and year - the exact date is a decision.",
+      options: ["Within 1-2 weeks", "Within 3-4 weeks", "Fixed calendar date", "Flexible"],
+      priority: 1,
+      unblocks: [item.id],
+      source: "vague-term",
+    });
+  }
+
   questions.sort(
     (a, b) =>
       b.priority - a.priority ||

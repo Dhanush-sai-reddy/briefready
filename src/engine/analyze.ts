@@ -272,6 +272,7 @@ export function analyze(request: string): Brief {
     budget: "constraint.budget",
     "look-and-feel": "decision.look-and-feel",
     acceptance: "decision.acceptance",
+    features: "decision.features",
   };
   for (const h of vagueHits) {
     const target = CATEGORY_ITEM[h.def.category];
@@ -279,6 +280,46 @@ export function analyze(request: string): Brief {
     const item =
       items.find((i) => i.id === target) ?? items.find((i) => i.id === `decision.${h.def.category}`);
     if (item && !item.vagueTerms.includes(h.term)) item.vagueTerms.push(h.term);
+  }
+
+  // A vague phrase in its own clause ("We need a website. Unlimited revisions.")
+  // must still unblock something: attach it to the items in the same sentence,
+  // or to the nearest item when the sentence holds none.
+  const sentenceAround = (pos: number): { start: number; end: number } => {
+    let s = pos;
+    while (s > 0 && !/[.!?;\n]/.test(sourceText[s - 1])) s--;
+    let e = pos;
+    while (e < sourceText.length && !/[.!?;\n]/.test(sourceText[e])) e++;
+    return { start: s, end: e };
+  };
+  for (const h of vagueHits) {
+    const ev = toOriginal(h.span.start, h.span.end);
+    const lower = h.term.toLowerCase();
+    const attached = items.some((i) => i.vagueTerms.some((t) => t.toLowerCase() === lower));
+    if (attached) continue;
+    const sentence = sentenceAround(ev.start);
+    let targets = items.filter(
+      (i) => i.quote && i.quote.start >= sentence.start && i.quote.end <= sentence.end,
+    );
+    if (targets.length === 0) {
+      let nearest: BriefItem | null = null;
+      let bestDist = Infinity;
+      for (const i of items) {
+        if (!i.quote) continue;
+        const d = Math.max(
+          0,
+          ev.start < i.quote.start ? i.quote.start - ev.end : ev.start - i.quote.end,
+        );
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = i;
+        }
+      }
+      targets = nearest ? [nearest] : [];
+    }
+    for (const t of targets) {
+      if (!t.vagueTerms.some((x) => x.toLowerCase() === lower)) t.vagueTerms.push(h.term);
+    }
   }
 
   // Contradictions demote both sides. A value conflict (base + `-alt`) names

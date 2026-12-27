@@ -157,18 +157,21 @@ export function answerQuestion(
     const target = category ? byId.get(category.id) : undefined;
     if (target && target.label !== "confirmed") confirm(target);
   } else if (question.source === "vague-term") {
+    const dateQuestion = question.id.startsWith("q.date.");
     const suffix = question.id.startsWith("q.vague.") ? question.id.slice("q.vague.".length) : "";
     for (const id of question.unblocks) {
       const item = byId.get(id);
       if (!item || item.label === "confirmed") continue;
-      const carries = suffix
-        ? item.vagueTerms.some((t) => slug(t) === suffix)
-        : item.vagueTerms.length > 0;
+      const carries = dateQuestion
+        ? item.kind === "date" && !/^Superseded/.test(item.reason)
+        : suffix
+          ? item.vagueTerms.some((t) => slug(t) === suffix)
+          : item.vagueTerms.length > 0;
       if (!carries) continue;
       // A contradiction must be answered on its own card, not by settling a vague word.
       if (item.conflictsWith.length > 0) continue;
       if (/^(Contradicts|Client kept|Client says neither)/.test(item.reason)) continue;
-      confirm(item, undefined, undefined, suffix || undefined);
+      confirm(item, undefined, undefined, dateQuestion ? undefined : suffix || undefined);
     }
   } else if (question.source === "contradiction") {
     const first = byId.get(question.unblocks[0] ?? "");
