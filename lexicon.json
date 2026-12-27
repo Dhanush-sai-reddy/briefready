@@ -335,6 +335,54 @@
       ]
     },
     {
+      "id": "deliverable.api",
+      "match": [
+        "api",
+        "apis",
+        "rest api",
+        "web service",
+        "webservice"
+      ]
+    },
+    {
+      "id": "deliverable.platform",
+      "match": [
+        "platform",
+        "saas platform",
+        "software platform"
+      ]
+    },
+    {
+      "id": "deliverable.plugin",
+      "match": [
+        "plugin",
+        "wordpress plugin"
+      ]
+    },
+    {
+      "id": "deliverable.extension",
+      "match": [
+        "browser extension",
+        "chrome extension"
+      ]
+    },
+    {
+      "id": "deliverable.bot",
+      "match": [
+        "chatbot",
+        "telegram bot",
+        "whatsapp bot"
+      ]
+    },
+    {
+      "id": "deliverable.game",
+      "match": [
+        "game",
+        "mobile game",
+        "browser game"
+      ]
+    },
+    {
       "id": "deliverable.menu",
       "match": [
         "menu page",

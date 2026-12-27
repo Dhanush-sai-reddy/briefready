@@ -130,4 +130,24 @@ describe("engine probe regressions (27 Dec)", () => {
     const brief = analyze("We need a website with a contact form, delivery in 6 weeks, budget 10k dollars.");
     expect(brief.items.find((i) => i.id === "date.deadline")?.label).toBe("confirmed");
   });
+
+  it("deliverables named in real briefs (api/platform/plugin/extension/bot/game) are found", () => {
+    const api = analyze(
+      "We need a sample API service with two functions, we will make additions later after delivery. Budget 10k dollars.",
+    );
+    expect(api.items.some((i) => i.id === "deliverable.api")).toBe(true);
+    expect(api.message).toBeUndefined();
+
+    const platform = analyze(
+      "Looking for a reliable developer to build our SaaS platform for clinic appointments. React experience required.",
+    );
+    expect(platform.items.some((i) => i.id === "deliverable.platform")).toBe(true);
+
+    const ext = analyze("Need a Chrome extension that saves product prices from any shop site.");
+    expect(ext.items.some((i) => i.id === "deliverable.extension")).toBe(true);
+
+    // Bare "extensions" for hair products must not become a browser-extension deliverable.
+    const hair = analyze("We sell hair extensions online, need a catalogue page with photos.");
+    expect(hair.items.some((i) => i.id === "deliverable.extension")).toBe(false);
+  });
 });
