@@ -224,6 +224,32 @@ for (const [name, width, height] of [["desktop", 1280, 900], ["mobile", 390, 844
   await page.waitForTimeout(300);
   check((await page.locator('[data-tree-root="true"]').count()) === 0, "cleared brief came back after reload");
 
+  // 10. Hinglish / Indian-format request: amounts in two formats conflict,
+  // "kal tak" asks for a real calendar date; still no horizontal overflow.
+  await page
+    .locator("textarea")
+    .first()
+    .fill("Bakery website chahiye. Budget ₹50,000. Budget 60 hazaar. Website kal tak chahiye.");
+  await page.getByRole("button", { name: "Review request" }).click();
+  await page.waitForSelector('[data-tree-root="true"]');
+  await page.waitForTimeout(400);
+  const hi = await page.locator("body").textContent();
+  check(hi.includes("₹50,000") && hi.includes("60 hazaar"), "Hinglish amounts missing from brief");
+  check(
+    /₹50,000/.test(hi) && /60 hazaar/.test(hi) && /Two different values|different values|kal tak|calendar date/i.test(hi),
+    "Hinglish conflict or calendar-date question missing",
+  );
+  r.hinglish = {
+    conflict: /Two different values|different values/i.test(hi),
+    calendarDate: /kal tak|calendar date/i.test(hi),
+  };
+  check(r.hinglish.conflict, "Hinglish amount conflict question missing");
+  check(r.hinglish.calendarDate, "Hinglish relative deadline question missing");
+  r.scrollHinglish = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  check(r.scrollHinglish, "horizontal overflow on Hinglish request");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await page.waitForTimeout(200);
+
   r.errors = errors;
   check(errors.length === 0, `console/page errors: ${errors.join("; ")}`);
   report[name] = r;

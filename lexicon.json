@@ -91,7 +91,11 @@
         "asap",
         "urgent",
         "soon",
-        "jaldi"
+        "jaldi",
+        "turant",
+        "fatafat",
+        "jaldi se",
+        "jaldi chahiye"
       ],
       "category": "deadline",
       "replacement": "Give a calendar date for delivery",
@@ -111,7 +115,16 @@
         "right away",
         "immediately",
         "next week",
-        "next month"
+        "next month",
+        "kal tak",
+        "kal shaam",
+        "kal subah",
+        "aaj hi",
+        "aaj raat",
+        "parso tak",
+        "is hafte",
+        "agle hafte",
+        "agle mahine"
       ],
       "category": "deadline",
       "replacement": "Give a calendar date for delivery",
@@ -154,6 +167,117 @@
       "category": "features",
       "replacement": "List every page and feature that is in scope",
       "reason": "Open-ended phrasing can hide unpriced pages, states or edge cases."
+    },
+    {
+      "id": "vague.hinglish-approx",
+      "terms": [
+        "lagbhag",
+        "kareeb",
+        "karib",
+        "aas paas",
+        "motamoti",
+        "mota moti",
+        "thoda bahut"
+      ],
+      "category": "scope",
+      "replacement": "Give exact numbers for pages, features and budget",
+      "reason": "An approximation is not a number; it hides the real scope."
+    },
+    {
+      "id": "vague.hinglish-elastic",
+      "terms": [
+        "wagera",
+        "wagerah",
+        "vagera",
+        "vagerah",
+        "baki sab",
+        "baaki sab",
+        "aur bhi",
+        "zyada kuch nahi"
+      ],
+      "category": "features",
+      "replacement": "List every page and feature that is in scope",
+      "reason": "Open-ended Hinglish phrasing can hide unpriced pages, states or edge cases."
+    },
+    {
+      "id": "vague.hinglish-defer",
+      "terms": [
+        "aap dekh lo",
+        "aap dekh lena",
+        "tum dekh lo",
+        "aap sambhal lo",
+        "aap handle kar lo",
+        "khud dekh lo",
+        "baad mein dekhenge",
+        "baad me dekhenge",
+        "dekh lenge",
+        "soch ke bataunga",
+        "soch ke bataungi"
+      ],
+      "category": "scope",
+      "replacement": "Ask the client to decide in writing; log what was chosen",
+      "reason": "The client deferred the decision; silence becomes scope creep."
+    },
+    {
+      "id": "vague.hinglish-cheap",
+      "terms": [
+        "thoda sasta",
+        "sasta kar do",
+        "kam kar do",
+        "discount de do",
+        "kam budget",
+        "budget tight hai",
+        "paisa baad mein",
+        "paisa baad me",
+        "baad mein pay",
+        "baad me pay",
+        "launch ke baad payment",
+        "free sample",
+        "pehle demo bana do",
+        "aage aur kaam dunga",
+        "unlimited changes"
+      ],
+      "category": "budget",
+      "replacement": "Put the budget ceiling, revision cap and payment terms in writing",
+      "reason": "Payment, revision or commercial terms in Hinglish that shift delivery risk onto you without guaranteed pay."
+    },
+    {
+      "id": "vague.hinglish-style",
+      "terms": [
+        "mast",
+        "badiya",
+        "badhiya",
+        "jhakas",
+        "shandar",
+        "hatke",
+        "accha sa",
+        "acchi si",
+        "premium sa",
+        "classy sa",
+        "ekdum modern",
+        "ekdum clean"
+      ],
+      "category": "look-and-feel",
+      "replacement": "Name the style or collect 2 to 3 reference links",
+      "reason": "Subjective Hinglish style words cannot be checked at delivery."
+    },
+    {
+      "id": "vague.hinglish-ref",
+      "terms": [
+        "same to same",
+        "bilkul waisa",
+        "uske jaisa",
+        "swiggy jaisa",
+        "zomato jaisa",
+        "amazon jaisa",
+        "uber jaisa",
+        "flipkart jaisa",
+        "blinkit jaisa",
+        "instagram jaisa"
+      ],
+      "category": "look-and-feel",
+      "replacement": "Name which parts to copy (flow, layout, features) or link references",
+      "reason": "Copying another app wholesale is not a scoped spec."
     }
   ],
   "deliverableNouns": [
@@ -359,16 +483,24 @@
     {
       "id": "date.eod",
       "regex": "\\b(?:eod|eow|end\\s+of\\s+(?:day|week)|right\\s+away|immediately)\\b"
+    },
+    {
+      "id": "date.hinglish-day",
+      "regex": "\\b(?:kal|aaj|parso)\\b"
     }
   ],
   "amountPatterns": [
-    "(?:\\$|₹|€|£)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|m|lakh|million))?",
-    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:USD|INR|EUR|GBP|k|lakh|million)\\b",
+    "(?:\\$|₹|€|£)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|lakhs?|lacs?|crores?|cr|million|m|thousand|hazaar|hazar))?",
+    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:USD|INR|EUR|GBP|k|lakhs?|lacs?|crores?|cr|million|thousand|hazaar|hazar)\\b",
     "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:\\$|₹|€|£)",
-    "\\b\\d[\\d,]*\\s*(?:hazaar|hazar)\\b",
+    "\\b\\d[\\d,]*\\s*(?:hazaar|hazar|crore)\\b",
     "\\d[\\d,]*\\s*हजार(?![\\p{L}\\p{M}])",
-    "\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?\\s+(?:thousand|lakh)\\b",
-    "\\b(?:pandrah|dus|das|do|tin|teen|char|chaar|paanch|chhah|saat|aath|nau|bees|tees|chaalees|pachaas|saath|assi|nabbe|ek)\\s+(?:hazaar|hazar)\\b"
+    "\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?\\s+(?:thousand|lakhs?|crores?)\\b",
+    "\\b(?:pandrah|dus|das|do|tin|teen|char|chaar|paanch|chhah|saat|aath|nau|bees|tees|chaalees|pachaas|saath|assi|nabbe|ek)\\s+(?:hazaar|hazar|crore)\\b",
+    "\\b(?:rs\\.?|inr)\\s?\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?:\\s?(?:k|lakhs?|lacs?|crores?|cr|million|m|thousand|hazaar|hazar))?",
+    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s?(?:k|lakhs?|lacs?|crores?|cr|thousand|hazaar|hazar|million)\\b",
+    "\\b\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?\\s+(?:rupees?|rupaye|rupay)\\b",
+    "\\b(?:dedh|dhai|dhaai)\\s+(?:lakhs?|lacs?|crores?)\\b"
   ],
   "countPatterns": [
     {
@@ -409,6 +541,10 @@
     {
       "id": "date.month-first",
       "regex": "\\b((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:st|nd|rd|th)?(?:\\s*,?\\s*\\d{4})?)\\b"
+    },
+    {
+      "id": "date.dash",
+      "regex": "\\b(\\d{1,2})[-.](\\d{1,2})[-.](\\d{2,4})\\b"
     }
   ],
   "responsibilityPatterns": [

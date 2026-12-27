@@ -99,6 +99,13 @@ function dateKey(raw: string): string {
     .trim();
   let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  // dd/mm/yyyy, dd-mm-yyyy, dd.mm.yy (Indian day-first order).
+  m = s.match(/^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/);
+  if (m) {
+    let year = m[3] ?? "";
+    if (year.length === 2) year = `20${year}`;
+    return `${year}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  }
   m = s.match(/^(\d{1,2}) (?:of )?([a-z]+) (\d{4})?$/);
   if (m && MONTH_NUM[m[2].slice(0, 3)]) {
     return `${m[3] ?? ""}-${MONTH_NUM[m[2].slice(0, 3)]}-${m[1].padStart(2, "0")}`;
@@ -119,10 +126,12 @@ const NUM_WORDS: Record<string, number> = {
   ek: 1, do: 2, tin: 3, teen: 3, char: 4, chaar: 4, paanch: 5, chhah: 6,
   saat: 7, aath: 8, nau: 9, dus: 10, das: 10, pandrah: 15, bees: 20,
   tees: 30, chaalees: 40, pachaas: 50, saath: 60, assi: 70, nabbe: 80,
+  dedh: 1.5, dhai: 2.5, dhaai: 2.5,
 };
 const MULT_WORDS: Record<string, number> = {
   thousand: 1000, hazaar: 1000, hazar: 1000, lakh: 100000, lakhs: 100000,
-  million: 1000000, m: 1000000,
+  lac: 100000, lacs: 100000, million: 1000000, m: 1000000, k: 1000,
+  crore: 10000000, crores: 10000000, cr: 10000000,
 };
 
 function wordAmount(tokens: string[]): number | null {
@@ -145,11 +154,11 @@ function amountKey(raw: string): string {
     .replace(/,/g, "")
     .replace(/\s+/g, " ")
     .trim()
-    .replace(/^(?:\$|₹|€|£)\s?/, "")
-    .replace(/\s?(?:usd|inr|eur|gbp|rupees?|dollars?)$/, "")
+    .replace(/^(?:rs\.?|inr|\$|₹|€|£)\s?/, "")
+    .replace(/\s?(?:usd|inr|eur|gbp|rupees?|rupaye|rupay|rs\.?|dollars?)$/, "")
     .trim();
-  // Number + multiplier ("2k", "15 hazaar", "2 lakh").
-  let m = s.match(/^(\d+(?:\.\d+)?)\s*(k|lakh|lakhs|million|m)?$/);
+  // Number + multiplier ("2k", "15 hazaar", "2 lakh", "₹1.5 lakh").
+  let m = s.match(/^(\d+(?:\.\d+)?)\s*(k|lakh|lakhs|lac|lacs|cr|crore|crores|thousand|hazaar|hazar|million|m)?$/);
   if (m) {
     let n = parseFloat(m[1]);
     const mult = m[2] ? MULT_WORDS[m[2]] ?? 1000 : 1;

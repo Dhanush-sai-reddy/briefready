@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",
-    "journey": "node scripts/journey.mjs"
+    "journey": "node scripts/journey.mjs",
+    "benchmark": "vitest run src/engine/__tests__/adversarial-benchmark.test.ts"
   },
   "dependencies": {
     "react": "^19.1.0",

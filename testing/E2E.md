@@ -23,8 +23,12 @@ The script drives the product the way a freelancer would, not the test ids:
    renders with no page errors.
 9. Reload: brief, both answers and the edit persist.
 10. **Clear**, reload: workspace is clean again.
-11. Mobile coarse-pointer pass: every visible control is at least 44x44.
-12. `prefers-reduced-motion: reduce`: computed transition duration on a tree
+11. Paste a Hinglish / Indian-format request (`Budget ₹50,000. Budget 60 hazaar.
+    Website kal tak chahiye.`): both amounts render, the conflict question
+    names both values, the relative deadline asks for a calendar date, no
+    horizontal overflow.
+12. Mobile coarse-pointer pass: every visible control is at least 44x44.
+13. `prefers-reduced-motion: reduce`: computed transition duration on a tree
     node drops to <= 0.01ms and the media query matches.
 
 Result (both viewports): **all checks pass**, 0 console/page errors,
