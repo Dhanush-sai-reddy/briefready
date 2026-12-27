@@ -59,7 +59,13 @@ async function runAxe(page, label) {
 
 for (const [name, width, height] of [["desktop", 1280, 900], ["mobile", 390, 844]]) {
   console.log(`\n== ${name} ${width}x${height} ==`);
-  const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
+  const coarse = name === "mobile";
+  const context = await browser.newContext({
+    viewport: { width, height },
+    acceptDownloads: true,
+    hasTouch: coarse,
+    isMobile: coarse,
+  });
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const page = await context.newPage();
   const errors = [];
@@ -177,6 +183,37 @@ for (const [name, width, height] of [["desktop", 1280, 900], ["mobile", 390, 844
   r.axe.loaded = await runAxe(page, `${name}/loaded`);
   r.scrollReloaded = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   check(r.scrollReloaded, "horizontal overflow after reload");
+
+  // Touch targets (P1-A5 completion): on coarse-pointer devices every visible
+  // control is at least 44x44 (WCAG 2.5.5).
+  if (coarse) {
+    r.smallTargets = await page.evaluate(() =>
+      [...document.querySelectorAll("button, input, select, textarea, [role=button]")]
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => {
+          const b = el.getBoundingClientRect();
+          return { text: (el.textContent || el.getAttribute("placeholder") || "").trim().slice(0, 24), w: Math.round(b.width), h: Math.round(b.height) };
+        })
+        .filter((t) => t.w > 0 && (t.w < 44 || t.h < 44)),
+    );
+    check(
+      r.smallTargets.length === 0,
+      `touch targets under 44px: ${JSON.stringify(r.smallTargets.slice(0, 5))}`,
+    );
+  }
+
+  // Reduced motion: the OS setting kills transition duration.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  r.reducedMotion = await page.evaluate(() => {
+    // A tree node has `transition-shadow` by default, so a non-zero default
+    // would show up here if the reduced-motion rule did not apply.
+    const el = document.querySelector("[data-node-id]");
+    if (!el) return false;
+    const ms = getComputedStyle(el).transitionDuration.split(",").map((s) => parseFloat(s) * (s.trim().endsWith("ms") ? 1 : 1000));
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches && ms.every((v) => v <= 0.01);
+  });
+  check(r.reducedMotion, "prefers-reduced-motion does not neutralise transitions");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.screenshot({ path: `/tmp/opencode/journey-${name}.png` });
 
   // 9. Clear, reload: clean workspace.

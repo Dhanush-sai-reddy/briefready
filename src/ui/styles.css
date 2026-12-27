@@ -8,3 +8,27 @@ body {
 ::selection {
   background: #fde68a;
 }
+
+/* Touch devices: every control is at least 44x44 (WCAG 2.5.5). */
+@media (pointer: coarse) {
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Honour the OS "reduce motion" setting across transitions and scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -42,6 +42,16 @@ const SAMPLES = [
   },
 ];
 
+/** Scroll a control into view, without motion when the OS asks for reduced motion. */
+function reveal(el: HTMLElement | null, block: ScrollLogicalPosition = "center"): void {
+  if (!el) return;
+  const reduce =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block });
+}
+
 export default function App() {
   // Track the URL fragment so a #client= link opened in an already-open tab
   // (hash-only navigation, no reload) still switches to the client view.
@@ -312,7 +322,7 @@ export default function App() {
             activeId={activeItem}
             onSelect={(id) => {
               setActiveItem(id);
-              document.getElementById(`node-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+              reveal(document.getElementById(`node-${id}`));
             }}
           />
         </div>
@@ -393,7 +403,7 @@ export default function App() {
               accepted={state.accepted}
               onSelect={(id) => {
                 setActiveItem(id);
-                document.getElementById(`node-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                reveal(document.getElementById(`node-${id}`));
               }}
             />
 
@@ -434,7 +444,7 @@ export default function App() {
                 assumptions={state.specAssumptions ?? []}
                 onAssume={(path, value) => dispatch({ type: "assume", path, value })}
                 onAsk={askSpec}
-                onEdit={() => document.getElementById("editable-brief")?.scrollIntoView({ behavior: "smooth" })}
+                onEdit={() => reveal(document.getElementById("editable-brief"), "start")}
               />
             )}
           </div>

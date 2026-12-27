@@ -23,9 +23,12 @@ The script drives the product the way a freelancer would, not the test ids:
    renders with no page errors.
 9. Reload: brief, both answers and the edit persist.
 10. **Clear**, reload: workspace is clean again.
+11. Mobile coarse-pointer pass: every visible control is at least 44x44.
+12. `prefers-reduced-motion: reduce`: computed transition duration on a tree
+    node drops to <= 0.01ms and the media query matches.
 
 Result (both viewports): **all checks pass**, 0 console/page errors,
-`exportBytes` 2598.
+`exportBytes` 2598, mobile `smallTargets` = 0, `reducedMotion` = true.
 
 ## Accessibility (axe-core 4.14.1, WCAG 2.1 A/AA tags)
 
