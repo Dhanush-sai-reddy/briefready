@@ -5,7 +5,7 @@ import webAppJson from "../../specs/web_app.json";
 import brandingJson from "../../specs/branding.json";
 import { foldText } from "./normalize";
 import { sha256 } from "./sha256";
-import type { Brief, BriefItem, Evidence } from "./types";
+import type { Brief, BriefItem, Evidence, LedgerEntry } from "./types";
 
 export type ProjectType = "website" | "ecommerce" | "web_app" | "branding" | "general";
 export type Provenance = "quote" | "reply" | "assumption" | "edit";
@@ -54,6 +54,14 @@ export interface SpecError {
   suggestion?: string;
 }
 
+/** One decision from the brief ledger, carried into the spec lock. */
+export interface SpecDecision {
+  questionId: string;
+  option: string;
+  quote: string;
+  at?: string;
+}
+
 export interface SpecResult {
   ok: boolean;
   specId: ProjectType;
@@ -61,6 +69,8 @@ export interface SpecResult {
   digest: string;
   defined: number;
   required: number;
+  /** Client answers the lock rests on (R3 Imp 2). */
+  decisions: SpecDecision[];
 }
 
 const SHARED = sharedJson as SpecFile;
@@ -338,18 +348,33 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function digestOf(instance: SpecInstance, request: string): string {
+export function digestOf(
+  instance: SpecInstance,
+  request: string,
+  decisions: SpecDecision[] = [],
+): string {
   const payload = {
     spec: instance.type,
     request: foldText(request),
     values: Object.entries(instance.values)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([path, v]) => [path, v.value, v.source]),
+    decisions: decisions.map((d) => ({ ...d })),
   };
   return sha256(canonical(payload));
 }
 
-export function validateSpec(instance: SpecInstance, request: string): SpecResult {
+export function validateSpec(
+  instance: SpecInstance,
+  request: string,
+  ledger: LedgerEntry[] = [],
+): SpecResult {
+  const decisions: SpecDecision[] = ledger.map((e) => ({
+    questionId: e.questionId,
+    option: e.option,
+    quote: e.evidence.text,
+    ...(e.at ? { at: e.at } : {}),
+  }));
   const fields = specFilesFor(instance.type);
   const errors: SpecError[] = [];
   const paths = Object.keys(instance.values);
@@ -387,9 +412,10 @@ export function validateSpec(instance: SpecInstance, request: string): SpecResul
     ok: errors.length === 0,
     specId: instance.type,
     errors,
-    digest: digestOf(instance, request),
+    digest: digestOf(instance, request, decisions),
     defined: Math.max(0, fields.length - errors.length),
     required: fields.length,
+    decisions,
   };
 }
 
@@ -397,7 +423,13 @@ export function validateSpec(instance: SpecInstance, request: string): SpecResul
 export function exportLock(result: SpecResult, request: string): string | null {
   if (!result.ok) return null;
   return JSON.stringify(
-    { ok: true, spec: result.specId, digest: result.digest, request: foldText(request) },
+    {
+      ok: true,
+      spec: result.specId,
+      digest: result.digest,
+      decisions: result.decisions,
+      request: foldText(request),
+    },
     null,
     2,
   ) + "\n";

@@ -52,7 +52,14 @@ export function SpecPanel({
   const [msg, setMsg] = useState("");
   const lock = exportLock(result, request);
   const draft = JSON.stringify(
-    { ok: result.ok, spec: result.specId, digest: result.digest, errors: result.errors, values: instance.values },
+    {
+      ok: result.ok,
+      spec: result.specId,
+      digest: result.digest,
+      decisions: result.decisions,
+      errors: result.errors,
+      values: instance.values,
+    },
     null,
     2,
   );

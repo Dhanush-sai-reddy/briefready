@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyze } from "../analyze";
 import { deriveInstance, detectType, exportLock, specFilesFor, validateSpec, type AcceptedEntry, type ProjectType } from "../spec";
+import { answerQuestion } from "../honesty";
 import { sha256 } from "../sha256";
 
 const BAKERY =
@@ -98,6 +99,49 @@ describe("spec validator", () => {
       "Build a website with 3 pages, $500 budget, deadline 2026-01-10, we provide copy, client signs off.",
     );
     expect(site.result.errors.map((e) => e.path)).not.toContain("payment.provider");
+  });
+
+  it("spec lock surfaces the decision ledger and the digest attests it", () => {
+    const brief = analyze(BAKERY);
+    const q = brief.questions.find((x) => x.options.length > 0);
+    expect(q, "BAKERY should produce a question with options").toBeTruthy();
+    const option = q!.options[0];
+    const at = "2026-12-27T10:00:00.000Z";
+    const answered = answerQuestion(brief, q!.id, option, option, undefined, at);
+    const ledger = answered.ledger!;
+    expect(ledger).toHaveLength(1);
+
+    // Make the spec valid by accepting every suggested assumption.
+    let accepted: AcceptedEntry[] = [];
+    for (let n = 0; n < 8; n++) {
+      const probe = validateSpec(deriveInstance(answered, accepted, {}), BAKERY, ledger);
+      if (probe.ok) break;
+      const next = probe.errors.filter((e) => e.path && e.suggestion);
+      if (next.length === 0) break;
+      accepted = [...accepted, ...next.map((e) => ({ path: e.path, value: e.suggestion!, itemId: e.itemId }))];
+    }
+    const instance = deriveInstance(answered, accepted, {});
+    const result = validateSpec(instance, BAKERY, ledger);
+    expect(result.ok).toBe(true);
+    expect(result.decisions).toEqual([
+      { questionId: q!.id, option, at, quote: option },
+    ]);
+
+    // Lock (only for valid specs) carries the decisions and the digest.
+    const lock = exportLock(result, BAKERY);
+    expect(lock).not.toBeNull();
+    const parsed = JSON.parse(lock!);
+    expect(parsed.decisions).toEqual([{ questionId: q!.id, option, at, quote: option }]);
+
+    // Digest changes when the ledger changes, and is deterministic otherwise.
+    const withoutLedger = validateSpec(instance, BAKERY);
+    expect(result.digest).not.toBe(withoutLedger.digest);
+    expect(validateSpec(instance, BAKERY, ledger).digest).toBe(result.digest);
+
+    // An invalid spec never gets a lock, ledger or not.
+    const invalid = validateSpec(deriveInstance(brief, [], {}), BAKERY, ledger);
+    expect(invalid.ok).toBe(false);
+    expect(exportLock(invalid, BAKERY)).toBeNull();
   });
 
   it("type detection and manual override", () => {

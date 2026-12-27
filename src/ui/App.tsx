@@ -88,11 +88,16 @@ export default function App() {
       state.edits,
       specOverride === "auto" ? undefined : specOverride,
     );
-    const result = validateSpec(instance, brief.request);
+    const result = validateSpec(instance, brief.request, brief.ledger);
     return { detection, instance, result };
   }, [brief, state.accepted, state.specAssumptions, state.edits, specOverride]);
 
-  const markdown = brief ? briefToMarkdown(brief, items, state.accepted) : "";
+  const markdown = brief
+    ? briefToMarkdown(brief, items, state.accepted, {
+        specAssumptions: state.specAssumptions,
+        edits: state.edits,
+      })
+    : "";
   const questionText = brief ? questionsToText(brief) : "";
 
   // Zero-server client answer link: questions ride in the URL fragment.

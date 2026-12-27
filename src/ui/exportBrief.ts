@@ -9,7 +9,17 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-export function briefToMarkdown(brief: Brief, items: BriefItem[], accepted: string[]): string {
+export interface ExportLedgerOptions {
+  specAssumptions?: { path: string; value: string; at?: string }[];
+  edits?: Record<string, string>;
+}
+
+export function briefToMarkdown(
+  brief: Brief,
+  items: BriefItem[],
+  accepted: string[],
+  options: ExportLedgerOptions = {},
+): string {
   const lines: string[] = ["# Project brief", "", "## Original request", ""];
   lines.push(...brief.request.split("\n").map((l) => `> ${esc(l)}`), "");
   lines.push("## Items", "");
@@ -19,10 +29,59 @@ export function briefToMarkdown(brief: Brief, items: BriefItem[], accepted: stri
   }
   lines.push("", "## Questions for the client", "");
   brief.questions.forEach((q, n) => lines.push(`${n + 1}. ${esc(q.text)}`));
-  if (accepted.length > 0) {
-    lines.push("", "## Accepted assumptions (decision ledger)", "");
-    for (const id of accepted) lines.push(`- ${id}`);
+
+  // R3 Imp 2: the decision ledger travels with the brief. Client answers,
+  // accepted assumptions, spec assumptions and edits are decisions made on
+  // the brief's behalf — exported so the client can see what was assumed.
+  const ledger = brief.ledger ?? [];
+  const specAssumptions = options.specAssumptions ?? [];
+  const edits = Object.entries(options.edits ?? {});
+  lines.push("", "## Decisions", "");
+  if (ledger.length === 0 && accepted.length === 0 && specAssumptions.length === 0 && edits.length === 0) {
+    lines.push("No decisions recorded yet - nothing assumed or answered.");
+  } else {
+    if (ledger.length > 0) {
+      lines.push("### Client answers", "");
+      for (const e of ledger) {
+        const q = brief.questions.find((x) => x.id === e.questionId);
+        const question = q ? `${esc(q.text)} (\`${esc(e.questionId)}\`)` : `\`${esc(e.questionId)}\``;
+        const meta = [
+          ...(e.at ? [`at ${esc(e.at)}`] : []),
+          ...(e.itemIds.length > 0 ? [`confirms: ${e.itemIds.map(esc).join(", ")}`] : []),
+        ];
+        lines.push(
+          `- ${question}: "${esc(e.option)}" - client reply "${esc(e.evidence.text)}"` +
+            (meta.length > 0 ? ` (${meta.join("; ")})` : ""),
+        );
+      }
+      lines.push("");
+    }
+    if (accepted.length > 0) {
+      lines.push("### Accepted assumptions", "");
+      for (const id of accepted) {
+        const item = items.find((i) => i.id === id);
+        lines.push(
+          `- \`${esc(id)}\`${item ? ` ${esc(item.title)}` : ""} (assumed by you; not from client text)`,
+        );
+      }
+      lines.push("");
+    }
+    if (specAssumptions.length > 0) {
+      lines.push("### Spec assumptions", "");
+      for (const a of specAssumptions) {
+        lines.push(
+          `- \`${esc(a.path)}\` = ${esc(a.value)} (assumed by you, not from client text${a.at ? `; at ${esc(a.at)}` : ""})`,
+        );
+      }
+      lines.push("");
+    }
+    if (edits.length > 0) {
+      lines.push("### Your edits", "");
+      for (const [id, value] of edits) lines.push(`- \`${esc(id)}\`: ${esc(value)}`);
+      lines.push("");
+    }
   }
+
   lines.push("", `Brief completeness: ${brief.stats.coverage}% - a draft, not a project success estimate.`);
   return lines.join("\n");
 }
