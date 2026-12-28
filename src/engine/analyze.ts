@@ -353,7 +353,7 @@ export function analyze(request: string): Brief {
   const message =
     trimmed === ""
       ? "Paste a project request first."
-      : items.length === 0 && !hasVague
+      : items.length === 0 && questions.length === 0
         ? "This does not look like a project request yet - paste the client's message."
         : undefined;
 

@@ -263,4 +263,13 @@ describe("engine probe regressions (27 Dec)", () => {
     const ind = analyze("We need a Pine Script programmer who can create an order block indicator for TradingView with volume metrics.");
     expect(ind.items.some((i) => i.id === "feature.indicator")).toBe(true);
   });
+
+  it("vague-only input with no extractable items still gets the graceful message", () => {
+    const b = analyze(
+      "Clear map layout for environment development. I need a map layout in a detailed way, probably less than an hour thing for a decent artist.",
+    );
+    expect(b.items).toHaveLength(0);
+    expect(b.questions).toHaveLength(0);
+    expect(b.message).toContain("does not look like a project request");
+  });
 });
