@@ -9,6 +9,29 @@ body {
   background: #fde68a;
 }
 
+/* Sticky action bar: the judge path stays reachable at any scroll depth. */
+.action-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #faf6ef;
+  border-bottom: 1px solid #d6d3d1;
+  padding: 6px 0;
+}
+
+/* Coverage meter under the stats strip: 1px fill, no gradient. */
+.coverage-bar {
+  height: 6px;
+  background: #e7e5e4;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.coverage-fill {
+  height: 100%;
+  background: #065f46;
+}
+
 /* Touch devices: every control is at least 44x44 (WCAG 2.5.5). */
 @media (pointer: coarse) {
   button,

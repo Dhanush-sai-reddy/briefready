@@ -300,7 +300,7 @@ export default function App() {
           >
             Clear
           </button>
-          <span className="text-xs text-slate-600">Try a sample:</span>
+          <span className="text-sm font-medium text-stone-700">Try a sample:</span>
           {SAMPLES.map((s) => (
             <button
               key={s.label}
@@ -336,13 +336,19 @@ export default function App() {
 
       {brief && items.length > 0 && (
         <>
-          <div className="mb-2 rounded-[3px] border border-stone-300 bg-white px-3 py-2 font-mono text-[11px] leading-relaxed text-stone-700">
+          <div className="mb-2 rounded-[3px] border border-stone-300 bg-white px-3 py-2 font-mono text-xs leading-relaxed text-stone-700">
             {items.length} items · {brief.stats.quotesVerified} quotes verified at exact offsets ·{" "}
             {brief.stats.quotesRejected} rejected · {brief.stats.multipleMatchDemotions} ambiguous demoted ·{" "}
             {state.accepted.length} assumption{state.accepted.length === 1 ? "" : "s"} logged
             {(brief.stats.piiMasked ?? 0) > 0 && (
               <> · {brief.stats.piiMasked} private detail{brief.stats.piiMasked === 1 ? "" : "s"} hidden on your device</>
             )}
+          </div>
+          <div className="coverage-bar mb-3" aria-hidden="true">
+            <div
+              className="coverage-fill"
+              style={{ width: `${Math.max(0, Math.min(100, brief.stats.coverage))}%` }}
+            />
           </div>
           <VerdictBox verdict={quoteVerdict(items)} />
           <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-slate-600">
@@ -450,7 +456,7 @@ export default function App() {
           </div>
 
           <section className="mb-6" data-tour="questions">
-            <h2 className="mb-2 text-lg font-semibold text-slate-800">Questions for the client</h2>
+            <h2 className="mb-2 font-serif text-2xl font-semibold tracking-tight text-stone-900">Questions for the client</h2>
             <QuestionPack
               questions={liveBrief ? openQuestions(liveBrief) : []}
               onHover={setHighlighted}
@@ -461,7 +467,7 @@ export default function App() {
           </section>
 
           <section className="mb-6" id="editable-brief">
-            <h2 className="mb-2 text-lg font-semibold text-slate-800">Editable brief</h2>
+            <h2 className="mb-2 font-serif text-2xl font-semibold tracking-tight text-stone-900">Editable brief</h2>
             <EditableBrief
               items={items}
               edits={state.edits}
