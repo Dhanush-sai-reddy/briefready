@@ -266,10 +266,22 @@ describe("engine probe regressions (27 Dec)", () => {
 
   it("vague-only input with no extractable items still gets the graceful message", () => {
     const b = analyze(
-      "Clear map layout for environment development. I need a map layout in a detailed way, probably less than an hour thing for a decent artist.",
+      "Clear map layout for environment demonstration. I need a map layout in a detailed way, probably less than an hour thing for a decent artist.",
     );
     expect(b.items).toHaveLength(0);
     expect(b.questions).toHaveLength(0);
     expect(b.message).toContain("does not look like a project request");
+  });
+
+  it("chat means a product feature, not a channel; inventory software is a deliverable", () => {
+    const channel = analyze("Details will be sent by chat. We need a website with 5 pages for our shop.");
+    expect(channel.items.some((i) => i.id === "feature.chat")).toBe(false);
+    expect(channel.items.some((i) => i.id === "deliverable.website")).toBe(true);
+
+    const feature = analyze("Please add a live chat widget to our website with 5 pages.");
+    expect(feature.items.some((i) => i.id === "feature.chat")).toBe(true);
+
+    const inv = analyze("We need an inventory software where we can create purchase orders for medicines, with 15-20 vendors.");
+    expect(inv.items.some((i) => i.id === "deliverable.software")).toBe(true);
   });
 });

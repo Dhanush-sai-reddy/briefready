@@ -498,6 +498,15 @@
       ]
     },
     {
+      "id": "deliverable.software",
+      "match": [
+        "inventory software",
+        "management software",
+        "management system",
+        "software solution"
+      ]
+    },
+    {
       "id": "feature.indicator",
       "match": [
         "tradingview indicator",
@@ -508,7 +517,18 @@
       "id": "feature.chat",
       "match": [
         "chat widget",
-        "chat"
+        "live chat",
+        "chat support",
+        "chat system",
+        "chat app",
+        "chat feature",
+        "chat functionality",
+        "support chat",
+        "text chat",
+        "in-app chat",
+        "chat integration",
+        "video chat",
+        "web chat"
       ]
     },
     {
