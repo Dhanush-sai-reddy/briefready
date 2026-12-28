@@ -154,3 +154,29 @@ describe("Indian date formats", () => {
     expect(b.questions.some((q) => q.source === "contradiction")).toBe(true);
   });
 });
+
+describe("Hinglish gaps from pack re-check (28 Dec)", () => {
+  it("'kareeb'/'takreeban' hedge a count to approximate and are flagged", () => {
+    for (const term of ["kareeb", "takreeban"]) {
+      const b = analyze(`Website me ${term} 5 pages honge.`);
+      expect(b.items.find((i) => i.id === "feature.pages")?.label, term).toBe("unclear");
+      expect(
+        b.questions.some((x) => x.id.startsWith("q.vague.") && x.text.toLowerCase().includes(term)),
+        term,
+      ).toBe(true);
+    }
+  });
+
+  it("'is hafte' and '2 mahine' are deadlines; '2 mahine' needs a calendar date question only via vague path", () => {
+    const a = analyze("Website is hafte me ready kar do.");
+    expect(a.items.find((i) => i.id === "date.deadline")?.label).toBe("unclear");
+    const b = analyze("Website 2 mahine me chahiye.");
+    expect(b.items.find((i) => i.id === "date.deadline")?.label).toBe("confirmed");
+  });
+
+  it("UPI payment and GST billing are definite features", () => {
+    const b = analyze("Website me UPI payment aur GST billing chahiye.");
+    expect(b.items.some((i) => i.id === "feature.payment")).toBe(true);
+    expect(b.items.some((i) => i.id === "feature.billing")).toBe(true);
+  });
+});

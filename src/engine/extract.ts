@@ -348,7 +348,7 @@ export function extract(text: string): { candidates: Candidate[] } {
     // Job-ad paperwork ("Notice Period: 30 days", "probation 6 months") is not a deadline.
     if (/\b(?:notice\s+period|probation(?:\s+period)?|joining\s+(?:date|time)|date\s+of\s+joining|serving\s+notice)\b/i.test(clauseAround(text, m.start, m.end).text)) return;
     if (
-      /^\d{1,2}\s+(?:days?|weeks?|months?|din)$/i.test(trimmed) ||
+      /^\d{1,2}\s+(?:days?|weeks?|months?|din|hafte|mahine|mahina)$/i.test(trimmed) ||
       /^(?:in|within)\s+\d{1,2}\s+(?:days?|weeks?|months?)$/i.test(trimmed)
     ) {
       const after = text.slice(m.end, m.end + 32).split(/[.!?;\n]/)[0];
@@ -472,7 +472,7 @@ export function extract(text: string): { candidates: Candidate[] } {
     const digits = m.text.match(/^\d+/);
     const title = `${digits ? digits[0] : m.text} ${noun}`;
     // "Around 10 pages": a hedge immediately before the count makes it approximate.
-    const hedged = /\b(around|about|roughly|approximately|lagbhag|karib|takreeban)\s*$/i.test(
+    const hedged = /\b(around|about|roughly|approximately|lagbhag|kareeb|karib|takreeban|takriban)\s*$/i.test(
       text.slice(Math.max(0, m.start - 16), m.start),
     );
     const prevIdx = lastCount.get(noun);

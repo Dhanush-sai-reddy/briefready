@@ -177,7 +177,9 @@
         "aas paas",
         "motamoti",
         "mota moti",
-        "thoda bahut"
+        "thoda bahut",
+        "takreeban",
+        "takriban"
       ],
       "category": "scope",
       "replacement": "Give exact numbers for pages, features and budget",
@@ -646,7 +648,9 @@
         "online payments",
         "online payment",
         "payment gateway",
-        "payment processor"
+        "payment processor",
+        "upi payment",
+        "upi payments"
       ]
     },
     {
@@ -773,6 +777,16 @@
         "role-based control",
         "admin role"
       ]
+    },
+    {
+      "id": "feature.billing",
+      "match": [
+        "gst billing",
+        "billing system",
+        "gst invoice",
+        "invoice generation",
+        "invoicing"
+      ]
     }
   ],
   "countNouns": [
@@ -797,7 +811,7 @@
     },
     {
       "id": "duration.din",
-      "regex": "\\b(\\d{1,2})\\s+din\\b"
+      "regex": "\\b(\\d{1,2})\\s+(?:din|hafte|mahine|mahina)\\b"
     }
   ],
   "relativeDatePatterns": [
@@ -836,6 +850,10 @@
     {
       "id": "date.hinglish-day",
       "regex": "\\b(?:kal|aaj|parso)\\b"
+    },
+    {
+      "id": "date.hinglish-this",
+      "regex": "\\bis\\s+(?:hafte|mahine|mahina)\\b"
     }
   ],
   "amountPatterns": [
