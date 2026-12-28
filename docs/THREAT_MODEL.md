@@ -30,9 +30,10 @@ Given the trusted base below, every run of `analyze()`:
   to map every normalised offset back to the original character. A bug here
   voids quote verification while looking identical in the UI.
 - **The fixtures** (`fixtures/*.json`): expected labels are human judgement
-  frozen in JSON. Golden-set precision (58%) measures extra items against
-  those expectations; if expectations are wrong, the metric punishes right
-  answers.
+  frozen in JSON. Golden-set precision (92% on asserted items, 28 Dec
+  precision repair) measures extra confirmed/unclear items against those
+  expectations; if expectations are wrong, the metric punishes right answers
+  (five such annotation-gap extras are documented in analysis/GOLDEN_SET.md).
 - **The test runner**: Vitest + CI. A stale cache or a skipped file would
   report green over unrun tests (our equivalent of their stale-cache hole).
 

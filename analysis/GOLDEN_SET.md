@@ -9,7 +9,7 @@ Purpose: measure extraction quality over time, not just "tests pass". Each case 
 For each case:
 
 - **Item recall** = expected ids found / expected ids.
-- **Item precision** = found ids that are expected / found ids (unexpected decision.* items count against it, so noise is penalised).
+- **Item precision** = asserted found ids that are expected / asserted found ids (confirmed/unclear items). Unexpected asserted decision.* items count against it; `missing` decision prompts are the brief's open-questions checklist, not extraction claims, and are excluded from precision (they remain in recall when listed). The summary also prints all-item precision (incl. missing) for transparency.
 - **Label accuracy** = matching ids with the expected label / matching ids.
 - **Quote rate** = confirmed items with an offset-verified quote / confirmed items (must be 100%).
 - **Question sanity** = contradiction cases must produce a contradiction question that quotes both phrases.
@@ -46,3 +46,44 @@ These are the cases the current engine would fail, kept on purpose so the eval s
 - g11: Hinglish words ("jaldi", "chahiye") are not in the lexicon.
 - g14: "like Apple" is not flagged as a style reference; "brand guide" wrongly confirms look-and-feel (see ENGINE_STRESS).
 - g15: emits items with a graceful message - the eval should assert "no decision wall" rather than exact counts.
+
+
+## 3. Precision repair — 28 Dec 2026 (`2d6446b`)
+
+**Root cause of the printed 57%:** the old precision denominator counted all `found`
+items, and 60 of 115 golden found items were `decision.* [missing]` prompts — the
+structural open-questions checklist emitted for every project brief. The golden
+expectations only enumerate some of those prompts, so the old metric measured
+annotation coverage as if it were extraction noise. Asserted-item precision
+(confirmed/unclear) was 87% before repairs, not 57%.
+
+**Real extra-item issues found and fixed:**
+
+| Case | Old extra | Root cause | Fix |
+|---|---|---|---|
+| g8 | `feature.products` "2 product" | Count noun matched "2 product lines" company background | Skip "product(s) line(s)" after a count in `extract.ts` |
+| g9 | `deliverable.api` "REST API" | "Data comes from our REST API" is an existing integration, not an API to build | `deliverable.api` ignore patterns for `our/their/existing ... API`, `API docs/keys/...`, `data comes from ... API` |
+| g12 | `deliverable.website` "site" | "You built our site last year" is an existing asset | `isPreexisting` skips past-build clauses with a time marker unless they are a `like/similar to/clone` reference |
+| g6 | `decision.acceptance [unclear]` "must be done in" | "must be done in 2 weeks" is deadline wording | Acceptance mention `done` ignored before `in/within/by/before/on/...` |
+| g9 | `decision.look-and-feel [unclear]` "design mockups" | Client-provided mockups settle style; old rule treated all mockup mentions as non-concrete | `providedMockup` confirms mockups the client provides; "reference sites dekho" stays unclear (now a confirmed annotation-gap extra below) |
+| g11 | `deliverable.website [confirmed]` | Vague-only `budget flexible` counted as a concrete constraint | Concrete-constraint check requires an amount, not a hedge word |
+
+**Annotation alignment:** `fixtures/golden.json` g7 now lists `date.deadline` (unclear)
+— both this document's g7 row ("deadline unclear (relative)") and `fixtures/requests.json`
+r1-bakery already said so; the fixture had omitted it.
+
+**Result:** `TOTAL recall=100% precision=92% labels=100% quotes=100%`
+(asserted-item average; all-item incl. missing-decision checklist 59%).
+Non-decision precision is 99%.
+
+**Residual asserted extras (5 across 4 cases) — documented annotation gaps, all true
+positives by the problem statement, left un-added so the metric stays honest:**
+
+- g1 `decision.look-and-feel [unclear]` — problem statement's own example ("modern").
+- g6 `deliverable.website [confirmed]` — "The site must be done in 2 weeks" names the site.
+- g9 `decision.acceptance [confirmed]` ("Must be responsive and accessible") and
+  `decision.look-and-feel [confirmed]` ("We provide ... design mockups").
+- g11 `decision.look-and-feel [unclear]` — vague "clean chahiye".
+
+Regression coverage: 1 grouped test in `src/engine/__tests__/probe-fixes.test.ts`
+(29 probe regressions total; 306 tests in 24 files).

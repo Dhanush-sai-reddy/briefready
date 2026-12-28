@@ -10,8 +10,11 @@ Precision was being lost to words that mean a client deliverable in one sentence
 something else in the next: "Roles and Responsibilities" in a job ad, "board games" in a
 perks list, "website copy" in a writing gig, "salary" treated as a budget. This audit
 classifies those contexts, narrows the lexicon, and pins each decision with a regression
-test. Golden-set invariants did not move: **recall 100%, precision 57% (printed),
-labels 97%, quotes 100%**.
+test. Golden-set invariants did not move at the term-audit commit: **recall 100%,
+precision 57% (all-item; labels 97%, quotes 100%)**. A follow-up precision repair
+(`2d6446b`, `analysis/GOLDEN_SET.md` §3) then fixed the real false positives and two mislabels, and
+moved the printed asserted-item score to **recall 100%, precision 92%, labels 100%,
+quotes 100%** (all-item incl. missing-decision checklist 59%).
 
 ## Method
 
@@ -115,8 +118,10 @@ job-ad gate with the guards below.)
 
 ## Verification
 
-- `npm test` → **24 files, 305 tests passed** (5 new term-audit regressions in
-  `src/engine/__tests__/probe-fixes.test.ts`; 23 → 28 probe regressions).
-- Golden harness printed `TOTAL recall=100% precision=57% labels=97% quotes=100%`
-  before and after.
+- `npm test` → **24 files, 306 tests passed** (5 new term-audit regressions in
+  `6a3beb0` and 1 precision-repair regression in `2d6446b`; 23 → 29 probe
+  regressions in `src/engine/__tests__/probe-fixes.test.ts`).
+- Golden harness at the term-audit commit printed `TOTAL recall=100% precision=57%
+  labels=97% quotes=100%` before and after; after the precision repair (`2d6446b`)
+  it prints `TOTAL recall=100% precision=92% labels=100% quotes=100%`.
 - `npm run build` → clean (tsc + Vite).
