@@ -406,6 +406,11 @@
         "rest api",
         "web service",
         "webservice"
+      ],
+      "ignore": [
+        "\\b(?:our|their|his|her|my|existing|current|legacy|third[- ]party|external|vendor(?:'s)?|client(?:'s)?)\\s+(?:[a-z0-9.+-]+\\s+){0,2}apis?\\b",
+        "\\bapis?\\s+(?:docs?|documentation|keys?|credentials|endpoints?|access|tokens?|spec(?:ification)?s?)\\b",
+        "\\bdata\\s+(?:comes?|is\\s+sourced?|lives?)\\s+(?:from|in)\\b[^.;]{0,40}\\bapis?\\b"
       ]
     },
     {

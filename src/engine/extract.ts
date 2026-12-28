@@ -301,9 +301,21 @@ export function extract(text: string): { candidates: Candidate[] } {
 
   const isPreexisting = (span: Span): boolean => {
     const clause = clauseAround(text, span.start, span.end);
-    return /\b(?:we|i)\s+(?:already\s+)?have\b/i.test(clause.text)
-      || /\bmy\s+\w+\s+already\s+(?:exists|exist|works?)\b/i.test(clause.text)
-      || /\bi\s+saw\s+\w+\b/i.test(clause.text);
+    if (
+      /\b(?:we|i)\s+(?:already\s+)?have\b/i.test(clause.text) ||
+      /\bmy\s+\w+\s+already\s+(?:exists|exist|works?)\b/i.test(clause.text) ||
+      /\bi\s+saw\s+\w+\b/i.test(clause.text)
+    ) {
+      return true;
+    }
+    // Work done in the past ("You built our site last year") is an existing
+    // asset, not a deliverable to quote; a "like/ similar to" reference still is.
+    const pastBuild =
+      /\b(?:you|we|they|i|someone)\s+(?:already\s+)?(?:built|made|created|designed|developed|launched)\b[^.;]{0,40}\b(?:last\s+(?:year|month|week)|years?\s+ago|previously|earlier|in\s+20\d{2})\b/i;
+    return (
+      pastBuild.test(clause.text) &&
+      !/\b(?:like|similar\s+to|inspired\s+by|clone|copy\s+of|replicat\w*)\b/i.test(clause.text)
+    );
   };
   // Dates first: counts must not read the digits of a date. A correction cue
   // ("Deadline 15 March. Actually 20 March.") supersedes the earlier date.
@@ -447,6 +459,8 @@ export function extract(text: string): { candidates: Candidate[] } {
         end = m.end + next[0].length;
       }
       if (!LEXICON.countNouns.includes(noun)) continue;
+      // "2 product lines" is company background, not a product count.
+      if (noun === "products" && /^\s*[-]?\s*lines?\b/i.test(text.slice(end))) continue;
       countHits.push({ m, approx: Boolean(p.approx), noun, end });
     }
   }

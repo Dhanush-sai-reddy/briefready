@@ -366,4 +366,48 @@ describe("engine probe regressions (27 Dec)", () => {
     const inv = analyze("We need an inventory software where we can create purchase orders for medicines, with 15-20 vendors.");
     expect(inv.items.some((i) => i.id === "deliverable.software")).toBe(true);
   });
+
+  it("golden precision fixes: past builds, existing API, product lines, deadline wording", () => {
+    // "You built our site last year" is an existing asset, not a new deliverable.
+    const scope = analyze("You built our site last year. Now we also want a booking system and a chat widget.");
+    expect(scope.items.some((i) => i.id === "deliverable.website")).toBe(false);
+    expect(scope.items.some((i) => i.id === "feature.booking")).toBe(true);
+
+    // A "like" reference to a past build is still a new deliverable.
+    const ref = analyze("We need a new website like the one you built last year. 5 pages, budget $1,000.");
+    expect(ref.items.some((i) => i.id === "deliverable.website")).toBe(true);
+
+    // "our REST API" / "API docs" describe an existing integration, not an API to build.
+    const api = analyze(
+      "We need a dashboard. Data comes from our REST API. We provide the API docs and design mockups.",
+    );
+    expect(api.items.some((i) => i.id === "deliverable.api")).toBe(false);
+    expect(api.items.find((i) => i.id === "decision.look-and-feel")?.label).toBe("confirmed");
+    expect(api.items.find((i) => i.id === "decision.acceptance")?.label).toBe("missing");
+
+    const realApi = analyze("We need a sample API service with two functions. Budget 10k dollars.");
+    expect(realApi.items.some((i) => i.id === "deliverable.api")).toBe(true);
+
+    // "2 product lines" is background; "5 products" is a real catalogue count.
+    const products = analyze(
+      "We have 3 branches, 12 staff and 2 product lines. We need a website with 6 pages and 5 products listed.",
+    );
+    const productItem = products.items.find((i) => i.id === "feature.products");
+    expect(productItem?.quote?.text).toBe("5 products");
+    expect(products.items.some((i) => i.id === "feature.products-alt")).toBe(false);
+
+    // "must be done in 2 weeks" is deadline wording, not a definition of done.
+    const done = analyze("We need a website with a contact form. The site must be done in 2 weeks.");
+    expect(done.items.some((i) => i.id === "decision.acceptance" && i.label !== "missing")).toBe(false);
+
+    const acc = analyze("We need a dashboard. Must be responsive and accessible. Budget $1,500.");
+    expect(acc.items.find((i) => i.id === "decision.acceptance")?.label).toBe("confirmed");
+
+    // A vague-only constraint ("budget flexible") does not confirm the deliverable.
+    const vague = analyze(
+      "Mujhe ek website banwani hai for my shop. Simple and clean chahiye, budget flexible hai, jaldi ready karna hai.",
+    );
+    expect(vague.items.find((i) => i.id === "deliverable.website")?.label).toBe("unclear");
+    expect(vague.items.find((i) => i.id === "decision.look-and-feel")?.label).toBe("unclear");
+  });
 });

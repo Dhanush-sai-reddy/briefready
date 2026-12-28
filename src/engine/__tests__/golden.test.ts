@@ -24,6 +24,7 @@ interface CaseScore {
   id: string;
   recall: number;
   precision: number;
+  allPrecision: number;
   labelAcc: number;
   quoteRate: number;
   found: number;
@@ -50,10 +51,18 @@ function scoreCase(c: GoldenCase, brief: Brief): CaseScore {
     return c.request.slice(i.quote.start, i.quote.end) === i.quote.text;
   });
 
+  // Precision counts asserted claims (confirmed/unclear). Missing-decision
+  // prompts are the brief's open-questions checklist, not extraction claims,
+  // and the golden expectations only list some of them; counting them as
+  // false positives would measure annotation coverage, not engine noise.
+  const asserted = found.filter((i) => i.label !== "missing");
+  const assertedMatched = asserted.filter((i) => expected.has(i.id)).length;
+
   return {
     id: c.id,
     recall: expected.size === 0 ? 1 : matched / expected.size,
-    precision: found.length === 0 ? 1 : matched / found.length,
+    precision: asserted.length === 0 ? 1 : assertedMatched / asserted.length,
+    allPrecision: found.length === 0 ? 1 : matched / found.length,
     labelAcc: matched === 0 ? 1 : labelHits / matched,
     quoteRate: confirmed.length === 0 ? 1 : verified.length / confirmed.length,
     found: found.length,
@@ -118,6 +127,7 @@ describe("golden set (fixtures/golden.json)", () => {
       `GOLDEN SET SUMMARY (${scores.length} cases)`,
       ...rows,
       `  TOTAL recall=${pct(avg("recall"))} precision=${pct(avg("precision"))} labels=${pct(avg("labelAcc"))} quotes=${pct(avg("quoteRate"))}`,
+      `  precision = asserted items (confirmed/unclear) matched / asserted found; missing-decision prompts are checklist scaffold (all-item precision incl. missing: ${pct(avg("allPrecision"))})`,
     ].join("\n");
     // eslint-disable-next-line no-console
     console.log(`\n${total}\n`);

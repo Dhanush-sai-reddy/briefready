@@ -115,11 +115,17 @@ export function analyze(request: string): Brief {
     };
 
     if (c.kind === "deliverable") {
-      const hasConcrete = candidates.some(
-        (o) =>
-          o !== c &&
-          (o.kind === "date" || o.kind === "responsibility" || o.kind === "feature" || o.kind === "constraint"),
-      );
+      const hasConcrete = candidates.some((o) => {
+        if (o === c) return false;
+        if (o.kind === "date" || o.kind === "responsibility" || o.kind === "feature") return true;
+        if (o.kind !== "constraint") return false;
+        // A vague-only constraint ("budget flexible") does not make the
+        // deliverable concrete; a stated amount does.
+        if (/\b(?:flexible|negotiable|tbd|to\s+be\s+decided|decide\s+later|unsure|unknown|baad\s+me)\b/i.test(o.evidence)) {
+          return false;
+        }
+        return /\d|\b(?:thousand|lakh|hazaar|hazar|हजार)\b/i.test(o.evidence);
+      });
       const label = c.negative || !hasConcrete ? "unclear" : "confirmed";
       items.push({
         ...base,
@@ -249,12 +255,35 @@ export function analyze(request: string): Brief {
       } else if (cat.id === "decision.budget") {
         if (value && compensationClause(text, value.start, value.end)) value = null;
         if (mention && compensationClause(text, mention.start, mention.end)) mention = null;
+      } else if (cat.id === "decision.acceptance") {
+        // "The site must be done in 2 weeks" is deadline wording, not acceptance.
+        const deadlineDone = (m: { start: number; end: number; text: string } | null) =>
+          Boolean(
+            m &&
+              /^done$/i.test(m.text.trim()) &&
+              /^\s*(?:in|within|by|before|on|till|until|next|this)\b/i.test(
+                text.slice(m.end, m.end + 20),
+              ),
+          );
+        if (deadlineDone(value)) value = null;
+        if (deadlineDone(mention)) mention = null;
       }
       // A reference/mockup mention is not a concrete value ("reference sites
       // dekho, usi jaisa banao" states no style): only a non-reference value
-      // match confirms. Flagged by the NIM tester, 22 Dec (case 3).
+      // match confirms. Flagged by the NIM tester, 22 Dec (case 3). Exception:
+      // mockups the client provides ("We provide ... design mockups") settle
+      // the style, so they confirm the decision.
+      const providedMockup = (m: { start: number; end: number; text: string }) => {
+        if (!/mockups?$/i.test(m.text.trim())) return false;
+        const before = text.slice(Math.max(0, m.start - 120), m.start);
+        return /\b(?:we|i|client)\b[^.!?;\n]*\b(?:provide|provides|providing|send|sending|share|sharing|supply|give|giving|attach(?:ed|ing)?|have)\b[^.!?;\n]{0,40}$/i.test(
+          before,
+        );
+      };
       const concrete =
-        value && !/^(reference|mockups?)$/i.test(value.text.trim()) ? value : null;
+        value && (!/^(reference|mockups?)$/i.test(value.text.trim()) || providedMockup(value))
+          ? value
+          : null;
 
       if (mention) {
         const clause = clauseAround(text, mention.start, mention.end);

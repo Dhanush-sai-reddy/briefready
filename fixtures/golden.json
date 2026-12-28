@@ -87,7 +87,8 @@
           { "id": "feature.ordering", "label": "unclear" },
           { "id": "constraint.budget", "label": "confirmed" },
           { "id": "responsibility.content", "label": "confirmed" },
-          { "id": "decision.payment", "label": "confirmed" }
+          { "id": "decision.payment", "label": "confirmed" },
+          { "id": "date.deadline", "label": "unclear" }
         ],
         "quoteEquals": [{ "id": "constraint.budget", "text": "$2,000" }],
         "noItems": ["deliverable.logo", "decision.project-goal"]
