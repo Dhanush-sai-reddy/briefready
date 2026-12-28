@@ -273,6 +273,88 @@ describe("engine probe regressions (27 Dec)", () => {
     expect(b.message).toContain("does not look like a project request");
   });
 
+  it("pasted job ads are not project briefs (term audit)", () => {
+    const ad = analyze(
+      "Job Description: We are hiring a 2D Animator (Casual games) with 2+ years of experience. Salary: INR 9,00,000 - 14,00,000 P.A. Roles and Responsibilities: Create 2D graphics for mobile games. Notice Period: 30 days.",
+    );
+    expect(ad.items).toHaveLength(0);
+    expect(ad.message).toContain("does not look like a project request");
+  });
+
+  it("roles, ordering and menu mean product terms only in product context", () => {
+    const job = analyze(
+      "Roles and Responsibilities: Design, Develop, Execute and Automate test cases. Salary: INR 9,00,000 P.A.",
+    );
+    expect(job.items.some((i) => i.id === "feature.roles")).toBe(false);
+
+    const roles = analyze("We need a dashboard with login and user roles.");
+    expect(roles.items.some((i) => i.id === "feature.roles")).toBe(true);
+
+    const food = analyze("We need a restaurant website with an online food menu and online ordering.");
+    expect(food.items.some((i) => i.id === "deliverable.menu")).toBe(true);
+    expect(food.items.some((i) => i.id === "feature.ordering")).toBe(true);
+
+    const dropdown = analyze("The website needs dropdown menus and a mobile app.");
+    expect(dropdown.items.some((i) => i.id === "deliverable.menu")).toBe(false);
+    expect(dropdown.items.some((i) => i.id === "deliverable.app")).toBe(true);
+  });
+
+  it("ambiguous nouns need concrete product context", () => {
+    const game = analyze("We need a simple puzzle game for Android with 50 levels.");
+    expect(game.items.some((i) => i.id === "deliverable.game")).toBe(true);
+
+    const perks = analyze(
+      "We need a website with 5 pages. Perks include board games, parties and free coffee. Salary is negotiable.",
+    );
+    expect(perks.items.some((i) => i.id === "deliverable.game")).toBe(false);
+
+    const component = analyze(
+      "Experience with React components and state management is required. We need a dashboard with 3 charts.",
+    );
+    expect(component.items.some((i) => i.id === "deliverable.component")).toBe(false);
+    expect(component.items.some((i) => i.id === "feature.charts")).toBe(true);
+
+    const copy = analyze("I need data entry and website copy for 20 pages.");
+    expect(copy.items.some((i) => i.id === "deliverable.website")).toBe(false);
+
+    const redesign = analyze("I need a website redesign with a booking system for my salon.");
+    expect(redesign.items.some((i) => i.id === "deliverable.website")).toBe(true);
+    expect(redesign.items.some((i) => i.id === "feature.booking")).toBe(true);
+
+    const platform = analyze("We need to build an online marketplace platform with checkout.");
+    expect(platform.items.some((i) => i.id === "deliverable.platform")).toBe(true);
+
+    const advising = analyze(
+      "Please advise on the best advertising platform for my service and set up a booking page.",
+    );
+    expect(advising.items.some((i) => i.id === "deliverable.platform")).toBe(false);
+  });
+
+  it("salary, notice period and uptime wording are not project constraints", () => {
+    const b = analyze(
+      "We need a website with 5 pages. Salary: ₹12,00,000 per annum for the content writer we will hire separately.",
+    );
+    expect(b.items.some((i) => /^constraint\.budget/.test(i.id))).toBe(false);
+    expect(b.items.some((i) => i.id === "decision.budget" && i.label === "confirmed")).toBe(false);
+
+    const notice = analyze("We need a website with 5 pages. Notice Period: 30 days.");
+    expect(notice.items.some((i) => i.id === "date.deadline")).toBe(false);
+
+    const up = analyze("We need a website that stays up 24/7 with a contact form, budget $2,000.");
+    expect(up.items.some((i) => i.id === "date.deadline")).toBe(false);
+    expect(up.items.some((i) => i.id === "constraint.budget")).toBe(true);
+  });
+
+  it("blog writing work is not a blog feature", () => {
+    const writing = analyze("I need 100 blog articles written every month for my website. Budget $500.");
+    expect(writing.items.some((i) => i.id === "feature.blog")).toBe(false);
+    expect(writing.items.some((i) => i.id === "decision.features" && i.label === "confirmed")).toBe(false);
+
+    const blog = analyze("We need a website with a blog and a contact form.");
+    expect(blog.items.some((i) => i.id === "feature.blog")).toBe(true);
+    expect(blog.items.some((i) => i.id === "deliverable.form")).toBe(true);
+  });
+
   it("chat means a product feature, not a channel; inventory software is a deliverable", () => {
     const channel = analyze("Details will be sent by chat. We need a website with 5 pages for our shop.");
     expect(channel.items.some((i) => i.id === "feature.chat")).toBe(false);

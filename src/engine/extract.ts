@@ -191,6 +191,50 @@ function expandStart(text: string, start: number): number {
   return start - m[0].length;
 }
 
+// Pasted recruitment ads are not project briefs. Two or more hiring signals
+// with no project-request cue mark the text as a job posting; deliverable and
+// feature nouns inside it are the employer's business, not client requirements.
+const JOB_AD_SIGNALS: RegExp[] = [
+  /\bjob\s+description\b/i,
+  /\bsalary\b/i,
+  /\b(?:ctc|p\.?\s*a\.?|per\s+annum|lpa)\b/i,
+  /\bnotice\s+period\b/i,
+  /\bcandidates?\b/i,
+  /\bqualifications?\b/i,
+  /\broles?\s*(?:and|&|\/)\s*responsibilit/i,
+  /\binterviews?\b/i,
+  /\bwalk[- ]?in\b/i,
+  /\bdesignation\b/i,
+  /\bcompany\s+profile\b/i,
+  /\b\d+\+?\s*(?:to\s*\d+\s*)?years?\s+(?:of\s+)?experience\b/i,
+  /\bjoin\s+(?:our|the)\s+team\b/i,
+  /\b(?:we\s+are\s+)?hiring\b/i,
+  /\b(?:perks|benefits|insurance|paid\s+vacation|sick\s+leaves?)\b/i,
+  /\bfull[- ]?time\b/i,
+  /\b(?:keyskills|key\s*skills|required\s+skills|skill\s+set)\b/i,
+  /\bwork\s+location\b/i,
+];
+
+const PROJECT_CUES: RegExp = /\b(?:budget|deadline|deliverables?|fixed\s+price|milestones?)\b|\b(?:we|i)\s+(?:need|want|would\s+like)\b|\bneed(?:s)?\s+to\s+(?:build|create|develop|make|design|redesign|fix|integrate)\b|\b(?:build|create|develop|make|design)\s+(?:a|an|me|our|the)\b|\b(?:looking|searching)\s+for\b[^.;]{0,60}\b(?:to|who\s+can)\s+(?:build|create|develop|design|make|redesign|fix|integrate|migrate|revamp)\b/i;
+
+export function isJobAdPosting(text: string): boolean {
+  let hits = 0;
+  for (const re of JOB_AD_SIGNALS) {
+    if (re.test(text)) hits++;
+    if (hits >= 2) break;
+  }
+  if (hits < 2) return false;
+  return !PROJECT_CUES.test(text);
+}
+
+/** True when a matched term sits in an ignored context (idiom, job ad). */
+export function ignoredTermAt(text: string, id: string, start: number, end: number): boolean {
+  const def = LEXICON.deliverableNouns.find((d) => d.id === id);
+  if (!def?.ignore) return false;
+  const clause = clauseAround(text, start, end);
+  return def.ignore.some((src) => new RegExp(src, "i").test(clause.text));
+}
+
 export function extract(text: string): { candidates: Candidate[] } {
   const candidates: Candidate[] = [];
   const seen = new Set<string>();
@@ -287,6 +331,10 @@ export function extract(text: string): { candidates: Candidate[] } {
     // delivery deadlines: skip a bare duration when an employment noun
     // follows it inside the same sentence.
     const trimmed = m.text.trim();
+    // "operate 24/7" is uptime wording, not a date.
+    if (/^24\s*[/x.-]\s*7$/i.test(trimmed)) return;
+    // Job-ad paperwork ("Notice Period: 30 days", "probation 6 months") is not a deadline.
+    if (/\b(?:notice\s+period|probation(?:\s+period)?|joining\s+(?:date|time)|date\s+of\s+joining|serving\s+notice)\b/i.test(clauseAround(text, m.start, m.end).text)) return;
     if (
       /^\d{1,2}\s+(?:days?|weeks?|months?|din)$/i.test(trimmed) ||
       /^(?:in|within)\s+\d{1,2}\s+(?:days?|weeks?|months?)$/i.test(trimmed)
@@ -321,8 +369,9 @@ export function extract(text: string): { candidates: Candidate[] } {
   for (const h of dateHits) pushDate(h.m, h.hint);
 
   // Named deliverables / features. Longest phrase wins on overlap.
-  const nounMatches: { id: string; text: string; start: number; end: number }[] = [];
-  for (const d of LEXICON.deliverableNouns) {
+  const nounMatches: { id: string; text: string; start: number; end: number; ignore?: string[] }[] = [];
+  const jobAd = isJobAdPosting(text);
+  for (const d of jobAd ? [] : LEXICON.deliverableNouns) {
     // JS \b is ASCII-only, so non-ASCII terms (Devanagari) need unicode
     // letter-boundary lookarounds instead of \b.
     const nonAscii = d.match.some((t) => /[^\x00-\x7F]/.test(t));
@@ -330,11 +379,18 @@ export function extract(text: string): { candidates: Candidate[] } {
       ? `(?<![\\p{L}0-9])(?:${d.match.map((t) => escapeRegExp(t) + (/^[\x00-\x7F]+$/.test(t) && !/s$/i.test(t) ? "s?" : "")).join("|")})(?![\\p{L}\\p{M}0-9])`
       : `\\b(?:${d.match.map((t) => escapeRegExp(t) + (/s$/i.test(t) ? "" : "s?")).join("|")})\\b`;
     for (const m of matches(text, source, nonAscii ? "giu" : "gi")) {
-      nounMatches.push({ id: d.id, text: m.text, start: expandStart(text, m.start), end: m.end });
+      nounMatches.push({
+        id: d.id,
+        text: m.text,
+        start: expandStart(text, m.start),
+        end: m.end,
+        ...(d.ignore ? { ignore: d.ignore } : {}),
+      });
     }
   }
   nounMatches.sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start));
   for (const m of nounMatches) {
+    if (m.ignore && ignoredTermAt(text, m.id, m.start, m.end)) continue;
     if (isPreexisting(m)) continue;
     // "the login info/credentials" is sharing access, not a login feature.
     if (m.id === "feature.login" && /^\W{0,3}(info|details|credentials)\b/i.test(text.slice(m.end, m.end + 24))) continue;
@@ -368,7 +424,7 @@ export function extract(text: string): { candidates: Candidate[] } {
   // ("5 pages. Actually 3 pages."). Without a cue, two different counts are a
   // value conflict: both values are kept (base + `-alt`), quoted, and paired.
   const countHits: { m: { start: number; end: number; text: string }; approx: boolean; noun: string; end: number }[] = [];
-  for (const p of LEXICON.countPatterns) {
+  for (const p of jobAd ? [] : LEXICON.countPatterns) {
     for (const m of matches(text, p.regex)) {
       if (dateMatches.some((d) => overlaps(d, m))) continue;
       if (/^(19|20)\d{2}$/.test(m.text)) continue;
@@ -464,6 +520,8 @@ export function extract(text: string): { candidates: Candidate[] } {
     // "25% commission", "₹500 commission per lead", "commission: €600" are payouts, not budgets.
     if (/^\s*(%|percent\b|commission\b)/i.test(text.slice(a.end, a.end + 16))) continue;
     if (/\bcommission\s*[:\-]?\s*$/i.test(text.slice(Math.max(0, a.start - 24), a.start))) continue;
+    // Salary/CTC lines in pasted job ads are compensation, not a project budget.
+    if (/\b(?:salary|ctc|p\.?\s*a\.?|per\s+annum|lpa|stipend|compensation|salary\s+package)\b/i.test(clauseAround(text, a.start, a.end).text)) continue;
     allAmounts.push(a);
   }
   // Budget word may sit in an earlier comma-clause of the same sentence
@@ -512,6 +570,7 @@ export function extract(text: string): { candidates: Candidate[] } {
   } else if (hasBudgetWord) {
     const m = budgetWordRe.exec(text)!;
     const clause = clauseAround(text, m.index, m.index + m[0].length);
+    if (/\b(?:salary|ctc|p\.?\s*a\.?|per\s+annum|lpa|stipend|compensation|salary\s+package)\b/i.test(clause.text)) return { candidates };
     const span =
       clause.text.trim().length <= 40
         ? { start: clause.start + (clause.text.length - clause.text.trimStart().length), end: clause.start + clause.text.trimEnd().length }

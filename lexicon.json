@@ -288,6 +288,21 @@
         "web site",
         "site",
         "वेबसाइट"
+      ],
+      "ignore": [
+        "\\bon[- ]?site\\b",
+        "\\bsite\\s+(?:engineering|reliability|visits?|work|plan|survey|recovery|number|architecture\\s+audit)\\b",
+        "\\bnetworking\\s+sites?\\b",
+        "\\bsites?\\s+on\\s+google\\s+maps\\b",
+        "\\bvisit\\s+(?:our|the)\\s+site\\b",
+        "\\bmulti[- ]site\\b",
+        "\\b\\d+\\s*[x×]\\s*\\d+\\s+site\\b",
+        "\\bpayment\\s+will\\s+be\\s+via\\s+this\\s+site\\b",
+        "\\bsite\\s+on\\s+a\\s+map\\b",
+        "\\b(?:experience|worked?|work|skilled)\\b[^.;]{0,30}\\bsites?\\s+like\\b",
+        "\\bwebsite\\s+(?:copy|copywriting|copyright|screenshots?|content\\s+writing|traffic|audit(?:ing)?|review|testing|scraping|removal|visitors?|statistics?)\\b",
+        "\\b(?:copy|copywriting|copyright|screenshot|content\\s+writing|traffic|audit|review|testing|scraping|removal|visitors?)\\b[^.;]{0,25}\\bwebsite\\b",
+        "\\bwebsite\\s*(?:&|and)\\s*(?:youtube|social)\\b"
       ]
     },
     {
@@ -302,6 +317,16 @@
       "id": "feature.blog",
       "match": [
         "blog"
+      ],
+      "ignore": [
+        "\\b(?:write|writing|writer|article|articles|post|posts|guest\\s+post)\\b[^.;]{0,30}\\bblog\\b",
+        "\\bblog\\s+(?:posts?|articles?|writing|writer|content)\\b",
+        "\\bblogs?,\\s*(?:articles?|press\\s+releases?|social)\\b",
+        "\\b(?:blogs|blogging)\\s+sites?\\b",
+        "\\b(?:edit|editing|proofread|write|writing|writer)\\b[^.;]{0,35}\\bblogs?\\b",
+        "\\bblogs?\\b[^.;]{0,25}\\b(?:content|writing|writer|postings?|contributors?)\\b",
+        "\\b\\d+\\s+blogs?\\b",
+        "\\bper\\s+blog\\b"
       ]
     },
     {
@@ -315,8 +340,24 @@
       "id": "deliverable.form",
       "match": [
         "contact form",
+        "contactform",
         "signup form",
+        "sign up form",
         "form"
+      ],
+      "ignore": [
+        "\\b(?:in\\s+(?:the|a)\\s+)?form\\s+of\\b",
+        "\\bin\\s+(?:written|digital|printed|paper|physical)\\s+form\\b",
+        "\\bfull\\s+form\\b",
+        "\\bshort\\s+form\\b",
+        "\\b(?:fill|fills|filling|filled|complete|completing|completed)\\b[^.;]{0,32}\\bforms?\\b",
+        "\\bforms?\\s+and\\s+(?:documentation|applications|reports)\\b",
+        "\\blong[- ]form\\b",
+        "\\bshort[- ]form\\b",
+        "\\bform\\s+and\\s+(?:value|shape|color)\\b",
+        "\\bsense\\s+of\\s+form\\b",
+        "\\bart\\s+in\\s+any\\s+form\\b",
+        "\\babstraction\\s+forms?\\b"
       ]
     },
     {
@@ -331,7 +372,30 @@
       "id": "deliverable.app",
       "match": [
         "app",
-        "application"
+        "web app",
+        "mobile app",
+        "web application",
+        "mobile application",
+        "desktop application",
+        "desktop app",
+        "android application",
+        "ios application",
+        "software application",
+        "custom application",
+        "application development",
+        "application design",
+        "an application",
+        "this application"
+      ],
+      "ignore": [
+        "\\byour\\s+application\\b",
+        "\\b(?:send|submit|email|post)\\b[^.;]{0,24}\\bapplication\\b",
+        "\\bapplication\\s+(?:form|forms|process|deadline|status|fee)s?\\b",
+        "\\boffice\\s+applications?\\b",
+        "\\b[a-z0-9][a-z0-9.-]*\\.app\\b",
+        "\\b(?:experience|knowledge|proficiency|background|skilled?)\\b[^.;]{0,40}\\b(?:web\\s+|mobile\\s+|desktop\\s+)?(?:applications?|apps?)\\b",
+        "\\b(?:web|mobile|desktop|android|ios)\\s+applications?\\s+development\\s+experience\\b",
+        "\\b(?:recording|designated)\\s+app\\b"
       ]
     },
     {
@@ -347,9 +411,46 @@
     {
       "id": "deliverable.platform",
       "match": [
-        "platform",
+        "platform for",
+        "platform that",
+        "platform with",
+        "platform to",
+        "platform like",
+        "platform app",
+        "platform website",
+        "platform solution",
+        "platform product",
+        "web platform",
+        "online platform",
+        "digital platform",
         "saas platform",
-        "software platform"
+        "software platform",
+        "e-commerce platform",
+        "ecommerce platform",
+        "marketplace platform",
+        "booking platform",
+        "delivery platform",
+        "management platform",
+        "learning platform",
+        "elearning platform",
+        "e-learning platform",
+        "test automation platform",
+        "trading platform",
+        "streaming platform",
+        "social platform",
+        "ai platform",
+        "automation platform",
+        "platform development",
+        "build a platform",
+        "create a platform",
+        "develop a platform"
+      ],
+      "ignore": [
+        "\\b(?:access\\s+to|available\\s+on|experience\\s+(?:with|developing|in)|background\\s+working\\s+with|knowledge\\s+of)\\b[^.;]{0,40}\\bplatforms?\\b",
+        "\\bbest\\s+(?:\\w+\\s+){0,2}platform\\s+for\\b",
+        "\\bwhat\\s+platform\\s+to\\s+use\\b",
+        "\\b(?:already\\s+)?existing\\s+platform\\b",
+        "\\b(?:online\\s+learning|social)\\s+platforms?\\b"
       ]
     },
     {
@@ -377,16 +478,80 @@
     {
       "id": "deliverable.game",
       "match": [
-        "game",
         "mobile game",
-        "browser game"
+        "video game",
+        "browser game",
+        "web game",
+        "html5 game",
+        "online game",
+        "unity game",
+        "unreal game",
+        "2d game",
+        "3d game",
+        "slot game",
+        "casino game",
+        "board game",
+        "card game",
+        "puzzle game",
+        "arcade game",
+        "casual game",
+        "wordle game",
+        "strategy game",
+        "rpg game",
+        "indie game",
+        "action game",
+        "multiplayer game",
+        "educational game",
+        "game app",
+        "game website",
+        "game development",
+        "build a game",
+        "create a game",
+        "develop a game",
+        "make a game",
+        "design a game",
+        "game like",
+        "game in unity",
+        "game in flutter"
+      ],
+      "ignore": [
+        "\\bexperience\\b[^.;]{0,40}\\b(?:game|games)\\b",
+        "\\b(?:game|games)\\s+(?:industry|studio|studios|company|art|artist|artists|audience|testers?|ui|mechanics?|portfolios?)\\b",
+        "\\bgame[- ]ready\\b",
+        "\\b(?:in-game|in game)\\b",
+        "\\bgame\\s+development\\s+process\\b",
+        "\\b(?:passion|loves?|love|experience|knowledge|background|interest|portfolio|skilled?|proficient)\\b[^.;]{0,45}\\bgames?\\b",
+        "\\bgames?\\s+(?:experience|industry|studio|studios|company|companies|developer|developers|publisher|publishers|art|artists?|animator|animators?|designer|designers?|producer|programmer|assets?|portfolio|development\\s+(?:company|industry))\\b",
+        "\\b(?:board\\s+games?)\\b[^.;]{0,35}\\b(?:parties|team\\s+buildings?|corporate\\s+events)\\b",
+        "\\b(?:xbox|ping\\s+pong|playstation)\\b[^.;]{0,35}\\b(?:board\\s+games?|games?)\\b|\\bgames?\\b[^.;]{0,35}\\b(?:xbox|ping\\s+pong)\\b",
+        "\\b(?:play|playing)\\s+(?:video\\s+)?games?\\b",
+        "\\([^)]*\\bgames?\\)",
+        "\\bgame\\s+(?:industry|companies|publishers?|studios?)\\b",
+        "\\bworld'?s\\s+largest\\s+game\\b",
+        "\\b(?:perks?|benefits?|we\\s+offer|offers?)\\b[^.;]{0,45}\\b(?:board\\s+games?|video\\s+games?|games?)\\b"
       ]
     },
     {
       "id": "deliverable.menu",
       "match": [
         "menu page",
-        "menu"
+        "restaurant menu",
+        "food menu",
+        "digital menu",
+        "online menu",
+        "menu board",
+        "menu layout",
+        "menu builder",
+        "menu building",
+        "menu management",
+        "tv menu",
+        "drinks menu",
+        "cafe menu",
+        "bakery menu",
+        "bar menu"
+      ],
+      "ignore": [
+        "\\b(?:write|writing|writer|article|articles)\\b[^.;]{0,60}\\bmenus?\\b"
       ]
     },
     {
@@ -426,6 +591,11 @@
       "match": [
         "charts",
         "chart"
+      ],
+      "ignore": [
+        "\\bchart\\s+of\\s+accounts\\b",
+        "\\bflow\\s?charts?\\b",
+        "\\bbirth\\s+chart\\b"
       ]
     },
     {
@@ -434,13 +604,35 @@
         "booking system",
         "booking form",
         "booking"
+      ],
+      "ignore": [
+        "\\bjob\\s+bookings?\\b",
+        "\\bbooking\\s+itinerary\\b",
+        "\\bair\\s+ticket\\s+booking\\b",
+        "\\btravel\\s+desk\\s+booking\\b",
+        "\\bqueries\\s+regarding\\s+booking\\b",
+        "\\b(?:order|interview)\\s+booking\\b",
+        "\\bbooking\\s+a\\s+call\\b"
       ]
     },
     {
       "id": "feature.ordering",
       "match": [
         "online ordering",
-        "ordering"
+        "food ordering",
+        "ordering food",
+        "digital ordering",
+        "ordering system",
+        "ordering app",
+        "ordering website",
+        "ordering platform",
+        "ordering feature",
+        "ordering functionality",
+        "ordering page",
+        "order online",
+        "online order",
+        "takeaway ordering",
+        "restaurant ordering"
       ]
     },
     {
@@ -475,6 +667,21 @@
       "match": [
         "component",
         "custom component"
+      ],
+      "ignore": [
+        "\\b(?:auto|automotive|mechanical|hardware|engine|infrastructure|network|database|game|gaming|visual|service|system|software|electronic|electrical|structural|building|aircraft|machine)\\s+components?\\b",
+        "\\bgame\\b[^.;]{0,24}\\bcomponents?\\b",
+        "\\bcomponents?\\s+of\\b",
+        "\\bcomponents?\\s*(?:,|\\s+(?:like|such\\s+as))\\b",
+        "\\bcomponents?\\s+and\\s+parts\\b",
+        "\\bcomponents?\\s+or\\s+parts\\b",
+        "\\bhas\\s+\\d+\\s+components?\\b",
+        "\\bcomponent\\s+design\\b",
+        "\\b(?:experience|knowledge|understanding|familiarity|skilled?|proficient)\\b[^.;]{0,40}\\bcomponents?\\b",
+        "\\bcomponents?\\s+(?:and|&)\\s+(?:state\\s+management|services)\\b",
+        "\\b(?:Azure|Harness|Runtime|Client|WebMethods)\\s+components?\\b",
+        "\\b(?:PCB|hardware|electronic|manufactur\\w*)\\b[^.;]{0,25}\\bcomponents?\\b",
+        "\\b(?:auto|automotive|mechanical|wind\\s+turbine|wire\\s+harness)\\b[^.;]{0,20}\\bcomponents?\\b"
       ]
     },
     {
@@ -550,8 +757,16 @@
     {
       "id": "feature.roles",
       "match": [
-        "user roles",
-        "roles"
+        "user role",
+        "roles and permissions",
+        "roles & permissions",
+        "role-based access",
+        "role based access",
+        "role management",
+        "role permission",
+        "role assignment",
+        "role-based control",
+        "admin role"
       ]
     }
   ],
@@ -762,7 +977,7 @@
         "text": "Which features must the first version have, and which are later?"
       },
       "valuePatterns": [
-        "\\b(login|charts?|booking|ordering|chat|seo|catalogue|roles?|contact form|blog)\\b"
+        "\\b(login|charts?|booking|online ordering|food ordering|chat|seo|catalogue|user roles?|roles? (?:and|&) permissions?|role-based access|contact form|blog)\\b"
       ],
       "why": "A feature list is what turns a page count into real work.",
       "options": [

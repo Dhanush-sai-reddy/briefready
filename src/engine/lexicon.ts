@@ -11,6 +11,8 @@ export interface VagueTermDef {
 export interface DeliverableDef {
   id: string;
   match: string[];
+  /** Context patterns where the matched noun is not a deliverable (idioms, job ads). */
+  ignore?: string[];
 }
 
 export interface DecisionCategory {
@@ -58,6 +60,7 @@ const regexSources = [
   ...LEXICON.relativeDatePatterns.map((p) => p.regex),
   ...LEXICON.amountPatterns,
   ...LEXICON.responsibilityPatterns.map((p) => p.regex),
+  ...LEXICON.deliverableNouns.flatMap((d) => d.ignore ?? []),
   ...LEXICON.decisionCategories.flatMap((d) => [...d.patterns, ...d.valuePatterns]),
 ];
 for (const source of regexSources) {

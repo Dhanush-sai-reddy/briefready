@@ -1,7 +1,7 @@
 import { LEXICON } from "./lexicon";
 import { normalize } from "./normalize";
 import { clauseAround, isSchedulingTalk } from "./segment";
-import { extract } from "./extract";
+import { extract, ignoredTermAt } from "./extract";
 import { findVagueTerms } from "./vague";
 import { findConflicts } from "./contradictions";
 import { linkGraph } from "./graph";
@@ -17,6 +17,25 @@ const HEDGE_ID = "vague.hedge";
 
 function vagueDefOf(term: string) {
   return LEXICON.vagueTerms.find((v) => v.terms.some((t) => t.toLowerCase() === term.toLowerCase()));
+}
+
+/** Map a matched feature value back to its lexicon term, so ignored contexts still apply. */
+function featureTermId(value: string): string | null {
+  const v = value.toLowerCase();
+  if (v.includes("blog")) return "feature.blog";
+  if (v.includes("form")) return "deliverable.form";
+  if (v.includes("order")) return "feature.ordering";
+  if (v.includes("booking")) return "feature.booking";
+  if (v.includes("chart")) return "feature.charts";
+  if (v.includes("role")) return "feature.roles";
+  return null;
+}
+
+/** Compensation wording in a clause ("Salary: INR 9,00,000") is not a project budget. */
+function compensationClause(text: string, start: number, end: number): boolean {
+  return /\b(?:salary|ctc|p\.?\s*a\.?|per\s+annum|lpa|stipend|compensation|salary\s+package|take[- ]home)\b/i.test(
+    clauseAround(text, start, end).text,
+  );
 }
 
 function firstMatch(text: string, patterns: string[]): { start: number; end: number; text: string } | null {
@@ -216,8 +235,21 @@ export function analyze(request: string): Brief {
         .filter((h) => h.def.category === categoryKey)
         .filter((h) => !isSchedulingTalk(text, h.span.start, h.span.end))
         .map((h) => h.term);
-      const value = firstMatch(text, cat.valuePatterns);
-      const mention = value ?? firstMatch(text, cat.patterns);
+      let value = firstMatch(text, cat.valuePatterns);
+      let mention = value ?? firstMatch(text, cat.patterns);
+      if (cat.id === "decision.features") {
+        if (value) {
+          const tid = featureTermId(value.text);
+          if (tid && ignoredTermAt(text, tid, value.start, value.end)) value = null;
+        }
+        if (!value && mention) {
+          const tid = featureTermId(mention.text);
+          if (tid && ignoredTermAt(text, tid, mention.start, mention.end)) mention = null;
+        }
+      } else if (cat.id === "decision.budget") {
+        if (value && compensationClause(text, value.start, value.end)) value = null;
+        if (mention && compensationClause(text, mention.start, mention.end)) mention = null;
+      }
       // A reference/mockup mention is not a concrete value ("reference sites
       // dekho, usi jaisa banao" states no style): only a non-reference value
       // match confirms. Flagged by the NIM tester, 22 Dec (case 3).
