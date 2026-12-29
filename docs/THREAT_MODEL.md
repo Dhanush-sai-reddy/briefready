@@ -73,7 +73,6 @@ Given the trusted base below, every run of `analyze()`:
 quote test that deliberately breaks an item and expects demotion — the
 "break the body on purpose" check), golden-set scoring printed in CI,
 Honesty Loop tests (reply provenance, mask-all challenge, ledger replay,
-computed self-audit), plus adversarial probes run by hand (documented in
-`analysis/ENGINE_STRESS.md`). Like Rattle's frontend, our weakest layer is
+computed self-audit), plus adversarial probes run in the test suite. Like Rattle's frontend, our weakest layer is
 the one closest to raw text: lexicon coverage. Expect more misses there;
 the suite is built so each new miss becomes a named fixture.
