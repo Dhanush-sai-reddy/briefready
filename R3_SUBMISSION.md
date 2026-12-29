@@ -97,7 +97,7 @@ Run on 28 Dec 2026 against the built app and source: `npm test` → **24 test fi
 ## 9. APIs, models, datasets, libraries, templates, external services
 
 - **Runtime APIs / AI models / external services: none.** Product makes no network call.
-- **Datasets: none external.** `lexicon.json` (now incl. relative timeline, commercial-risk and elastic-scope entries) and `specs/*.json` are authored in-repo.
+- **Datasets shipped or called at runtime: none.** `lexicon.json` (now incl. relative timeline, commercial-risk and elastic-scope entries) and `specs/*.json` are authored in-repo. Public corpora (HuggingFace job/proposal samples, Kaggle Upwork samples, live-scraped Freelancer.com briefs via Apify) were used **only for offline evaluation** (§6); no dataset is bundled or fetched at runtime.
 - **npm libraries (from `package.json`):** runtime `react` ^19.1.0, `react-dom` ^19.1.0; build/test `vite` ^7.0.0, `@vitejs/plugin-react` ^5.0.0, `typescript` ^5.8.0, `vitest` ^3.2.0, `tailwindcss` ^4.1.0 + `@tailwindcss/vite` ^4.1.0, `@types/react`, `@types/react-dom`, `playwright-core` ^1.66.1, and **`axe-core` ^4.14.1 (dev-only, added in-window)**. All MIT/Apache-2.0.
 - **Templates:** Vite + React starter used as scaffolding (disclosed).
 - **AI assistance (disclosed per rules):** AI agents used for research summarisation, competitor-corpus analysis, drafting and pair-programming during the build windows. All product code is original work committed in-window; history is not backdated.

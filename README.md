@@ -74,5 +74,5 @@ npm run smoke    # smoke test against live URL or BASE_URL
 
 - Vite + React starter boilerplate was used as scaffolding.
 - AI assistance was used for research summarisation, competitor-corpus analysis, drafting and pair-programming during the build windows (disclosed per rules).
-- No external datasets or integrations; the only input is the text you paste. `axe-core` is a dev-only dependency used by the journey script.
+- No integrations and no datasets ship with the app; the only runtime input is the text you paste (public corpora were used only for offline evaluation). `axe-core` is a dev-only dependency used by the journey script.
 - Known limits: no human tester sessions yet (automated evidence only); the lexicon is English-first with a Hinglish/Indian-format pack (pattern/data coverage, not semantic understanding; other Indian languages are not covered); golden precision is 92% on asserted items (recall 100%, labels 100%; all-item 59% when the structural missing-decision checklist is counted as output); the spec lock is a local SHA-256 digest, not a qualified e-signature; local single-browser state only; the manual screen-reader announcement-order pass is pending (automated axe, touch-target and reduced-motion checks are clean). Full list and roadmap: `R3_SUBMISSION.md` §10.
