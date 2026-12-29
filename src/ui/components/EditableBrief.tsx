@@ -92,7 +92,7 @@ export function EditableBrief({
         ) : (
           <ul className="mt-1 list-disc pl-5 text-xs text-slate-600">
             {accepted.map((id) => (
-              <li key={id}>{id}</li>
+              <li key={id}>{items.find((i) => i.id === id)?.title ?? id}</li>
             ))}
           </ul>
         )}

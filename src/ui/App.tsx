@@ -9,6 +9,7 @@ import {
   type AcceptedEntry,
   type ProjectType,
 } from "../engine/spec";
+import { computeStats } from "../engine/coverage";
 import { useBriefStore } from "./state/briefStore";
 import { BriefTree } from "./components/BriefTree";
 import { FlatList } from "./components/FlatList";
@@ -96,6 +97,14 @@ export default function App() {
       };
     });
   }, [brief, state.accepted, state.edits]);
+
+  // Counts follow the visible labels (accepted assumptions and edits), not
+  // the stored brief snapshot.
+  const stats = useMemo(() => {
+    if (!brief) return null;
+    const base = computeStats(items);
+    return brief.stats.piiMasked ? { ...base, piiMasked: brief.stats.piiMasked } : base;
+  }, [brief, items]);
 
   const spec = useMemo(() => {
     if (!brief) return null;
@@ -334,28 +343,28 @@ export default function App() {
         </p>
       )}
 
-      {brief && items.length > 0 && (
+      {brief && stats && items.length > 0 && (
         <>
           <div className="mb-2 rounded-[3px] border border-stone-300 bg-white px-3 py-2 font-mono text-xs leading-relaxed text-stone-700">
-            {items.length} items · {brief.stats.quotesVerified} quotes verified at exact offsets ·{" "}
-            {brief.stats.quotesRejected} rejected · {brief.stats.multipleMatchDemotions} ambiguous demoted ·{" "}
+            {items.length} items · {stats.quotesVerified} quotes verified at exact offsets ·{" "}
+            {stats.quotesRejected} rejected · {stats.multipleMatchDemotions} ambiguous demoted ·{" "}
             {state.accepted.length} assumption{state.accepted.length === 1 ? "" : "s"} logged
-            {(brief.stats.piiMasked ?? 0) > 0 && (
-              <> · {brief.stats.piiMasked} private detail{brief.stats.piiMasked === 1 ? "" : "s"} hidden on your device</>
+            {(stats.piiMasked ?? 0) > 0 && (
+              <> · {stats.piiMasked} private detail{stats.piiMasked === 1 ? "" : "s"} hidden on your device</>
             )}
           </div>
           <div className="coverage-bar mb-3" aria-hidden="true">
             <div
               className="coverage-fill"
-              style={{ width: `${Math.max(0, Math.min(100, brief.stats.coverage))}%` }}
+              style={{ width: `${Math.max(0, Math.min(100, stats.coverage))}%` }}
             />
           </div>
           <VerdictBox verdict={quoteVerdict(items)} />
           <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-slate-600">
-            <span className="rounded-[3px] border border-emerald-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-emerald-900">Confirmed {brief.stats.confirmed}</span>
-            <span className="rounded-[3px] border border-amber-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-900">Unclear {brief.stats.unclear}</span>
-            <span className="rounded-[3px] border border-rose-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-rose-900">Missing {brief.stats.missing}</span>
-            <span className="font-mono text-[11px]">Brief completeness: {brief.stats.coverage}%</span>
+            <span className="rounded-[3px] border border-emerald-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-emerald-900">Confirmed {stats.confirmed}</span>
+            <span className="rounded-[3px] border border-amber-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-900">Unclear {stats.unclear}</span>
+            <span className="rounded-[3px] border border-rose-700 bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-rose-900">Missing {stats.missing}</span>
+            <span className="font-mono text-[11px]">Brief completeness: {stats.coverage}%</span>
             {spec && (
               <span
                 className={`rounded-[3px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] ${

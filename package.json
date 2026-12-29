@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",
     "journey": "node scripts/journey.mjs",
+    "tour": "node scripts/tour-check.mjs",
     "benchmark": "vitest run src/engine/__tests__/adversarial-benchmark.test.ts"
   },
   "dependencies": {

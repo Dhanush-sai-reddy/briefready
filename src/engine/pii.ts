@@ -1,9 +1,10 @@
 /**
  * On-device PII masking, run before anything else in analyze().
- * Emails, Indian phone numbers and UPI handles are replaced with
- * same-length block tokens, so every character offset in the masked text
- * still indexes the same position — quote verification stays byte-exact
- * against the masked string the user (and any export) actually sees.
+ * Emails, phone numbers (Indian formats plus +/00 international and US
+ * (xxx) xxx-xxxx) and UPI handles are replaced with same-length block
+ * tokens, so every character offset in the masked text still indexes the
+ * same position — quote verification stays byte-exact against the masked
+ * string the user (and any export) actually sees.
  * Bare names are never guessed; only self-introduced names ("I am Priya",
  * "main Priya hoon") and their exact repeats are masked.
  */
@@ -20,6 +21,17 @@ const PATTERNS: { kind: string; re: RegExp }[] = [
   {
     kind: "phone",
     re: /(?:\+91[\s-]?|91[\s-]?|0)?\b[6-9]\d{9}\b|(?:\+91[\s-]?)?\b[6-9]\d(?:[\s-]\d{3})[\s-]\d{5}\b|(?:\+91[\s-]?)?\b[6-9]\d{2}[\s-]\d{3}[\s-]\d{4}\b|\b[6-9]\d{4}[\s-]\d{5}\b/g,
+  },
+  {
+    // International numbers with an explicit + or 00 country prefix
+    // ("+1 (415) 555-2671", "+44 (0)20 7946 0958", "0044 20 7946 0958").
+    kind: "phone",
+    re: /(?<![\w+])(?:\+|00)[\s.-]?[1-9]\d{0,2}(?:[\s.-]?\(\d{1,4}\)[\s.-]?)?(?:[\s.-]?\(?\d{2,5}\)?){2,}(?!\d)/g,
+  },
+  {
+    // Common national formats without a country prefix: US (415) 555-2671 / 415-555-2671.
+    kind: "phone",
+    re: /(?<!\d)(?:\(\d{3}\)\s?\d{3}[-.\s]\d{4}|\d{3}[-.\s]\d{3}[-.\s]\d{4})(?!\d)/g,
   },
   { kind: "upi", re: /\b[\w.\-]{2,}@[a-z]{2,}\b/g },
 ];

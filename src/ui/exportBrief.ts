@@ -1,3 +1,4 @@
+import { computeStats } from "../engine/coverage";
 import type { Brief, BriefItem } from "../engine/types";
 
 /**
@@ -96,7 +97,7 @@ export function briefToMarkdown(
     }
   }
 
-  lines.push("", `Brief completeness: ${brief.stats.coverage}% - a draft, not a project success estimate.`);
+  lines.push("", `Brief completeness: ${computeStats(items).coverage}% - a draft, not a project success estimate.`);
   return lines.join("\n");
 }
 

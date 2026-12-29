@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyze } from "../../engine/analyze";
+import { computeStats } from "../../engine/coverage";
 import { answerQuestion } from "../../engine/honesty";
 import type { Brief, BriefItem } from "../../engine/types";
 import { briefToMarkdown } from "../exportBrief";
@@ -61,6 +62,17 @@ describe("brief export — Decisions section (R3 Imp 2)", () => {
     expect(decisions).toContain("2026-12-27T10:05:00.000Z");
     expect(decisions).toContain("### Your edits");
     expect(decisions).toContain("edited by me");
+  });
+
+  it("completeness follows the visible labels after an assumption/edit", () => {
+    const b = analyze("We need a website. 5 pages. 8 pages.");
+    const page = b.items.find((i) => i.id === "feature.pages")!;
+    const derived: BriefItem[] = b.items.map((i) =>
+      i.id === page.id ? { ...i, label: "confirmed", detail: "6 pages" } : i,
+    );
+    const md = briefToMarkdown(b, derived, [page.id]);
+    expect(md).toContain(`Brief completeness: ${computeStats(derived).coverage}%`);
+    expect(computeStats(derived).coverage).not.toBe(b.stats.coverage);
   });
 
   it("escapes markup in ledger fields so exports stay inert", () => {
